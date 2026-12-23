@@ -69,6 +69,7 @@ def cloth(name,c1,c2,sc_,rough=.95,bumpd=.0004,sheen=.3):
     b=bump(nt,p,a.outputs[0],.5,bumpd);bump(nt,p,n,.25,bumpd*2,b)
     p.inputs['Sheen Weight'].default_value=sheen;return m
 shirtM=cloth('shirt',lin('#e9e7e4'),lin('#d9d6d3'),420,sheen=.25)
+pantM=cloth('pant',lin('#2a2730'),lin('#35313c'),520,.9,.0004)
 webM=cloth('web',lin('#1d1b20'),lin('#2b2830'),260,.85,.0006)
 blueM=cloth('blue',lin('#1746d1'),lin('#1038ad'),260,.8,.0006)
 foamM=cloth('foam',lin('#3a383f'),lin('#4a4750'),500,1,.0003)
@@ -287,7 +288,41 @@ NB=B.H['neck01']+np.array([0,.004,-.012]);NN=np.array([0,-.50,1.]);NN/=np.linalg
 h_=(zV-NB)@NN;near=np.linalg.norm((zV-NB)[:,:2],axis=1)<.12
 kill=(h_>0)&near;zF=zF[~kill[zF].all(1)];mv=kill;zV[mv]-=np.outer(h_[mv],NN)
 lo=[e for e in be if zV[e].mean(0)[2]<.2 and abs(zV[e].mean(0)[0])<.25];ids=sorted({int(i) for e in lo for i in e});mm={i:len(zV)+k for k,i in enumerate(ids)}
-zV=np.concatenate([zV,zV[ids]*np.array([1,1,0])+np.array([0,0,-.60])]);zF=np.concatenate([zF,[[a,b,mm[int(b)],mm[int(a)]] for a,b in lo]])
+# pantolon: gövdenin kalça ve bacak yüzeyinden türetilir
+pF=[f for f,_ in body if -.62<min(B.V[i][2] for i in f) and max(B.V[i][2] for i in f)<.17 and max(wR[i]+wL[i] for i in f)<.05]
+pu=sorted({i for f in pF for i in f});pm={v:i for i,v in enumerate(pu)};pV=B.V[pu].copy();pq=np.array([[pm[i] for i in f] for f in pF])
+nr=np.zeros_like(pV);fn=np.cross(pV[pq[:,2]]-pV[pq[:,0]],pV[pq[:,3]]-pV[pq[:,1]])
+for q in range(4):np.add.at(nr,pq[:,q],fn)
+nr/=np.linalg.norm(nr,axis=1)[:,None]+1e-12;pe=np.unique(np.sort(np.concatenate([pq[:,[q,(q+1)%4]] for q in range(4)]),1),axis=0);pd=np.bincount(pe.ravel(),minlength=len(pV))[:,None]
+pV+=nr*(.003+.009*np.clip((.02-pV[:,2])/.10,0,1))[:,None]
+for _ in range(12):
+    c=np.zeros_like(pV);np.add.at(c,pe[:,0],pV[pe[:,1]]);np.add.at(c,pe[:,1],pV[pe[:,0]]);pV=pV*.5+c/np.maximum(pd,1)*.5
+add('pant',pV,[tuple(map(int,f)) for f in pq],pantM,solid=.001,sub=1)
+# etek: kenar halkası yumuşatılarak kalçaya kadar iner, ucunda kıvrım vardır
+rg=np.array(ids);le=np.array([[mm[int(a)]-len(zV),mm[int(b)]-len(zV)] for a,b in lo]);cur=zV[rg].copy();top0=cur.copy();xy=cur[:,:2].copy();ld=np.bincount(le.ravel(),minlength=len(rg))[:,None]
+def ringlap(P):
+    c=np.zeros_like(P);np.add.at(c,le[:,0],P[le[:,1]]);np.add.at(c,le[:,1],P[le[:,0]]);return c/np.maximum(ld,1)
+for _ in range(60):xy=xy*.5+ringlap(xy)*.5
+mid=xy.mean(0);prev=rg
+TP=BVHTree.FromPolygons(pV.tolist(),[tuple(map(int,f)) for f in pq])
+def disari(P,pay):   # halkayı pantolonun dışında tutar
+    v=P[:,:2]-mid;r=np.linalg.norm(v,axis=1);u=v/r[:,None];m=r.copy()
+    for i in range(len(P)):
+        for z_ in(P[i,2]-.012,P[i,2]):
+            h=TP.ray_cast(Vector((*(mid+u[i]*.5),z_)),Vector((*(-u[i]),0)),.5)
+            if h[0]:m[i]=max(m[i],.5-h[3]+pay)
+    q=m.copy()
+    for _ in range(40):q=np.maximum(m,ringlap(q[:,None])[:,0])
+    for _ in range(10):q=q*.5+ringlap(q[:,None])[:,0]*.5
+    P[:,:2]=mid+u*q[:,None];return P
+HEM=.030;ROWS=8
+for r_ in range(1,ROWS+1):
+    q=r_/ROWS;g=q*q*(3-2*q);P=np.empty_like(cur);P[:,:2]=top0[:,:2]*(1-g)+(mid+(xy-mid)*1.015)*g;P[:,2]=top0[:,2]*(1-q)+HEM*q;P=disari(P,.007)
+    n0=len(zV);zV=np.concatenate([zV,P]);nw=np.arange(n0,n0+len(rg));ix={int(k):q_ for q_,k in enumerate(rg)}
+    zF=np.concatenate([zF,[[prev[ix[int(a)]],prev[ix[int(b)]],nw[ix[int(b)]],nw[ix[int(a)]]] for a,b in lo]]);prev=nw
+e_=np.unique(np.sort(np.concatenate([zF[:,[i,(i+1)%4]] for i in range(4)]),1),axis=0);dg_=np.bincount(e_.ravel(),minlength=len(zV))[:,None];ag=np.clip((.24-zV[:,2])/.08,0,1)*(zV[:,2]>HEM+.004)*(abs(zV[:,0])<.25)
+for _ in range(25):
+    c=np.zeros_like(zV);np.add.at(c,e_[:,0],zV[e_[:,1]]);np.add.at(c,e_[:,1],zV[e_[:,0]]);zV+=(c/np.maximum(dg_,1)-zV)*(.5*ag)[:,None]
 z={'V':zV,'F':zF};SH=add('shirt',zV,[tuple(map(int,f)) for f in zF],shirtM,solid=.0012,sub=1)
 def collar():
     T1=BVHTree.FromPolygons([Vector(v) for v in zV],[tuple(map(int,f)) for f in zF]);n=140;a1=np.array([1.,0,0]);a2=np.cross(NN,a1);R=[]
@@ -492,7 +527,7 @@ def project(P):
     from bpy_extras.object_utils import world_to_camera_view as wc
     q=wc(sc,CO,Vector(P));return(q.x*sc.render.resolution_x,(1-q.y)*sc.render.resolution_y)
 
-DEV=[o for o in bpy.data.objects if o.type in('MESH','CURVE','FONT') and o.name.split('.')[0] not in('skin','shirt','collar','hair','nail')]
+DEV=[o for o in bpy.data.objects if o.type in('MESH','CURVE','FONT') and o.name.split('.')[0] not in('skin','shirt','collar','pant','hair','nail')]
 def bare():
     for o in DEV:o.hide_render=True
 def closeup(tgt,frm,lens,fst,w,h):
