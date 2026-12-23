@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myola BioSense teknik dosya</title>
+<meta name="description" content="Myola BioSense prototipinin veri akışı, kontrol kanunu, donanımı ve kullanım sınırları.">
+<meta name="theme-color" content="#f5b5be">
+<meta property="og:title" content="Myola BioSense teknik dosya">
+<meta property="og:description" content="Omuz ve dirsek rehabilitasyonu için sensörlü dinamik ortez.">
+<meta property="og:url" content="https://myolabiosense.com/teknik.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="wrap top">
+  <a class="brand" href="./index.html">Myola BioSense</a>
+  <nav aria-label="Bölümler">
+    <a href="#akis">Veri akışı</a>
+    <a href="#donanim">Donanım</a>
+    <a href="#sinirlar">Sınırlar</a>
+    <a href="./index.html#iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main id="icerik">
+<section class="wrap tek">
+  <h1>Teknik dosya</h1>
+  <p class="intro">Prototipin tasarım değerleri. Testler ilerledikçe güncellenecek.</p>
+
+  <h2 class="big" id="akis">Veri akışı</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Veri akışı diyagramı">
+  <svg class="flow" viewBox="0 0 1120 400" role="img" aria-label="Hastadan gelen sinyal ölçüm, filtre, PID ve sürücü adımlarından geçip solenoide ulaşır. Solenoid kolu hareket ettirir. Ölçümler seans tamponunda birikir, Bluetooth ile mobil uygulamaya gider. Uygulama PID ayarlarını geri gönderir.">
+    <defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#221a24"/></marker></defs>
+    <g fill="none" stroke="#221a24" stroke-width="2" marker-end="url(#ok)">
+      <path d="M130 130h58"/><path d="M330 130h58"/><path d="M530 130h58"/><path d="M730 130h58"/><path d="M930 130h58"/>
+      <path d="M1055 92V34H65v56"/><path d="M460 168v112"/><path d="M530 320h58"/><path d="M730 320h258"/>
+      <path d="M1055 282v-52H660v-60"/>
+    </g>
+    <g fill="#f5b5be"><rect x="0" y="92" width="130" height="76"/><rect x="990" y="92" width="130" height="76"/><rect x="990" y="282" width="130" height="76"/></g>
+    <g fill="#1746d1"><rect x="190" y="92" width="140" height="76"/><rect x="390" y="92" width="140" height="76"/><rect x="590" y="92" width="140" height="76"/><rect x="790" y="92" width="140" height="76"/><rect x="590" y="282" width="140" height="76"/></g>
+    <rect x="390" y="282" width="140" height="76" fill="#fff" stroke="#221a24" stroke-width="2"/>
+    <g font-size="17" font-weight="700" text-anchor="middle" fill="#221a24"><text x="65" y="136">Hasta</text><text x="1055" y="136">Solenoid</text><text x="1055" y="316">Mobil</text><text x="1055" y="337">uygulama</text><text x="460" y="316">Seans</text><text x="460" y="337">tamponu</text></g>
+    <g font-size="17" font-weight="700" text-anchor="middle" fill="#fff"><text x="260" y="136">Ölçüm</text><text x="460" y="126">Filtre ve</text><text x="460" y="147">füzyon</text><text x="660" y="136">PID</text><text x="860" y="126">PWM</text><text x="860" y="147">sürücü</text><text x="660" y="326">Bluetooth</text></g>
+    <g font-size="15" fill="#221a24"><text x="560" y="24" text-anchor="middle">kola uygulanan kuvvet</text><text x="860" y="222" text-anchor="middle">PID katsayıları, hedef açı</text><text x="472" y="230">seans kaydı</text><text x="860" y="310" text-anchor="middle">seans sonunda paket</text></g>
+  </svg>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2 class="big">Kontrol kanunu</h2>
+      <pre>e[k] = θ*[k] − θ[k]
+
+u[k] = Kp · e[k]
+     + Ki · Ts · Σ e[i]
+     + Kd · (e[k] − e[k−1]) / Ts
+
+Ts = 5 ms</pre>
+      <p>θ* hedef açı, θ IMU’dan kestirilen açı, u solenoid sürücüsüne giden PWM değeridir. İntegral terimi sınırlandırılır (anti-windup), EMG zarfı ileri besleme olarak eklenir.</p>
+    </div>
+    <div>
+      <h2 class="big">Çalışma durumları</h2>
+      <table>
+        <tr><th scope="row">IDLE</th><td>Derin uyku. Zamanlayıcı ya da kullanıcı uyandırır.</td></tr>
+        <tr><th scope="row">CALIB</th><td>Sensör sıfırlaması yapılır, PID katsayıları yüklenir.</td></tr>
+        <tr><th scope="row">ACTIVE</th><td>5 ms’lik kontrol döngüsü çalışır.</td></tr>
+        <tr><th scope="row">TELEMETRY</th><td>Seans verisi gönderilir, cihaz uykuya döner.</td></tr>
+        <tr><th scope="row">FAULT</th><td>Aşırı akım ya da watchdog. Güvenli sıfırlamadan sonra IDLE.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="big">Hesaplanan göstergeler</h2>
+  <table class="wide">
+    <tr><th scope="row">PFI</th><td>Periferik yorgunluk indeksi, 0–100. Kas yoruldukça EMG’nin medyan frekansı düşer; indeks bu kaymadan hesaplanır.</td></tr>
+    <tr><th scope="row">ROM</th><td>Hedeflenen eklem açısının yüzde kaçına ulaşıldığı. IMU verisinden, seans bazında.</td></tr>
+    <tr><th scope="row">LT</th><td>Laktat eşiği, mmol/L. Ter laktatı ve EMG eğiliminden, aşırı yüklenmeyi fark etmek için.</td></tr>
+    <tr><th scope="row">AAS</th><td>Uyarlanan destek seviyesi. İlk üç göstergenin ağırlıklı birleşimi, hedef aralık %20–40.</td></tr>
+  </table>
+
+  <h2 class="big" id="donanim">Donanım</h2>
+  <table class="wide">
+    <tr><th scope="row">İşlemci</th><td>ESP32-S3, çift çekirdekli Xtensa LX7, 240 MHz, FreeRTOS. Bir çekirdek Bluetooth’a, diğeri ölçüm ve PID’ye ayrılmıştır.</td></tr>
+    <tr><th scope="row">EMG</th><td>ADS1293 ön uç, 1 kHz. 20 Hz yüksek geçiren, 50 Hz çentik, doğrultma, 5 Hz alçak geçiren filtre.</td></tr>
+    <tr><th scope="row">IMU</th><td>MPU-6500, 6 eksen, I²C, 100–200 Hz. Madgwick füzyonu.</td></tr>
+    <tr><th scope="row">Laktat</th><td>Terden biyokimyasal ölçüm, 30 saniyede bir.</td></tr>
+    <tr><th scope="row">Aktüatör</th><td>Çift stabil (latching) solenoid, DRV8833 H-köprüsü, akım ve konum geri beslemesi.</td></tr>
+    <tr><th scope="row">Mekanik</th><td>Omuz ya da göğüs ankrajı. Sekiz biçimli veya tek taraflı askı. Dirsekteki makara moment kolunu uzatır, aynı moment için daha az kuvvet gerekir.</td></tr>
+    <tr><th scope="row">Güç</th><td>3,7 V Li-Po. Uykuda 10 µA altı hedeflenir.</td></tr>
+    <tr><th scope="row">Uyarı</th><td>Eşik aşımında titreşim.</td></tr>
+    <tr><th scope="row">Bağlantı</th><td>Bluetooth LE 5.0, 30 dakikalık seans döngüsü.</td></tr>
+  </table>
+</section>
+
+<section class="pink" id="sinirlar">
+  <div class="wrap">
+    <h2>Kullanılmaması gereken durumlar</h2>
+    <dl class="list">
+      <div><dt>Stabil olmayan kırık, yeni redüksiyon</dt><dd>İlk günlerde stabilite önceliklidir. Hekim onayı yoksa pasif atel kullanılmalıdır.</dd></div>
+      <div><dt>Açık yara, enfeksiyon, dermatit</dt><dd>Elektrotların ve bantların değdiği cilt iyileşmeden cihaz takılmaz.</dd></div>
+      <div><dt>Ağır sinir hasarı</dt><dd>Kastan anlamlı EMG sinyali alınamıyorsa cihaz yalnızca pasif hareket modunda çalışabilir.</dd></div>
+      <div><dt>Talimata uyamayan hasta</dt><dd>Demans, ağır ağrı ya da sedasyonda yanlış kullanım deformite riski taşır. Sabit ortez daha uygundur.</dd></div>
+    </dl>
+    <p class="note">Tedavi kararını hekim ve fizyoterapist verir.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">© 2026 Myola BioSense · <a href="./index.html">Ana sayfa</a></footer>
+</body>
+</html>
