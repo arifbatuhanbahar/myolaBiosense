@@ -1,3 +1,5 @@
+@font-face{font-family:"Schibsted Grotesk";font-display:swap;font-weight:400 900;src:url(./font/latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Schibsted Grotesk";font-display:swap;font-weight:400 900;src:url(./font/latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light;--ink:#221a24;--pink:#f5b5be;--blue:#1746d1;--paper:#fff;--line:#d9cfd6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -57,6 +59,7 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
 .lab{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:clamp(24px,4vw,56px);margin-top:44px;align-items:center}
 .monitor{position:relative}.monitor canvas{display:block;width:100%;height:clamp(280px,34vw,440px);border-block:1px solid #ffffff40}
 .tag{position:absolute;left:0;font-size:15px;background:var(--ink);padding-right:10px}
+.tag.ust{top:14px}.tag.alt{top:63%}
 .hands button{width:100%;background:var(--pink);color:var(--ink);padding:22px 20px;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin-bottom:22px}
 .hands button:hover{background:#fff}.hands button.on{background:#fff}
 .hands label{font-weight:700}
@@ -97,6 +100,7 @@ input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var
 .bar{position:relative;height:300px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 20%)}
 .bar i{position:absolute;left:0;right:0;background:var(--blue)}
 .bar b{position:absolute;left:0;font-size:clamp(18px,2.4vw,28px);line-height:1.2;white-space:nowrap}
+.bar.bas i{bottom:60%;height:20%}.bar.bas b{bottom:81%}.bar.ara i{bottom:20%;height:20%}.bar.ara b{bottom:41%}.bar.son i{bottom:0;height:20%}.bar.son b{bottom:21%;left:8px}
 .phases{grid-template-columns:minmax(190px,.8fr) 1.6fr 1.4fr}
 .note{margin-top:24px;font-size:15px}
 .second{margin-top:clamp(56px,7vw,96px)}

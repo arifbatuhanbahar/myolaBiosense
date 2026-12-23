@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action https://api.web3forms.com https://web3forms.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Myola BioSense: EMG ile çalışan dinamik ortez</title>
 <meta name="description" content="EMG ile kasın sinyalini okuyan, omuz ve dirsek rehabilitasyonu için geliştirilen dinamik ortez. Kasın çabasını ölçer, eksik kalan kuvveti tamamlar. Laboratuvar prototipi aşamasında.">
@@ -12,10 +14,8 @@
 <meta property="og:url" content="https://myolabiosense.com/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -66,7 +66,7 @@
     <div class="lab">
       <figure class="monitor">
         <canvas id="emgScreen" role="img" aria-label="Üstte ham EMG sinyali, altta sinyalin zarfı. Kas kasıldıkça ikisi de büyür."></canvas>
-        <span class="tag" style="top:14px">Kas sinyali</span><span class="tag" style="top:63%">Kasın çabası (zarf)</span>
+        <span class="tag ust">Kas sinyali</span><span class="tag alt">Kasın çabası (zarf)</span>
       </figure>
       <div class="hands">
         <button type="button" id="press">Kası kasmak için basılı tutun</button>
@@ -131,9 +131,9 @@
   <h2>İyileşme ilerledikçe destek azalır</h2>
   <p class="intro">Destek oranı, hareket için gereken kuvvetin ne kadarını cihazın üstlendiğidir. Tasarım hedefi, asıl çalışma döneminde bunu %20–40 aralığında tutmak.</p>
   <div class="phases">
-    <div class="ph"><div class="bar"><i style="bottom:60%;height:20%"></i><b style="bottom:81%">%60–80</b></div><h3>0–5. gün</h3><p>Kol büyük ölçüde sabit, dış rotasyon sınırlı. Seanslar kısa. Öncelik ağrı ve şişlik.</p></div>
-    <div class="ph"><div class="bar"><i style="bottom:20%;height:20%"></i><b style="bottom:41%">%20–40</b></div><h3>5–21. gün</h3><p>Önce pasif hareket, ardından kasın katıldığı destekli hareket. İzin verilen açı kademeli genişler.</p></div>
-    <div class="ph"><div class="bar"><i style="bottom:0;height:20%"></i><b style="bottom:21%;left:8px">%20’nin altı</b></div><h3>21. gün ve sonrası</h3><p>İşi kas yapar. Cihaz yalnızca yorgunluk eşiği aşıldığında devreye girer.</p></div>
+    <div class="ph"><div class="bar bas"><i></i><b>%60–80</b></div><h3>0–5. gün</h3><p>Kol büyük ölçüde sabit, dış rotasyon sınırlı. Seanslar kısa. Öncelik ağrı ve şişlik.</p></div>
+    <div class="ph"><div class="bar ara"><i></i><b>%20–40</b></div><h3>5–21. gün</h3><p>Önce pasif hareket, ardından kasın katıldığı destekli hareket. İzin verilen açı kademeli genişler.</p></div>
+    <div class="ph"><div class="bar son"><i></i><b>%20’nin altı</b></div><h3>21. gün ve sonrası</h3><p>İşi kas yapar. Cihaz yalnızca yorgunluk eşiği aşıldığında devreye girer.</p></div>
   </div>
   <p class="note">Süreler ve oranlar tasarım değerleridir. Tedavi kararını hekim ve fizyoterapist verir.</p>
 
