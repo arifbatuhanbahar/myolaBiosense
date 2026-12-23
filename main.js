@@ -22,8 +22,9 @@
     void main(){ o = mix(texture(a, at(v, pa)), texture(b, at(v, pb)), k); }`;
 
   class Film {
-    constructor(canvas, count, url, warp, params, keep) {
-      Object.assign(this, { canvas, count, url, warp, params, keep, blobs: [], busy: new Set(), ready: new Map(), tex: new Map(), pos: 0, stride: 1, gap: 0 });
+    constructor(canvas, count, url, warp, params, keep, opaque = false) {
+      const decoding = { premultiplyAlpha: opaque ? "none" : "premultiply", colorSpaceConversion: "none" };
+      Object.assign(this, { canvas, count, url, warp, params, keep, decoding, blobs: [], busy: new Set(), ready: new Map(), tex: new Map(), pos: 0, stride: 1, gap: 0 });
       this.onready = () => {};
       this.start();
       canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.gl = null; this.tex.clear(); });
@@ -64,8 +65,9 @@
     has(i) { return this.tex.has(i) || this.ready.has(i); }
     decode(i) {
       if (i < 0 || i >= this.count || !this.blobs[i] || this.has(i) || this.busy.has(i) || this.busy.size > 5) return;
+      if (this.ready.size > 7 && Math.abs(i - this.pos) > 2) return;   // yükleme sırası doluysa yalnızca en gerekli kare
       this.busy.add(i);
-      createImageBitmap(this.blobs[i]).then((bmp) => { this.busy.delete(i); this.ready.set(i, bmp); this.onready(); }, () => this.busy.delete(i));
+      createImageBitmap(this.blobs[i], this.decoding).then((bmp) => { this.busy.delete(i); this.ready.set(i, bmp); this.onready(); }, () => this.busy.delete(i));
     }
     // speed: karede kaç kare ilerlendiği; hızlı harekette aradakiler atlanır
     want(pos, speed) {
@@ -80,22 +82,18 @@
       }
     }
     nearest(pos, within) { for (const m of [this.tex, this.ready]) for (const i of m.keys()) if (Math.abs(i - pos) <= within) return true; return false; }
+    // Çizim başına tek yükleme, her seferinde yeni doku: kullanımdaki dokunun üstüne yazmak tümleşik ekran kartında kareyi geciktiriyor
     upload(pos) {
       const { gl } = this, near = (a, b) => Math.abs(a - pos) - Math.abs(b - pos);
-      for (const i of [...this.ready.keys()].sort(near).slice(0, 2)) {
-        const bmp = this.ready.get(i);
+      for (const [i, bmp] of this.ready) if (Math.abs(i - pos) > 40) { bmp.close(); this.ready.delete(i); }
+      for (const i of [...this.ready.keys()].sort(near).slice(0, this.tex.size ? 1 : 2)) {
+        const bmp = this.ready.get(i), t = gl.createTexture();
         this.ready.delete(i);
-        let t = null;
-        if (this.tex.size >= this.keep) { const far = [...this.tex.keys()].sort(near).pop(); t = this.tex.get(far); this.tex.delete(far); }
+        if (this.tex.size >= this.keep) { const far = [...this.tex.keys()].sort(near).pop(); gl.deleteTexture(this.tex.get(far)); this.tex.delete(far); }
         gl.activeTexture(gl.TEXTURE0);
-        if (t) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bmp); }
-        else {
-          t = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, t);
-          gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, bmp.width, bmp.height);
-          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
-          for (const [p, q] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + p], gl[q]);
-        }
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+        for (const [p, q] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + p], gl[q]);
         this.tex.set(i, t);
         bmp.close();
       }
@@ -426,7 +424,7 @@
     const canvas = film ? (film.canvas.replaceWith(old), old) : tour;
     [canvas.width, canvas.height] = tall.matches ? [900, 1200] : [1920, 1080];
     section.querySelector(".stage").classList.remove("ready");
-    const next = new Film(canvas, count, (i) => `./img/${dir}/${pad(i)}.webp`, PLANE, params, 22);
+    const next = new Film(canvas, count, (i) => `./img/${dir}/${pad(i)}.webp`, PLANE, params, 22, true);
     next.onready = () => { if (film === next && !rolling) show(0); };
     film = next;
     measure();
