@@ -9,4 +9,4 @@
 
 Yazı tipi: Schibsted Grotesk (400, 500, 700).
 
-Site simgesi `favicon.svg`. Ayrı bir logo dosyası henüz yok.
+Logo: `logo.png` (iki satır), `../img/logo.svg` (tek satır, sitede kullanılan). Site simgesi: `../favicon.svg`.
