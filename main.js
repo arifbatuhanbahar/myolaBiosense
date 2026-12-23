@@ -392,7 +392,20 @@
     const r = section.getBoundingClientRect(), v = clamp(-r.top / (r.height - innerHeight), 0, 1);
     return (still.matches ? Math.round(v * 4) / 4 : v) * (film.count - 1);
   }
-  function show(speed) { if (film.draw(clamp(cam.x, 0, film.count - 1), speed)) section.querySelector(".stage").classList.add("ready"); }
+  // Yakın planda cihaz yazının üstüne gelmesin diye görüntü sağa kayar. Karelerin sol kenarı düz zemin rengidir.
+  const NEAR = { at: 0.25, width: 0.085, edge: 0.258 };
+  let room = 0;
+  function measure() {
+    const c = film.canvas, W = c.clientWidth, full = Math.max(W, (c.clientHeight * 16) / 9);
+    const text = section.querySelectorAll(".beat > div")[1].getBoundingClientRect().right;
+    const edge = NEAR.edge * full - ((full - W) * parseFloat(getComputedStyle(c).objectPosition)) / 100;
+    room = tall.matches ? 0 : Math.max(0, text + 0.018 * W - edge);
+  }
+  function show(speed) {
+    const d = (cam.x / (film.count - 1) - NEAR.at) / NEAR.width;
+    film.canvas.style.transform = room ? `translate3d(${(room * Math.exp(-d * d)).toFixed(2)}px,0,0)` : "";
+    if (film.draw(clamp(cam.x, 0, film.count - 1), speed)) section.querySelector(".stage").classList.add("ready");
+  }
   function roll(t) {
     const to = progress(), dt = Math.min((t - before) / 1000, 0.05);
     before = t;
@@ -416,6 +429,7 @@
     const next = new Film(canvas, count, (i) => `./img/${dir}/${pad(i)}.webp`, PLANE, params, 22);
     next.onready = () => { if (film === next && !rolling) show(0); };
     film = next;
+    measure();
     cam.x = progress(); cam.v = 0;
     film.load(Math.round(cam.x));
   }
@@ -424,7 +438,7 @@
     io.disconnect();
     openFilm();
     addEventListener("scroll", nudge, { passive: true });
-    addEventListener("resize", nudge);
+    addEventListener("resize", () => { if (film) { measure(); nudge(); } });
     tall.addEventListener("change", openFilm);
   }, { rootMargin: "200% 0px" }).observe(section);
 
