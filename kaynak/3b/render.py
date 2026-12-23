@@ -20,9 +20,9 @@ sc.cycles.samples=ARG.ornek;sc.cycles.adaptive_threshold=.01;sc.cycles.denoising
 # --- tur: kaydırdıkça ilerleyen kamera. Her durak: hedef, hedeften kameraya yön, uzaklık, odak, diyafram, dirsek açısı
 EL=(U.pt(.655,math.radians(88),0)+U.pt(.71,math.radians(88),0))/2
 STOPS=[(E_+np.array([0,-.105,.045]),(-1,-.28,.04),1.62,85,16,57),
-       (EL+np.array([0,.004,0]),(-.80,-.95,.16),.50,85,5.6,63),
-       (C+np.array([0,-.012,.004]),(-1,-.36,.20),.40,85,5.6,72),
-       (cen+np.array([0,-.030,-.030]),(-1,-.55,.34),.62,85,8,96),
+       (EL+np.array([0,.004,0]),(-.86,-.82,.16),.66,85,5.6,63,-.235),
+       (C+np.array([0,-.012,.004]),(-1,-.36,.20),.42,85,5.6,72,-.21),
+       (cen+np.array([0,-.030,-.030]),(-1,-.55,.34),.62,85,8,96,-.18),
        (E_+np.array([0,-.115,.075]),(-1,-.62,.12),1.60,85,16,108)]
 def smooth(x):return x*x*x*(x*(6*x-15)+10)
 def tourcam(u,mobile):
@@ -34,7 +34,7 @@ def tourcam(u,mobile):
     if mobile:dist*=1.02+.26*smooth(min(1,min(u,1-u)*n))
     t=L(0);loc=t+d*dist;CO.location=loc;CO.rotation_euler=(Vector(t)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     cam.lens=float(L(3));cam.dof.use_dof=True;cam.dof.focus_distance=dist-.02;cam.dof.aperture_fstop=float(L(4))
-    cam.shift_x,cam.shift_y=(0,-.13) if mobile else(-.17,0)
+    cam.shift_x,cam.shift_y=(0,-.13) if mobile else((p[6] if len(p)>6 else -.17)*(1-f)+(q[6] if len(q)>6 else -.17)*f,0)
     return float(L(5))
 if ARG.set=='kol':
     KEYS=[45+.75*i for i in range(109)]
