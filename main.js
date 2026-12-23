@@ -75,7 +75,7 @@
   const box = $("arm"), view = $("view");
   const size = box.clientWidth * devicePixelRatio > 800 ? "f" : "m";
   const arm = new Frames(view, 109, (i) => `./img/kol/${size}${pad(i)}.webp`);
-  // Dirsek mafsalının ve hareket düzleminin 1200×1026 karedeki yeri (metre başına piksel)
+  // Dirsek ekseninin ve hareket düzleminin 1200×1026 karedeki yeri (metre başına piksel)
   const EX = 178.7, EY = 661.7, FX = 2035, FY = 31.6, DX = 4.7, DY = 2114;
   const point = (deg, r) => {
     const a = (deg * Math.PI) / 180, s = Math.sin(a) * r, c = Math.cos(a) * r;
