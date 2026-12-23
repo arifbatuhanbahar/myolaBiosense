@@ -78,6 +78,7 @@ def poly(name,c,rough,grain=.12):
 shellM=poly('shell',lin('#26242a'),.42);whiteM=poly('white',lin('#eceae7'),.38,.08);darkM=poly('dark',lin('#17161a'),.3)
 alu,nt,p=mat('alu',lin('#c9ccd0'),.27,1);O=objco(nt);mp=nt.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,40,1.5);nt.links.new(O,mp.inputs[0])
 bump(nt,p,noise(nt,mp.outputs[0],300,3),.12,.0003)
+blueP=poly('bluep',lin('#1746d1'),.38,.08);blueD=poly('blued',lin('#0d2f94'),.5);cordM=cloth('kordon',lin('#1746d1'),lin('#2f62f0'),900,.6,.0003)
 steel=mat('steel',lin('#aeb1b5'),.2,1)[0];blackA=mat('blk',lin('#101012'),.45)[0];elecM=poly('elec',lin('#f0eeea'),.7)
 led,nt,p=mat('led',lin('#1746d1'),.3);p.inputs['Emission Color'].default_value=lin('#4a7bff');p.inputs['Emission Strength'].default_value=6
 hairM=mat('hair',lin('#4a2f20'),.5)[0]
@@ -205,35 +206,72 @@ def screw(P,par=None,x=xU,y=yU,r=.0024):
     h=cyl(r,.0011,steel,'scr',.0003,32,par);frame(h,P,x,y,lat);h=cyl(r*.5,.0002,blackA,'hex',.00002,6,par);frame(h,P+lat*.0011,x,y,lat)
 for a in(-1,1):
     for b_ in(-1,1):screw(top+xU*a*.0195+yU*b_*.0405-lat*.0006)
-# üst çubuk
-def bar(P,Q,w,t,m,par=None):
-    d=Q-P;L=np.linalg.norm(d);y=d/L;x=np.cross(y,lat);o=rbox(w,L+w,t,w/2-.0002,m,'bar',.0007,par);frame(o,(P+Q)/2,x,y,lat);return x,y
-Pb=onU(.79,HX);bar(Pb,C,.017,.0032,alu)
 # ön kol
 fy=A.d-lat*(A.d@lat);fy/=np.linalg.norm(fy)
 def onA(s,extra):q=E_+A.d*s*A.L;return np.array([extra,q[1],q[2]])
-band(A,.27,.80,.0004,.0022,foamM,'fore',phi=(-r75(88),r75(80)),corner=.016,name='fl')
+band(A,.27,.80,.0004,.0022,foamM,'fore',phi=(-r75(93),r75(80)),corner=.016,name='fl')
 band(A,.285,.785,.0028,.003,shellM,'fore',phi=(-r75(80),r75(72)),corner=.015,ns=24,name='fs',bv=.0011)
 for a,b in((.335,.44),(.655,.75)):
     band(A,a,b,.0060,.0017,webM,'fore',name='strap');band(A,(a*.62+b*.38),(a*.38+b*.62),.0078,.0004,blueM,'fore',name='stripe',bv=.0001)
-Q2=onA(.60,HX);fx,fyy=bar(C-lat*(-.0034),Q2+lat*.0034,.017,.0032,alu,'fore')
-for s_ in(.50,.60):
-    P=onA(s_,HX);k=A.pt(s_,0,.005)[0];d=max(k-HX,.002)+.002;h=cyl(.0055,d,shellM,'post',.0005,40,'fore');frame(h,P+np.array([d-.001,0,0]),fx,fyy,lat);screw(P+lat*.0066,'fore',fx,fyy,.0032)
-for s_ in(.77,):screw(onU(s_,HX)+lat*.0032)
-# mafsal diski
-h=cyl(.0245,.0065,shellM,'d0',.0012);frame(h,C-lat*.0045,xU,yU,lat)
-h=cyl(.0230,.0030,alu,'d1',.0007);frame(h,C+lat*.0066,xU,yU,lat)
-h=cyl(.0205,.0006,elecM,'d2',.0002);frame(h,C+lat*.0094,xU,yU,lat)
-front=np.array([0,-1.,0]);dn=np.array([0,0,-1.])
-for d in range(0,181,15):
-    a=math.radians(d);r_=math.sin(a)*front+math.cos(a)*dn;ln=.0042 if d%45==0 else .0026
-    h=rbox(.0007,ln,.0002,.0003,blackA,'tick',.00002);frame(h,C+lat*.0099+r_*(.0192-ln/2),np.cross(r_,lat),r_,lat)
-r_=fy;h=rbox(.0016,.013,.0006,.0007,blueM,'needle',.0002,'fore');frame(h,C+lat*.0103+r_*.0085,np.cross(r_,lat),r_,lat)
-h=cyl(.0048,.0030,steel,'bolt',.0006,40);frame(h,C+lat*.0098,xU,yU,lat);h=cyl(.0025,.0003,blackA,'bh',.00003,6);frame(h,C+lat*.0127,xU,yU,lat)
+# kuvvet hattı: solenoid -> kordon -> yönlendirici makara -> ön koldaki mandal. Dirsekte menteşe yok.
+XC=min(hx-.0100,E_[0]-max(A.rad(s_,0) for s_ in(.05,.1,.15,.2,.25,.3,.38,.44))-.0125)   # kordonun düzlemi (x)
+def plane(f,u,x=None):return np.array([XC if x is None else x,E_[1],E_[2]])+xU*f+yU*u   # dirsek eksenine göre öne f, yukarı u
+RP=.0110;PC=(.0470,.0400);SF=PC[0]-RP
+def rod(P,Q,r,m,name='rod',bev=.0006,par=None):
+    d=Q-P;L=np.linalg.norm(d);z=d/L;x=np.cross(z,lat);x/=np.linalg.norm(x);o=cyl(r,L,m,name,bev,64,par);frame(o,P,x,np.cross(z,x),z);return o
+rod(plane(SF,.0740),plane(SF,.1310),.0098,alu,'sol',.0012)
+rod(plane(SF,.0715),plane(SF,.0775),.0106,shellM,'solk',.0012);rod(plane(SF,.1275),plane(SF,.1335),.0106,shellM,'solk',.0014)
+rod(plane(SF,.0600),plane(SF,.0730),.0026,steel,'mil',.0004)
+rod(plane(SF,.0555),plane(SF,.0635),.0036,shellM,'uc',.0008)
+for u_ in(.086,.119):   # solenoidi kutuya bağlayan kelepçeler
+    rod(plane(SF,u_-.004),plane(SF,u_+.004),.0112,shellM,'kel',.0008)
+    h=rbox(.020,.008,.007,.001,shellM,'kelb',.0008);frame(h,plane(SF-.014,u_,XC+.0035),xU,yU,lat)
+# makara ve gövdesi
+def plate(P,Q,w,d,m,x0):
+    a,b=plane(*P,x=x0),plane(*Q,x=x0);v=b-a;L=np.linalg.norm(v);y=v/L;x=np.cross(y,lat);o=rbox(w,L+w,d,w/2-.0002,m,'braket',.0008);frame(o,(a+b)/2,x,y,lat)
+plate((.010,.064),PC,.0165,.0034,shellM,XC+.0088)
+WH=[]
+def disc(r,d,m,off,name,at=(0,0),bev=.0005,n=72):
+    o=cyl(r,d,m,name,bev,n);frame(o,plane(*PC)+lat*off+xU*at[0]+yU*at[1],xU,yU,lat);WH.append(o)
+disc(RP+.0032,.0014,alu,-.0032,'fl1');disc(RP-.0006,.0046,alu,-.0022,'gobek');disc(RP+.0032,.0014,alu,.0018,'fl2')
+for k in range(5):
+    a=2*math.pi*k/5;disc(.0021,.0004,blackA,.0030,'delik',(.0076*math.cos(a),.0076*math.sin(a)),.00005,28)
+h=cyl(.0040,.0024,steel,'aks',.0005,40);frame(h,plane(*PC)+lat*.0031,xU,yU,lat);h=cyl(.0021,.0003,blackA,'aksd',.00003,6);frame(h,plane(*PC)+lat*.0054,xU,yU,lat)
+# ön koldaki ayırma mandalı
+fx=np.cross(fy,lat)
+if fx[2]<0:fx=-fx
+LS=.545;kx=min(A.pt(LS+q,0,.0055)[0] for q in(-.08,0,.08))
+def onL(a,b,x):return np.array([x,*(E_+A.d*LS*A.L)[1:]])+fy*a+fx*b
+h=rbox(.0270,.0500,.0050,.0075,whiteM,'mandal',.0014,'fore');frame(h,onL(0,.004,kx+.0008),np.cross(fy,lat),fy,lat)
+h=rbox(.0150,.0270,.0030,.0045,blueP,'kol',.0010,'fore');frame(h,onL(.0085,.004,kx-.0040),np.cross(fy,lat),fy,lat)
+for q in range(3):h=rbox(.0090,.0012,.0004,.0005,blueD,'tirtik',.0001,'fore');frame(h,onL(.0120+.0032*q,.004,kx-.0070),np.cross(fy,lat),fy,lat)
+AN0=onL(-.0165,.004,XC);dp=kx-.0040-(XC-.0030)
+h=cyl(.0034,max(dp,.004)+.001,steel,'pim',.0005,40,'fore');frame(h,np.array([kx-.0035,AN0[1],AN0[2]]),fx,fy,lat)
+h=cyl(.0052,.0012,steel,'pimb',.0004,40,'fore');frame(h,AN0+lat*.0030,fx,fy,lat)
+# kordon her karede yeniden kurulur
+def curve(r,m,name):
+    c=bpy.data.curves.new(name,'CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=6;c.use_fill_caps=True;c.materials.append(m);c.splines.new('POLY');return link(bpy.data.objects.new(name,c))
+def setcurve(o,P):
+    c=o.data;c.splines.clear();s=c.splines.new('POLY');s.points.add(len(P)-1)
+    for q,p_ in zip(s.points,P):q.co=(*p_,1)
+KOR=curve(.00135,cordM,'kordon');YUK=curve(.0028,steel,'yuksuk')
+def flat(P):d=P-plane(0,0);return np.array([d@xU,d@yU])
+def cable(AN):
+    a=flat(AN);c=np.array(PC);v=a-c;D=np.linalg.norm(v);g=math.acos(min(1,RP/D));b=math.atan2(v[1],v[0])
+    # kordon makaraya arkadan iner, altından dolanıp ön kola çıkar
+    t1=b-g
+    while t1<-math.pi:t1+=2*math.pi
+    if t1>math.pi/2:t1-=2*math.pi
+    arc=np.linspace(-math.pi,t1,40);P=[plane(SF,.058),plane(SF,PC[1]+.002)]+[plane(c[0]+RP*math.cos(q),c[1]+RP*math.sin(q)) for q in arc]
+    T=P[-1];d=AN-T;Ln=np.linalg.norm(d);d/=Ln;P+=[T+d*(Ln*k/12) for k in range(1,13)]
+    setcurve(KOR,P);setcurve(YUK,[AN-d*.0190,AN-d*.0035]);return (t1+math.pi)+Ln/RP
+def turnwheel(q):
+    c=Vector(plane(*PC));M=Matrix.Translation(c)@Matrix.Rotation(q,4,Vector(lat))@Matrix.Translation(-c)
+    for o,m0 in WH0:o.matrix_world=M@m0
 # EMG elektrotları ve kablo
-for s_ in(.638,.716):
-    P=U.pt(s_,r75(88),0);n=U.dirv(r75(88));y=U.d;x=np.cross(y,n);x/=np.linalg.norm(x);n=np.cross(x,y)
-    h=cyl(.0092,.0011,elecM,'el',.0004);frame(h,P-n*.0002,x,y,n);h=cyl(.0036,.0028,steel,'sn',.0008,40);frame(h,P+n*.0008,x,y,n)
+for s_ in(.640,.699):
+    P=U.pt(s_,r75(93),0);n=U.dirv(r75(93));y=U.d;x=np.cross(y,n);x/=np.linalg.norm(x);n=np.cross(x,y)
+    h=cyl(.0078,.0011,elecM,'el',.0004);frame(h,P-n*.0002,x,y,n);h=cyl(.0036,.0028,steel,'sn',.0008,40);frame(h,P+n*.0008,x,y,n)
     tube([P+n*.0034,P+n*.0085,U.pt(s_-.01,r75(66),.013),U.pt(s_-.01,r75(45),.013),cen+xU*.0*(-1)+(U.pt(s_,r75(30),.012)-cen)*.75+lat*.004],.00095,blackA)
 # tişört
 z0=np.load(os.path.join(HERE,'tisort.npz'));zV=z0['V'].copy();zF=z0['F']
@@ -299,6 +337,34 @@ def chest(w,off,th,m,n=160):
     if nn@(v[0]-cc)<0:F=[f[::-1] for f in F]
     return add('chest',V,F,m,solid=th,bevel=.0006,sub=1)
 chest(.040,.0024,.0018,webM);chest(.011,.0046,.0006,blueM)
+
+# omuz ankrajı: üst koldaki üniteyi göğüs askısına bağlayan kolon
+def anchor(w,off,th,m,nm='ankraj'):
+    n=70;W=(-1,-.5,0,.5,1);R=np.full((n,5),np.nan);O=np.zeros((n,3));D=np.zeros((n,3));up=np.array([0,0,1.])
+    for i in range(n):
+        q=i/(n-1)
+        if q<.5:O[i]=S_+U.d*U.L*(.515*(1-q/.5));D[i]=lat
+        else:a=(q-.5)/.5*math.radians(94);O[i]=S_+np.array([.036,0,0])*(q-.5)/.5;D[i]=math.cos(a)*lat+math.sin(a)*up
+        for j,k in enumerate(W):
+            o=O[i]+np.array([0,-1.,0])*k*.0125
+            r=[.3-h[3] for h in(b.ray_cast(Vector(o+D[i]*.3),Vector(-D[i]),.3) for b in(TB,BV)) if h[0]];R[i,j]=max(r) if r else np.nan
+    lo=max(1,int(.06*n));R[:lo]=np.maximum(np.nan_to_num(R[:lo]),(O[:lo]@lat*-1+(-hx))[:,None]*1.0+.0005)
+    r=np.nanmax(R,1)[:,None]*.5+R*.5;r=np.where(np.isnan(r),np.nanmean(r),r);r0=r.copy()
+    for _ in range(260):r[1:-1]=np.maximum(r0[1:-1],(r[:-2]+r[2:])/2)
+    for _ in range(14):r[1:-1]=(r[:-2]+2*r[1:-1]+r[2:])/4
+    V=[];F=[]
+    for i in range(n):
+        for j,k in enumerate(W):V.append(O[i]+np.array([0,-1.,0])*k*w/2+D[i]*(r[i,2]+(r[i,j]-r[i,2])*w/.025+off))
+    for i in range(n-1):
+        for j in range(4):F.append((i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j))
+    a_=np.array(V);f=F[len(F)//3]
+    if np.cross(a_[f[1]]-a_[f[0]],a_[f[2]]-a_[f[0]])@lat<0:F=[f[::-1] for f in F]
+    add(nm,V,F,m,solid=th,bevel=.0005,sub=1);return a_.reshape(n,5,3)
+anchor(.025,.0010,.0016,webM);AP=anchor(.0075,.0027,.0005,blueM)
+i_=22;P=AP[i_,2];y=AP[i_+2,2]-AP[i_-2,2];y/=np.linalg.norm(y);x=np.array([0,-1.,0]);x-=y*(x@y);x/=np.linalg.norm(x);nn=np.cross(x,y);nn=nn if nn@lat>0 else -nn
+h=rbox(.0340,.0200,.0042,.0040,shellM,'toka',.0012);frame(h,P-nn*.0008,x,y,nn)
+for s_ in(-1,1):h=rbox(.0260,.0022,.0006,.0010,blackA,'yarik',.0001);frame(h,P+nn*.0032+y*.0048*s_,x,y,nn)
+
 # omuzdan üst kabuğa bağlantı kayışı
 _m=B.H['finger3-1.R']-B.H['wrist.R'];_c=B.H['finger5-1.R']-B.H['finger2-1.R'];PN=np.cross(_m,_c);PN/=np.linalg.norm(PN)
 if (B.R['wrist.R']@PN)[0]<0:PN=-PN
@@ -416,11 +482,12 @@ sc.render.engine='CYCLES';sc.render.film_transparent=True;sc.view_settings.view_
 sc.cycles.use_denoising=True;sc.cycles.max_bounces=8;sc.cycles.transparent_max_bounces=4;sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.02
 sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGBA'
 sc.render.resolution_x,sc.render.resolution_y=1200,1120
-R90,E90=B.R['lowerarm01.R'].copy(),B.E.copy();base0=[(o,o.matrix_world.copy()) for o in FORE]
+R90,E90=B.R['lowerarm01.R'].copy(),B.E.copy();base0=[(o,o.matrix_world.copy()) for o in FORE];WH0=[(o,o.matrix_world.copy()) for o in WH]
+Q90=cable(AN0)
 def pose(th):
     setpose(th);Rr=rot(B.hx,math.radians(th-90));M=Matrix.Translation(Vector(E_))@Matrix(Rr.tolist()).to_4x4()@Matrix.Translation(-Vector(E_))
     for o,m0 in base0:o.matrix_world=M@m0
-    hairs(B.skin(th))
+    turnwheel(cable(np.array(M@Vector(AN0)))-Q90);hairs(B.skin(th))
 def project(P):
     from bpy_extras.object_utils import world_to_camera_view as wc
     q=wc(sc,CO,Vector(P));return(q.x*sc.render.resolution_x,(1-q.y)*sc.render.resolution_y)

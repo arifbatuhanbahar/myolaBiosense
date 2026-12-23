@@ -18,11 +18,12 @@ if ARG.cihaz!='CPU':
     except Exception as e:print(e)
 sc.cycles.samples=ARG.ornek;sc.cycles.adaptive_threshold=.01;sc.cycles.denoising_prefilter='ACCURATE';sc.render.use_persistent_data=True;sc.render.resolution_percentage=ARG.olcek;sc.render.filepath=TMP
 # --- tur: kaydırdıkça ilerleyen kamera. Her durak: hedef, hedeften kameraya yön, uzaklık, odak, diyafram, dirsek açısı
-EL=(U.pt(.655,math.radians(88),0)+U.pt(.71,math.radians(88),0))/2
+EL=(U.pt(.640,math.radians(93),0)+U.pt(.699,math.radians(93),0))/2
+MK=plane(*PC)
 STOPS=[(E_+np.array([0,-.105,.045]),(-1,-.28,.04),1.62,85,16,57),
        (EL+np.array([0,.004,0]),(-.86,-.82,.16),.66,85,5.6,63,-.235),
-       (C+np.array([0,-.012,.004]),(-1,-.36,.20),.42,85,5.6,72,-.21),
-       (cen+np.array([0,-.030,-.030]),(-1,-.55,.34),.62,85,8,96,-.18),
+       (cen+np.array([0,-.020,-.006]),(-1,-.50,.26),.52,85,5.6,70,-.20),
+       (MK+np.array([0,-.030,.004]),(-1,-.42,.16),.70,85,7,96,-.22),
        (E_+np.array([0,-.115,.075]),(-1,-.62,.12),1.60,85,16,108)]
 def smooth(x):return x*x*x*(x*(6*x-15)+10)
 def tourcam(u,mobile):
