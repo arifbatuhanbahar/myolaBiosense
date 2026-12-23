@@ -57,4 +57,4 @@ for f in range(1,72):
     if f==3:print('frame/s',time.time()-t0,len(sh.data.vertices),flush=True)
 dg=bpy.context.evaluated_depsgraph_get();e=sh.evaluated_get(dg).data
 V=np.array([v.co for v in e.vertices]);Fq=np.array([list(p.vertices) for p in e.polygons if len(p.vertices)==4])
-np.savez('shirt.npz',V=V,F=Fq);print('bitti',time.time()-t0,V.min(0),V.max(0))
+np.savez(__file__.replace('cloth.py','tisort.npz'),V=V,F=Fq);print('bitti',time.time()-t0,V.min(0),V.max(0))

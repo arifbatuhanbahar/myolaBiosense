@@ -1,5 +1,6 @@
 import json, numpy as np, os
-D='/home/user/makehumancommunity/makehuman/makehuman/data/'
+HERE=os.path.dirname(os.path.abspath(__file__))
+D=os.path.join(os.environ.get('MAKEHUMAN',os.path.join(HERE,'..','..','..','makehuman')),'makehuman','data','')
 def load():
     V=[];F=[];FU=[];UV=[];G=[];g=''
     for l in open(D+'3dobjs/base.obj'):

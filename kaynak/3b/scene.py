@@ -1,4 +1,5 @@
-import bpy,sys,math,json,numpy as np,time
+import bpy,sys,os,math,json,numpy as np,time,tempfile
+HERE=os.path.dirname(os.path.abspath(__file__));SKINMAP=os.path.join(tempfile.gettempdir(),f'myola_ten_{os.getpid()}.png')
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from body import Body,rot
@@ -103,15 +104,16 @@ def evalmesh(o):
 def setpose(th):
     V=B.skin(th)[used];me.vertices.foreach_set('co',V.ravel());me.update()
 # kol koordinatı (s, phi) yardımcıları, 90 derecede kurulur
+setpose(30);Vs,Fs,_=evalmesh(SK);BV30=BVHTree.FromPolygons(Vs.tolist(),Fs)   # üst kol ölçüleri: ön kol yolda değilken
 setpose(90);Vs,Fs,_=evalmesh(SK);BV=BVHTree.FromPolygons(Vs.tolist(),Fs)
 E_=B.E.copy();S_=B.S.copy();W_=B.Wr.copy()
 class Limb:
-    def __init__(s,P0,P1,front):
-        s.P0,s.P1=P0,P1;s.L=np.linalg.norm(P1-P0);s.d=(P1-P0)/s.L;l=np.array([-1.,0,0]);l-=s.d*(l@s.d);s.l=l/np.linalg.norm(l)
+    def __init__(s,P0,P1,front,bv):
+        s.bv=bv;s.P0,s.P1=P0,P1;s.L=np.linalg.norm(P1-P0);s.d=(P1-P0)/s.L;l=np.array([-1.,0,0]);l-=s.d*(l@s.d);s.l=l/np.linalg.norm(l)
         f=np.cross(s.d,s.l);s.f=f if f@front>0 else -f;s.cache={}
     def dirv(s,phi):return math.cos(phi)*s.l+math.sin(phi)*s.f
     def rad(s,t,phi):
-        o=s.P0+s.d*t*s.L;h=BV.ray_cast(Vector(o),Vector(s.dirv(phi)),.09);return h[3] if h[0] else np.nan
+        o=s.P0+s.d*t*s.L;h=s.bv.ray_cast(Vector(o),Vector(s.dirv(phi)),.09);return h[3] if h[0] else np.nan
     def prof(s,t,n=96):
         q=round(t,4)
         if q not in s.cache:
@@ -122,7 +124,7 @@ class Limb:
         return s.cache[q]
     def pt(s,t,phi,off):
         r=s.prof(t);x=(phi/(2*math.pi)*len(r))%len(r);i=int(x);rr=r[i]*(1-x+i)+r[(i+1)%len(r)]*(x-i);return s.P0+s.d*t*s.L+s.dirv(phi)*(rr+off)
-U=Limb(S_,E_,np.array([0,-1,0]));A=Limb(E_,W_,np.array([0,0,1]))
+U=Limb(S_,E_,np.array([0,-1,0]),BV30);A=Limb(E_,W_,np.array([0,0,1]),BV)
 FORE=[]   # ön kolla dönen parçalar
 def add(name,V,F,m,smooth=True,parent=None,bevel=0,solid=0,sub=0,seg=3):
     x=bpy.data.meshes.new(name);x.from_pydata([tuple(v) for v in V],[],F);x.validate();x.update();x.materials.append(m)
@@ -229,12 +231,12 @@ for d in range(0,181,15):
 r_=fy;h=rbox(.0016,.013,.0006,.0007,blueM,'needle',.0002,'fore');frame(h,C+lat*.0103+r_*.0085,np.cross(r_,lat),r_,lat)
 h=cyl(.0048,.0030,steel,'bolt',.0006,40);frame(h,C+lat*.0098,xU,yU,lat);h=cyl(.0025,.0003,blackA,'bh',.00003,6);frame(h,C+lat*.0127,xU,yU,lat)
 # EMG elektrotları ve kablo
-for s_ in(.655,.71):
+for s_ in(.638,.716):
     P=U.pt(s_,r75(88),0);n=U.dirv(r75(88));y=U.d;x=np.cross(y,n);x/=np.linalg.norm(x);n=np.cross(x,y)
-    h=cyl(.0125,.0011,elecM,'el',.0004);frame(h,P-n*.0002,x,y,n);h=cyl(.0042,.0028,steel,'sn',.0008,40);frame(h,P+n*.0008,x,y,n)
+    h=cyl(.0092,.0011,elecM,'el',.0004);frame(h,P-n*.0002,x,y,n);h=cyl(.0036,.0028,steel,'sn',.0008,40);frame(h,P+n*.0008,x,y,n)
     tube([P+n*.0034,P+n*.0085,U.pt(s_-.01,r75(66),.013),U.pt(s_-.01,r75(45),.013),cen+xU*.0*(-1)+(U.pt(s_,r75(30),.012)-cen)*.75+lat*.004],.00095,blackA)
 # tişört
-z0=np.load('shirt.npz');zV=z0['V'].copy();zF=z0['F']
+z0=np.load(os.path.join(HERE,'tisort.npz'));zV=z0['V'].copy();zF=z0['F']
 ed=np.unique(np.sort(np.concatenate([zF[:,[i,(i+1)%4]] for i in range(4)]),1),axis=0,return_counts=True);bd=np.zeros(len(zV),bool);bd[ed[0][ed[1]==1].ravel()]=True;E2=ed[0]
 deg=np.bincount(E2.ravel(),minlength=len(zV))[:,None]
 be=ed[0][ed[1]==1];bdeg=np.bincount(be.ravel(),minlength=len(zV))[:,None]
@@ -247,7 +249,7 @@ NB=B.H['neck01']+np.array([0,.004,-.012]);NN=np.array([0,-.50,1.]);NN/=np.linalg
 h_=(zV-NB)@NN;near=np.linalg.norm((zV-NB)[:,:2],axis=1)<.12
 kill=(h_>0)&near;zF=zF[~kill[zF].all(1)];mv=kill;zV[mv]-=np.outer(h_[mv],NN)
 lo=[e for e in be if zV[e].mean(0)[2]<.2 and abs(zV[e].mean(0)[0])<.25];ids=sorted({int(i) for e in lo for i in e});mm={i:len(zV)+k for k,i in enumerate(ids)}
-zV=np.concatenate([zV,zV[ids]*np.array([1,1,0])+np.array([0,0,-.12])]);zF=np.concatenate([zF,[[a,b,mm[int(b)],mm[int(a)]] for a,b in lo]])
+zV=np.concatenate([zV,zV[ids]*np.array([1,1,0])+np.array([0,0,-.60])]);zF=np.concatenate([zF,[[a,b,mm[int(b)],mm[int(a)]] for a,b in lo]])
 z={'V':zV,'F':zF};SH=add('shirt',zV,[tuple(map(int,f)) for f in zF],shirtM,solid=.0012,sub=1)
 def collar():
     T1=BVHTree.FromPolygons([Vector(v) for v in zV],[tuple(map(int,f)) for f in zF]);n=140;a1=np.array([1.,0,0]);a2=np.cross(NN,a1);R=[]
@@ -348,9 +350,9 @@ def skinmap():
                 if val:d_.polygon(pp,fill=val,outline=val)
         li+=len(f)
     im=[x.filter(ImageFilter.GaussianBlur(b)) for x,b in zip(im,(5,1.6,.8))]
-    Image.merge('RGB',im).save('skinmap.png')
+    Image.merge('RGB',im).save(SKINMAP)
 lv=ss.levels;ss.levels=4;skinmap();ss.levels=lv
-img.image=bpy.data.images.load('/tmp/r3d/skinmap.png');img.image.colorspace_settings.name='Non-Color'
+img.image=bpy.data.images.load(SKINMAP);img.image.colorspace_settings.name='Non-Color'
 # ---------- kıllar: taban üçgenlerine bağlı ince teller
 rng=np.random.default_rng(7);tri=[];wt=[]
 la=wsum(lambda n:n in('lowerarm01.R','lowerarm02.R'));V90=B.skin(90)
