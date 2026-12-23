@@ -42,7 +42,7 @@
 
     <figure class="arm">
       <div class="photo" id="arm">
-        <img src="./img/kol/m057.webp" srcset="./img/kol/m057.webp 720w, ./img/kol/f057.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="1026" alt="Üst kolunda kontrol ünitesi, dirseğinde açı kadranı ve ön kolunda bağları olan ortezi takan bir kişi. Ön kol seçilen açıya göre hareket ediyor." fetchpriority="high">
+        <img src="./img/kol/m016.webp" srcset="./img/kol/m016.webp 720w, ./img/kol/f016.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="1026" alt="Üst kolunda kontrol ünitesi, dirseğinde açı kadranı ve ön kolunda bağları olan ortezi takan bir kişi. Ön kol seçilen açıya göre hareket ediyor." fetchpriority="high">
         <canvas id="view" width="1200" height="1026" aria-hidden="true"></canvas>
       </div>
       <figcaption>
@@ -71,18 +71,20 @@
   </div>
 </section>
 
-<section class="blue" id="calisma">
-  <figure class="macro"><img src="./img/mafsal.jpg" width="1600" height="1000" loading="lazy" alt="Dirsek mafsalının yakın çekimi: açı kadranı, alüminyum kol ve üst koldaki kontrol ünitesi"><figcaption>Kontrol ünitesi ve dirsek mafsalı. Temsili 3B görsel.</figcaption></figure>
+<section class="tour" id="calisma" aria-label="Çalışma şekli">
+  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1600" height="900" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra açı kadranı, ardından kontrol ünitesi"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
+  <div class="beat"><div><h2>Kol hareket ederken cihaz ne yapıyor?</h2><p>Kaydırdıkça yaklaşın. Görseller temsilidir.</p></div></div>
+  <div class="beat"><div><h2>Ölçer</h2><p>Üst koldaki EMG elektrotları kasın elektriksel aktivitesini okur. Laktat sensörü daha yavaştır, 30 saniyede bir ölçüm verir.</p></div></div>
+  <div class="beat"><div><h2>Karşılaştırır</h2><p>Hareket sensörü (IMU) dirsek açısını verir. İşlemci bunu hedef açıyla karşılaştırır, kasın kendi çabasını da hesaba katar.</p></div></div>
+  <div class="beat"><div><h2>Destekler</h2><p>Aradaki farka göre solenoid kısa darbelerle sürülür. Kilitli konumda beklerken neredeyse hiç güç harcamaz.</p></div></div>
+  <div class="beat"><div><h2>Raporlar</h2><p>Seans bitince veriler Bluetooth ile mobil uygulamaya geçer. Fizyoterapist hedef açıyı, kuvveti ve hızı oradan ayarlar.</p></div></div>
+</section>
+
+<section class="blue">
   <div class="wrap">
     <h2>Cihaz saniyede 200 kez açıyı düzeltir</h2>
     <p class="intro">Kontrol döngüsü 5 milisaniyede bir çalışır. Aşağıdaki şerit 20 milisaniyelik bir kesiti gösteriyor; her çizgi bir ölçüm ya da hesap.</p>
     <div class="strip" id="strip" role="img" aria-label="20 milisaniyede 20 EMG ölçümü, 4 IMU ölçümü ve 4 kontrol hesabı yapılır. Laktat 30 saniyede bir ölçülür."></div>
-    <div class="steps">
-      <div><h3>Ölçer</h3><p>EMG elektrotları kasın elektriksel aktivitesini, hareket sensörü (IMU) dirsek açısını okur. Laktat sensörü daha yavaştır, 30 saniyede bir ölçüm verir.</p></div>
-      <div><h3>Karşılaştırır</h3><p>İşlemci sinyalleri gürültüden arındırır ve ölçülen açıyı hedefle karşılaştırır. Kasın kendi çabası da hesaba katılır.</p></div>
-      <div><h3>Destekler</h3><p>Aradaki farka göre üst koldaki solenoid kısa darbelerle sürülür. Kilitli konumda beklerken neredeyse hiç güç harcamaz.</p></div>
-      <div><h3>Raporlar</h3><p>Seans bitince veriler Bluetooth ile mobil uygulamaya geçer. Fizyoterapist hedef açıyı, kuvveti ve hızı oradan ayarlar.</p></div>
-    </div>
     <p class="more"><a href="./teknik.html">Donanım, kontrol algoritması ve veri akışı teknik dosyada</a></p>
   </div>
 </section>
