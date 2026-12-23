@@ -457,13 +457,18 @@
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify(data),
+        signal: AbortSignal.timeout(12000),   // servis yanıt vermezse form asılı kalmasın
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || String(body.success) === "false") throw new Error("gönderilemedi");
       form.reset();
       status.textContent = "Mesajınız gönderildi, teşekkürler.";
     } catch {
-      status.textContent = "Mesaj gönderilemedi. Lütfen arifbatuhanbahar@gmail.com adresine yazın.";
+      // Yazılanlar kaybolmasın: aynı mesaj ziyaretçinin e-posta programında hazır açılır
+      const mail = document.createElement("a");
+      mail.href = `mailto:arifbatuhanbahar@gmail.com?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(`${data.message}\n\n${data.name}\n${data.email}`)}`;
+      mail.textContent = "Mesajı e-posta olarak gönderin";
+      status.replaceChildren("Form servisi yanıt vermedi. ", mail, ", yazdıklarınız hazır gelecek.");
     } finally {
       button.disabled = false;
     }
