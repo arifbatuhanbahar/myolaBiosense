@@ -8,3 +8,4 @@ Omuz ve dirsek rehabilitasyonu için sensörlü dinamik ortez geliştiren giriş
 - Metin sade ve somut olur: slogan, kısaltma yığını, süs amaçlı ikon ve sayaç kullanılmaz.
 - Form FormSubmit.co üzerinden AJAX ile e-posta gönderir.
 - Renk ve yazı tipi: `brand-assets/README.md`.
+- `img/` altındaki kol ve ortez görselleri 3B render'dır; prototip fotoğrafı gibi sunulmaz. Kaynağı `kaynak/3b/`.

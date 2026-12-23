@@ -2,42 +2,70 @@
 {
   const $ = (id) => document.getElementById(id);
 
-  /* Kol çizimi: 0° kol düz aşağı, 90° ön kol yatay. */
-  const EX = 262, EY = 372;
+  /* Sürüklenen kol: her 3 derece için bir kare (img/kol). 90° ön kol yatay. */
+  const MIN = 45, MAX = 126, STEP = 3;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const box = $("arm"), view = $("view"), ctx = view.getContext("2d");
+  const size = box.clientWidth * devicePixelRatio > 800 ? "f" : "m";
+  const frames = new Map();
+  // Dirsek mafsalının ve hareket düzleminin 1200×1026 karedeki yeri (metre başına piksel)
+  const EX = 178.7, EY = 661.7, FX = 2035, FY = 31.6, DX = 4.7, DY = 2114;
   const point = (deg, r) => {
-    const a = (deg * Math.PI) / 180;
-    return [EX + r * Math.sin(a), EY + r * Math.cos(a)];
+    const a = (deg * Math.PI) / 180, s = Math.sin(a) * r, c = Math.cos(a) * r;
+    return [EX + s * FX + c * DX, EY + s * FY + c * DY];
   };
-  let goal = 90, angle = 58, speed = 0, dragging = false, last = 0, frame = 0;
+  let goal = 90, angle = 57, speed = 0, dragging = false, last = 0, loop = 0, grabbed = 0;
 
-  let ticks = "";
-  for (let d = 0; d <= 180; d += 15) {
-    const [x1, y1] = point(d, 28), [x2, y2] = point(d, 35);
-    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  function nearest() {
+    let best = null, gap = 999;
+    for (const [a, img] of frames) {
+      const d = Math.abs(a - angle);
+      if (d < gap) { gap = d; best = img; }
+    }
+    return best;
   }
-  $("ticks").innerHTML = ticks;
-
   function draw() {
-    $("fore").setAttribute("transform", `rotate(${-angle} ${EX} ${EY})`);
-    const [gx, gy] = point(goal, 330);
-    $("goal").setAttribute("x2", gx);
-    $("goal").setAttribute("y2", gy);
-    const [tx, ty] = point(goal + 4, 290);
-    $("goalT").setAttribute("x", tx);
-    $("goalT").setAttribute("y", ty);
-    const [nx, ny] = point(angle, 26);
-    $("needle").setAttribute("x2", nx);
-    $("needle").setAttribute("y2", ny);
-    const [ax, ay] = point(angle, 300), [bx, by] = point(goal, 300);
-    $("wedge").setAttribute("d",
-      `M${EX} ${EY}L${ax} ${ay}A300 300 0 0 ${goal > angle ? 0 : 1} ${bx} ${by}Z`);
-    const [cx, cy] = point(angle, 70);
-    $("cable").setAttribute("d", `M263 304Q${EX + 46} 340 ${cx} ${cy}`);
     const g = Math.round(goal), n = Math.round(angle);
     $("rGoal").textContent = g + "°";
     $("rNow").textContent = n + "°";
     $("rErr").textContent = Math.abs(g - n) + "°";
+    const img = nearest();
+    if (!img) return;
+    ctx.clearRect(0, 0, 1200, 1026);
+    ctx.fillStyle = "#1746d1";
+    ctx.beginPath();
+    ctx.moveTo(EX, EY);
+    for (let i = 0; i <= 40; i++) ctx.lineTo(...point(angle + ((goal - angle) * i) / 40, 0.4));
+    ctx.fill();
+    ctx.drawImage(img, 0, 0, 1200, 1026);
+    if (Math.abs(goal - angle) > 10) {
+      ctx.strokeStyle = "#221a24";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.setLineDash([1, 15]);
+      ctx.beginPath();
+      ctx.moveTo(...point(goal, 0.42));
+      ctx.lineTo(...point(goal, 0.5));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    box.classList.add("ready");
+  }
+
+  const load = (a) => new Promise((done) => {
+    const img = new Image();
+    img.onload = () => { frames.set(a, img); done(); };
+    img.onerror = done;
+    img.src = `./img/kol/${size}${String(a).padStart(3, "0")}.webp`;
+  });
+  async function loadAll() {
+    await load(57);
+    draw();
+    const order = [];
+    for (const gap of [24, 12, 6, 3])
+      for (let a = MIN; a <= MAX; a += gap) if (!order.includes(a) && a !== 57) order.push(a);
+    while (order.length) await Promise.all(order.splice(0, 6).map(load));
+    run();
   }
 
   function step(t) {
@@ -46,38 +74,44 @@
     speed += ((goal - angle) * 14 - speed * 6.5) * dt;
     angle += speed * dt;
     if (Math.abs(goal - angle) < 0.2 && Math.abs(speed) < 0.5) {
-      angle = goal; speed = 0; frame = 0;
+      angle = goal; speed = 0; loop = 0;
     } else {
-      frame = requestAnimationFrame(step);
+      loop = requestAnimationFrame(step);
     }
     draw();
   }
   function run() {
+    if (dragging) return;
     if (still.matches) { angle = goal; draw(); return; }
-    if (!frame && !dragging) { last = performance.now(); frame = requestAnimationFrame(step); }
+    if (!loop) { last = performance.now(); loop = requestAnimationFrame(step); }
   }
 
   $("target").addEventListener("input", (e) => { goal = +e.target.value; draw(); run(); });
 
-  const svg = $("arm"), grab = $("grab");
-  grab.addEventListener("pointerdown", (e) => {
-    dragging = true; speed = 0;
-    cancelAnimationFrame(frame); frame = 0;
-    grab.setPointerCapture(e.pointerId);
-    svg.classList.add("drag");
+  const pointer = (e) => {
+    const r = view.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 1200 - EX, y = ((e.clientY - r.top) / r.height) * 1026 - EY;
+    return [(Math.atan2(x, y) * 180) / Math.PI, Math.hypot(x, y)];
+  };
+  view.addEventListener("pointerdown", (e) => {
+    const [a, r] = pointer(e);
+    if (r < 60 || Math.abs(a - angle) > 24) return;
+    dragging = true; speed = 0; grabbed = a - angle;
+    cancelAnimationFrame(loop); loop = 0;
+    view.setPointerCapture(e.pointerId);
+    box.classList.add("drag");
   });
-  grab.addEventListener("pointermove", (e) => {
+  view.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    const d = (Math.atan2(p.x - EX, p.y - EY) * 180) / Math.PI;
-    angle = Math.max(10, Math.min(130, d < -90 ? 130 : d));
+    angle = Math.max(MIN, Math.min(MAX, pointer(e)[0] - grabbed));
     draw();
   });
+  // Kol tutulduğunda dokunmatik kaydırmayı durdur, başka yerden sayfa kaymaya devam etsin
+  view.addEventListener("touchmove", (e) => { if (dragging) e.preventDefault(); }, { passive: false });
   for (const type of ["pointerup", "pointercancel"]) {
-    grab.addEventListener(type, () => { dragging = false; svg.classList.remove("drag"); run(); });
+    view.addEventListener(type, () => { if (dragging) { dragging = false; box.classList.remove("drag"); run(); } });
   }
-  draw();
-  setTimeout(run, 1800);
+  loadAll();
 
   /* 20 ms'lik ölçüm şeridi */
   const row = (name, rate, every, cls) => {
