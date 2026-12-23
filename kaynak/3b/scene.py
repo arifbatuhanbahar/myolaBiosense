@@ -55,7 +55,7 @@ p.inputs['Specular IOR Level'].default_value=.42
 rr=nt.nodes.new('ShaderNodeMapRange');nt.links.new(noise(nt,R,60,4),rr.inputs[0]);rr.inputs[3].default_value=.36;rr.inputs[4].default_value=.6
 rn=nt.nodes.new('ShaderNodeMix');nt.links.new(nail,rn.inputs[0]);nt.links.new(rr.outputs[0],rn.inputs[2]);rn.inputs[3].default_value=.6;nt.links.new(rn.outputs[0],p.inputs['Roughness'])
 vo=nt.nodes.new('ShaderNodeTexVoronoi');vo.feature='DISTANCE_TO_EDGE';vo.inputs['Scale'].default_value=850;nt.links.new(R,vo.inputs['Vector'])
-b=bump(nt,p,vein,.75,.0016);b=bump(nt,p,scale(nt,nail,-1),.7,.0009,b);b=bump(nt,p,noise(nt,R,130,5,.6),.32,.0011,b);b=bump(nt,p,vo.outputs[0],.38,.0009,b)
+b=bump(nt,p,vein,.55,.0014);b=bump(nt,p,scale(nt,nail,-1),.7,.0009,b);b=bump(nt,p,noise(nt,R,130,5,.6),.32,.0011,b);b=bump(nt,p,vo.outputs[0],.38,.0009,b)
 # kumaş
 def cloth(name,c1,c2,sc_,rough=.95,bumpd=.0004,sheen=.3):
     m,nt,p=mat(name,rough=rough);O=objco(nt)
@@ -80,6 +80,7 @@ shellM=poly('shell',lin('#26242a'),.42);whiteM=poly('white',lin('#eceae7'),.38,.
 alu,nt,p=mat('alu',lin('#c9ccd0'),.27,1);O=objco(nt);mp=nt.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,40,1.5);nt.links.new(O,mp.inputs[0])
 bump(nt,p,noise(nt,mp.outputs[0],300,3),.12,.0003)
 blueP=poly('bluep',lin('#1746d1'),.38,.08);blueD=poly('blued',lin('#0d2f94'),.5);cordM=cloth('kordon',lin('#1746d1'),lin('#2f62f0'),900,.6,.0003)
+sigM=poly('sinyal',lin('#ee7f92'),.42,.05)
 steel=mat('steel',lin('#aeb1b5'),.2,1)[0];blackA=mat('blk',lin('#101012'),.45)[0];elecM=poly('elec',lin('#f0eeea'),.7)
 led,nt,p=mat('led',lin('#1746d1'),.3);p.inputs['Emission Color'].default_value=lin('#4a7bff');p.inputs['Emission Strength'].default_value=6
 hairM=mat('hair',lin('#4a2f20'),.5)[0]
@@ -270,10 +271,22 @@ def turnwheel(q):
     c=Vector(plane(*PC));M=Matrix.Translation(c)@Matrix.Rotation(q,4,Vector(lat))@Matrix.Translation(-c)
     for o,m0 in WH0:o.matrix_world=M@m0
 # EMG elektrotları ve kablo
-for s_ in(.640,.699):
-    P=U.pt(s_,r75(93),0);n=U.dirv(r75(93));y=U.d;x=np.cross(y,n);x/=np.linalg.norm(x);n=np.cross(x,y)
-    h=cyl(.0078,.0011,elecM,'el',.0004);frame(h,P-n*.0002,x,y,n);h=cyl(.0036,.0028,steel,'sn',.0008,40);frame(h,P+n*.0008,x,y,n)
-    tube([P+n*.0034,P+n*.0085,U.pt(s_-.01,r75(66),.013),U.pt(s_-.01,r75(45),.013),cen+xU*.0*(-1)+(U.pt(s_,r75(30),.012)-cen)*.75+lat*.004],.00095,blackA)
+def ped(s_,ph,r,off,th,m,name,bv):   # tene oturan yuvarlak ped
+    V=[U.pt(s_,ph,off)];F=[];nr,na=6,56;w=U.prof(s_)[int(ph/(2*math.pi)*96)%96]
+    for i in range(1,nr+1):
+        for k in range(na):a=2*math.pi*k/na;q=r*i/nr;V.append(U.pt(s_+q*math.sin(a)/U.L,ph+q*math.cos(a)/w,off))
+    for k in range(na):
+        F.append((0,1+k,1+(k+1)%na))
+        for i in range(nr-1):F.append((1+i*na+k,1+(i+1)*na+k,1+(i+1)*na+(k+1)%na,1+i*na+(k+1)%na))
+    v=[np.array(V[q]) for q in F[0]]
+    if np.cross(v[1]-v[0],v[2]-v[0])@U.dirv(ph)<0:F=[f[::-1] for f in F]
+    return add(name,V,F,m,solid=th,bevel=bv)
+for s_ in(.630,.704):
+    ph=r75(96);P=U.pt(s_,ph,0);y=U.pt(s_+.012,ph,0)-U.pt(s_-.012,ph,0);y/=np.linalg.norm(y);x=U.pt(s_,ph+.09,0)-U.pt(s_,ph-.09,0);x-=y*(x@y);x/=np.linalg.norm(x);n=np.cross(x,y)
+    if n@U.dirv(ph)<0:x=-x;n=-n
+    ped(s_,ph,.0094,.0005,.0010,elecM,'el',.0004);ped(s_,ph,.0066,.0014,.0006,sigM,'elr',.0002)
+    h=cyl(.0044,.0034,whiteM,'kl',.0010,48);frame(h,P+n*.0019,x,y,n);h=cyl(.0021,.0006,steel,'sn',.0002,32);frame(h,P+n*.0051,x,y,n)
+    tube([P+n*.0036,U.pt(s_-.001,r75(84),.0085),U.pt(s_-.004,r75(72),.0122),U.pt(s_-.006,r75(56),.0125),U.pt(s_-.008,r75(38),.0120),cen+(U.pt(s_,r75(30),.012)-cen)*.75+lat*.004],.00125,sigM)
 # tişört
 z0=np.load(os.path.join(HERE,'tisort.npz'));zV=z0['V'].copy();zF=z0['F']
 ed=np.unique(np.sort(np.concatenate([zF[:,[i,(i+1)%4]] for i in range(4)]),1),axis=0,return_counts=True);bd=np.zeros(len(zV),bool);bd[ed[0][ed[1]==1].ravel()]=True;E2=ed[0]
@@ -312,8 +325,8 @@ def disari(P,pay):   # halkayı pantolonun dışında tutar
             h=TP.ray_cast(Vector((*(mid+u[i]*.5),z_)),Vector((*(-u[i]),0)),.5)
             if h[0]:m[i]=max(m[i],.5-h[3]+pay)
     q=m.copy()
-    for _ in range(40):q=np.maximum(m,ringlap(q[:,None])[:,0])
-    for _ in range(10):q=q*.5+ringlap(q[:,None])[:,0]*.5
+    for _ in range(80):q=np.maximum(m,ringlap(q[:,None])[:,0])
+    for _ in range(40):q=q*.5+ringlap(q[:,None])[:,0]*.5
     P[:,:2]=mid+u*q[:,None];return P
 HEM=.030;ROWS=8
 for r_ in range(1,ROWS+1):
@@ -440,7 +453,7 @@ def skinmap():
         for c0 in range(0,240,40):
             seg=C_[c0:c0+41];lo,hi=seg.min(0)-.01,seg.max(0)+.01;q=np.where(((Vv>lo)&(Vv<hi)).all(1))[0]
             if len(q):
-                d=np.sqrt(((Vv[q][:,None]-seg[None])**2).sum(2)).min(1);vein[q]=np.maximum(vein[q],np.exp(-(d/.0019)**2))
+                d=np.sqrt(((Vv[q][:,None]-seg[None])**2).sum(2)).min(1);vein[q]=np.maximum(vein[q],np.exp(-(d/.0019)**2)*(1-np.exp(-((((Vv[q]-E_)@A.d)/A.L-1.035)/.055)**2)))
     RS=4096;im=[Image.new('L',(RS,RS)) for _ in range(3)];dr=[ImageDraw.Draw(x) for x in im];li=0
     act=(red>.02)|(vein>.02)|(nail>0)
     for f in Ff:

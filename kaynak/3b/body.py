@@ -82,7 +82,7 @@ class Body:
                 f=int(b[6]);j=int(b[8])
                 W=R['wrist.R'];axis=W@(-ac)
                 if f==1: c=[0,14,18,16][j];axis=W@(-ac)*.5+W@m*.5
-                else: c=[0,24+7*(f-2),34+5*(f-2),22][j]
+                else: c=-[0,15+5*(f-2),24+4*(f-2),15+2*(f-2)][j]   # eksi: avuç içine doğru
                 if j==1 and f in(2,4,5):
                     pnw=np.cross(W@m,W@ac);pnw/=np.linalg.norm(pnw);g=lambda q:R[p]@(H[f'finger{q}-2.R']-H[f'finger{q}-1.R'])
                     g3=R['wrist.R']@(H['finger3-2.R']-H['finger3-1.R']);sp=sang(R[p]@(H[f'finger{f}-2.R']-H[f'finger{f}-1.R']),g3,pnw)

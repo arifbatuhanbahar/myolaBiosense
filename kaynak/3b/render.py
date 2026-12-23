@@ -1,10 +1,10 @@
 """Kareleri render alır ve webp olarak paketler.
 
-python render.py kol|tur|tur-mobil [--cihaz OPTIX|CPU] [--ornek 192] [--olcek 100] [--adim 1] [--cikti KLASÖR]
+python render.py kol|tur|tur-mobil|emg [--cihaz OPTIX|CPU] [--ornek 192] [--olcek 100] [--adim 1] [--cikti KLASÖR]
 Var olan kareleri atlar; yarıda kalırsa aynı komutla kaldığı yerden devam eder.
 """
 import argparse,time,os,math
-ap=argparse.ArgumentParser();ap.add_argument('set',choices=['kol','tur','tur-mobil']);ap.add_argument('--cihaz',default='OPTIX');ap.add_argument('--ornek',type=int,default=192)
+ap=argparse.ArgumentParser();ap.add_argument('set',choices=['kol','tur','tur-mobil','emg']);ap.add_argument('--cihaz',default='OPTIX');ap.add_argument('--ornek',type=int,default=192)
 ap.add_argument('--olcek',type=int,default=100);ap.add_argument('--adim',type=int,default=1);ap.add_argument('--kareler');ap.add_argument('--cikti')
 ARG=ap.parse_args()
 from scene import *
@@ -18,32 +18,43 @@ if ARG.cihaz!='CPU':
     except Exception as e:print(e)
 sc.cycles.samples=ARG.ornek;sc.cycles.adaptive_threshold=.01;sc.cycles.denoising_prefilter='ACCURATE';sc.render.use_persistent_data=True;sc.render.resolution_percentage=ARG.olcek;sc.render.filepath=TMP
 # --- tur: kaydırdıkça ilerleyen kamera. Her durak: hedef, hedeften kameraya yön, uzaklık, odak, diyafram, dirsek açısı
-EL=(U.pt(.640,math.radians(93),0)+U.pt(.699,math.radians(93),0))/2
+EL=(U.pt(.630,math.radians(96),0)+U.pt(.704,math.radians(96),0))/2
 MK=plane(*PC)
-STOPS=[(E_+np.array([0,-.105,.045]),(-1,-.28,.04),1.62,85,16,57),
-       (EL+np.array([0,.004,0]),(-.86,-.82,.16),.66,85,5.6,63,-.235),
-       (cen+np.array([0,-.020,-.006]),(-1,-.50,.26),.52,85,5.6,70,-.20),
-       (MK+np.array([0,-.030,.004]),(-1,-.42,.16),.70,85,7,96,-.22),
-       (E_+np.array([0,-.115,.075]),(-1,-.62,.12),1.60,85,16,108)]
-def smooth(x):return x*x*x*(x*(6*x-15)+10)
+STOPS=[(E_+np.array([0,-.105,.045]),(-1,-.28,.04),1.62,16,57,-.17),
+       (EL+np.array([-.004,.004,-.002]),(-.62,-1,.13),.42,6.3,63,-.25),
+       (cen+np.array([0,-.020,-.006]),(-1,-.50,.26),.54,6.3,72,-.20),
+       (MK+np.array([0,-.030,.004]),(-1,-.42,.16),.70,7,95,-.22),
+       (E_+np.array([0,-.115,.075]),(-1,-.62,.12),1.60,16,108,-.17)]
+# Duraklardan durmadan geçen C2 eğrisi (doğal kübik spline): kaydırırken kamera dur-kalk yapmaz
+SP=np.array([[*s_[0],*(np.array(s_[1],float)/np.linalg.norm(s_[1])),math.log(s_[2]),math.log(s_[3]),s_[4],s_[5]] for s_ in STOPS])
+def spline(Y,x):
+    n=len(Y)-1;M=np.zeros((n+1,n+1));r=np.zeros_like(Y);M[0,0]=M[n,n]=1
+    for i in range(1,n):M[i,i-1:i+2]=(1,4,1);r[i]=6*(Y[i-1]-2*Y[i]+Y[i+1])
+    m=np.linalg.solve(M,r);i=min(int(x),n-1);f=x-i;g=1-f
+    return m[i]*g**3/6+m[i+1]*f**3/6+(Y[i]-m[i]/6)*g+(Y[i+1]-m[i+1]/6)*f
 def tourcam(u,mobile):
-    n=len(STOPS)-1;x=min(u*n,n-1e-9);i=int(x);f=smooth(x-i)
-    p,q=STOPS[i],STOPS[i+1];L=lambda j:np.array(p[j],float)*(1-f)+np.array(q[j],float)*f
-    d0,d1=[np.array(v[1],float)/np.linalg.norm(v[1]) for v in(p,q)];d=d0*(1-f)+d1*f;d/=np.linalg.norm(d)
-    # geçişte hafif geri çekil: yay çizen yakınlaşma
-    dist=math.exp(math.log(p[2])*(1-f)+math.log(q[2])*f)*(1+.10*math.sin(math.pi*f)*(0<i<3))
-    if mobile:dist*=1.02+.26*smooth(min(1,min(u,1-u)*n))
-    t=L(0);loc=t+d*dist;CO.location=loc;CO.rotation_euler=(Vector(t)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-    cam.lens=float(L(3));cam.dof.use_dof=True;cam.dof.focus_distance=dist-.02;cam.dof.aperture_fstop=float(L(4))
-    cam.shift_x,cam.shift_y=(0,-.13) if mobile else((p[6] if len(p)>6 else -.17)*(1-f)+(q[6] if len(q)>6 else -.17)*f,0)
-    return float(L(5))
+    n=len(STOPS)-1;v=spline(SP,u*n);d=v[3:6]/np.linalg.norm(v[3:6]);dist=math.exp(v[6])
+    if mobile:dist*=1.02+.26*math.sin(math.pi*u)**.8
+    t=v[:3];loc=t+d*dist;CO.location=loc;CO.rotation_euler=(Vector(t)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    cam.lens=85;cam.dof.use_dof=True;cam.dof.focus_distance=dist-.02;cam.dof.aperture_fstop=math.exp(v[7])
+    cam.shift_x,cam.shift_y=(0,-.13) if mobile else(v[9],0)
+    return float(v[8])
+def homografi():
+    """Cihaz düzleminden (dirsek ekseninden öne a, yukarı b, metre) görüntüye (0..1) izdüşüm; site iki kare arasını bununla doldurur."""
+    bpy.context.view_layer.update();r=sc.render
+    M=np.array(CO.calc_matrix_camera(dg(),x=r.resolution_x,y=r.resolution_y))@np.array(CO.matrix_world.inverted())
+    B4=np.stack([np.r_[xU,0],np.r_[yU,0],np.r_[plane(0,0),1]],1);K=M@B4;H=np.stack([(K[0]+K[3])/2,(K[3]-K[1])/2,K[3]]);H/=H[2,2]
+    e=M@np.r_[EL,1];return [float(f'{x:.6g}') for x in H.ravel()[:8]]+[round((e[0]/e[3]+1)/2,4),round((1-e[1]/e[3])/2,4)]
 if ARG.set=='kol':
     KEYS=[45+.75*i for i in range(109)]
     def setup(k):pose(k)
     names=[f'{i:03d}' for i in range(109)]
+elif ARG.set=='emg':   # elektrotların yakın çekimi, tek kare
+    KEYS=[70];names=['yakin']
+    def setup(k):pose(k);closeup(EL+np.array([-.012,0,0]),EL+np.array([-.15,-.27,.045]),85,8,1800,1200)
 else:
-    N=144 if ARG.set=='tur' else 96;mob=ARG.set!='tur';KEYS=[i/(N-1) for i in range(N)];names=[f'{i:03d}' for i in range(N)]
-    sc.render.resolution_x,sc.render.resolution_y=(900,1200) if mob else(1600,900)
+    N=180 if ARG.set=='tur' else 120;mob=ARG.set!='tur';KEYS=[i/(N-1) for i in range(N)];names=[f'{i:03d}' for i in range(N)]
+    sc.render.resolution_x,sc.render.resolution_y=(900,1200) if mob else(1920,1080)
     def setup(k):pose(tourcam(k,mob))
 def pack(n):
     i=Image.open(TMP).convert('RGBA')
@@ -52,8 +63,12 @@ def pack(n):
         i.save(f'{OUT}/f{n}.webp',quality=80,method=6,alpha_quality=80);i.resize((720*i.width//1200,616*i.width//1200),Image.LANCZOS).save(f'{OUT}/m{n}.webp',quality=78,method=6,alpha_quality=75)
     else:
         b=Image.new('RGBA',i.size,'#f5b5be');b.alpha_composite(i);b=b.convert('RGB')
-        if ARG.set=='tur-mobil':b=b.resize((b.width*4//5,b.height*4//5),Image.LANCZOS)
-        b.save(f'{OUT}/{n}.webp',quality=76,method=6)
+        b.save(f'{OUT}/{n}.webp',quality=72,method=6)
+if ARG.set.startswith('tur'):
+    import json
+    yol=[]
+    for k in KEYS:tourcam(k,mob);yol.append(homografi())
+    json.dump(yol,open(f'{OUT}/yol.json','w'),separators=(',',':'))
 sel=[int(x) for x in ARG.kareler.split(',')] if ARG.kareler else range(0,len(KEYS),ARG.adim)
 t0=time.time();done=0
 for i in sel:
