@@ -443,17 +443,17 @@
   $("trl").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9]
     .map((n) => `<i class="${n < 4 ? "done" : n === 4 ? "here" : ""}">${n}</i>`).join("");
 
-  /* İletişim formu: FormSubmit üzerinden e-posta */
+  /* İletişim formu: Web3Forms üzerinden e-posta. Anahtar gizli değildir */
   const form = $("form"), status = $("formStatus");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    if (data._honey) return;
+    const { _honey, ...data } = Object.fromEntries(new FormData(form));
+    if (_honey) return;
     const button = form.querySelector("button");
     button.disabled = true;
     status.textContent = "Gönderiliyor…";
     try {
-      const res = await fetch("https://formsubmit.co/ajax/arifbatuhanbahar@gmail.com", {
+      const res = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -466,7 +466,7 @@
     } catch {
       // Yazılanlar kaybolmasın: aynı mesaj ziyaretçinin e-posta programında hazır açılır
       const mail = document.createElement("a");
-      mail.href = `mailto:arifbatuhanbahar@gmail.com?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(`${data.message}\n\n${data.name}\n${data.email}`)}`;
+      mail.href = `mailto:arifbatuhanbahar@gmail.com?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(`${data.message}\n\n${data.name}\n${data.email}`)}`;
       mail.textContent = "Mesajı e-posta olarak gönderin";
       status.replaceChildren("Form servisi yanıt vermedi. ", mail, ", yazdıklarınız hazır gelecek.");
     } finally {
