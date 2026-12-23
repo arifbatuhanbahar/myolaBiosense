@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Myola BioSense</title>
-<meta name="description" content="Omuz ve dirsek rehabilitasyonu için geliştirilen sensörlü dinamik ortez. Kolun açısını ve kas aktivitesini ölçer, gerektiği kadar destek verir. Laboratuvar prototipi aşamasında.">
+<title>Myola BioSense: EMG ile çalışan dinamik ortez</title>
+<meta name="description" content="EMG ile kasın sinyalini okuyan, omuz ve dirsek rehabilitasyonu için geliştirilen dinamik ortez. Kasın çabasını ölçer, eksik kalan kuvveti tamamlar. Laboratuvar prototipi aşamasında.">
 <meta name="theme-color" content="#f5b5be">
 <meta property="og:title" content="Myola BioSense">
-<meta property="og:description" content="Omuz ve dirsek rehabilitasyonu için sensörlü dinamik ortez.">
+<meta property="og:description" content="Kasın sinyalini okuyan dinamik ortez. Omuz ve dirsek rehabilitasyonu için.">
 <meta property="og:image" content="https://myolabiosense.com/img/paylasim.jpg">
 <meta property="og:url" content="https://myolabiosense.com/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -23,8 +23,8 @@
 <header class="wrap top over">
   <a class="brand" href="#ust"><img src="./img/logo.svg" width="248" height="32" alt="Myola BioSense"></a>
   <nav aria-label="Bölümler">
+    <a href="#emg">EMG</a>
     <a href="#calisma">Ürün</a>
-    <a href="#kullanim">Kullanım</a>
     <a href="#guvenlik">Güvenlik</a>
     <a href="./teknik.html">Teknik</a>
     <a href="#iletisim">İletişim</a>
@@ -35,24 +35,70 @@
 <section class="hero" id="ust">
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <h1>Omuz ve dirsek rehabilitasyonu için sensörlü dinamik ortez</h1>
-      <p class="lead">Myola BioSense kolun açısını ve kasın ne kadar çalıştığını ölçer. Kol hedef açının gerisinde kaldığında hareketi destekler, kas güçlendikçe desteği azaltır.</p>
-      <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#calisma">Nasıl çalıştığını görün</a></p>
+      <h1>Kasın sinyalini okuyan dinamik ortez</h1>
+      <p class="lead">Myola BioSense omuz ve dirsek rehabilitasyonu için geliştiriliyor. EMG elektrotları kasın ne kadar çalıştığını ölçer. Cihaz eksik kalan kuvveti tamamlar, kas güçlendikçe desteği azaltır.</p>
+      <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#emg">Kas sinyalini deneyin</a></p>
       <p class="status"><b>Laboratuvar prototipi.</b> Elektronik ve mekanik parçalar birlikte deneniyor. Klinik kullanıma hazır değil.</p>
     </div>
 
     <figure class="arm">
       <div class="photo" id="arm">
         <img src="./img/kol/m016.webp" srcset="./img/kol/m016.webp 720w, ./img/kol/f016.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="1026" alt="Omuz askılı ortezi takan bir kişi. Üst koldaki solenoidden çıkan mavi kordon makaradan geçip ön koldaki manşete bağlanıyor. Ön kol seçilen açıya göre hareket ediyor." fetchpriority="high">
+        <canvas id="aim" width="1200" height="1026" aria-hidden="true"></canvas>
         <canvas id="view" width="1200" height="1026" aria-hidden="true"></canvas>
       </div>
       <figcaption>
         <div class="read"><span>Hedef <b id="rGoal">90°</b></span><span>Ölçülen <b id="rNow">57°</b></span><span class="err">Fark <b id="rErr">33°</b></span></div>
+        <div class="live"><span>Pazı kası, EMG</span><canvas id="heroEmg" aria-hidden="true"></canvas></div>
         <label for="target">Hedef açıyı değiştirin ya da ön kolu sürükleyin</label>
         <input id="target" type="range" min="45" max="126" value="90">
-        <small>Temsili 3B görsel, prototip fotoğrafı değildir. Açılar tedavi önerisi değildir.</small>
+        <small>Temsili 3B görsel ve benzetim sinyali. Prototip fotoğrafı ya da hasta verisi değildir.</small>
       </figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="ink emg" id="emg">
+  <div class="wrap">
+    <h2>İşin merkezinde EMG var</h2>
+    <p class="intro">Kas kasılırken elektriksel bir sinyal üretir. EMG, bu sinyali derinin üzerinden okur. Kol henüz kıpırdamamışken bile kasın çabalayıp çabalamadığı buradan anlaşılır. Myola BioSense desteği buna göre ayarlar.</p>
+
+    <div class="lab">
+      <figure class="monitor">
+        <canvas id="emgScreen" role="img" aria-label="Üstte ham EMG sinyali, altta sinyalin zarfı. Kas kasıldıkça ikisi de büyür."></canvas>
+        <span class="tag" style="top:14px">Kas sinyali</span><span class="tag" style="top:63%">Kasın çabası (zarf)</span>
+      </figure>
+      <div class="hands">
+        <button type="button" id="press">Kası kasmak için basılı tutun</button>
+        <label for="tired">Yorgunluk</label>
+        <input id="tired" type="range" min="0" max="100" value="0">
+        <dl>
+          <div><dt>Kasın çabası</dt><dd id="eEffort">%0</dd></div>
+          <div><dt>Medyan frekans</dt><dd id="eFreq">92 Hz</dd></div>
+          <div><dt>Cihazın desteği</dt><dd id="eHelp">%40</dd></div>
+        </dl>
+        <div class="share" aria-hidden="true"><i id="eBar"></i></div>
+        <small>Benzetimdir, hasta verisi değildir. Destek, %20–40 tasarım hedefine göre hesaplanır.</small>
+      </div>
+    </div>
+
+    <h3 class="sub">Elektrottan karara</h3>
+    <ol class="chain">
+      <li><canvas data-emg="raw" aria-hidden="true"></canvas><h4>Ham sinyal</h4><p>Saniyede 1000 ölçüm. İçinde kasın yanında hareket kaynaklı kayma ve şebeke gürültüsü de var.</p></li>
+      <li><canvas data-emg="clean" aria-hidden="true"></canvas><h4>Temizleme</h4><p>20 Hz altı ve 50 Hz şebeke gürültüsü süzülür. Geriye kasın sinyali kalır.</p></li>
+      <li><canvas data-emg="rect" aria-hidden="true"></canvas><h4>Doğrultma</h4><p>Eksi değerler artıya çevrilir. Artık sinyalin yönü değil, büyüklüğü önemlidir.</p></li>
+      <li><canvas data-emg="env" aria-hidden="true"></canvas><h4>Zarf</h4><p>5 Hz’lik süzgeç sinyali yumuşatır. Ortaya çıkan eğri kontrol döngüsüne girer.</p></li>
+    </ol>
+
+    <div class="own">
+      <img src="./img/emg/yakin.webp" width="1800" height="1200" loading="lazy" alt="Üst kolda iki EMG elektrodunun yakın çekimi. Pembe kablolar elektrotları üst koldaki üniteye bağlıyor.">
+      <div>
+        <h3>Sıradaki hedef: kendi EMG sensörümüz</h3>
+        <p>Laboratuvar prototipinde sinyali hazır bir ölçüm çipi, ADS1293 okuyor. Bir sonraki adımda bu parçanın yerine kendi EMG sensörümüzü koymayı planlıyoruz.</p>
+        <p>Görselde pembe kablolar kastan gelen sinyali, mavi kordon kola giden kuvveti taşıyor.</p>
+        <p class="more"><a href="./teknik.html#donanim">Sinyal zincirinin teknik ayrıntıları</a></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -75,19 +121,10 @@
 <section class="tour" id="calisma" aria-label="Çalışma şekli">
   <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1600" height="900" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
   <div class="beat"><div><h2>Kol hareket ederken cihaz ne yapıyor?</h2><p>Kaydırdıkça yaklaşın. Görseller temsilidir.</p></div></div>
-  <div class="beat"><div><h2>Ölçer</h2><p>Üst koldaki EMG elektrotları kasın elektriksel aktivitesini okur. Laktat sensörü daha yavaştır, 30 saniyede bir ölçüm verir.</p></div></div>
-  <div class="beat"><div><h2>Karşılaştırır</h2><p>Hareket sensörü (IMU) dirsek açısını verir. İşlemci bunu hedef açıyla karşılaştırır, kasın kendi çabasını da hesaba katar.</p></div></div>
+  <div class="beat"><div><h2>Ölçer</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okur. Pembe kablolar bu sinyali üniteye taşır.</p></div></div>
+  <div class="beat"><div><h2>Karşılaştırır</h2><p>İşlemci iki şeye saniyede 200 kez bakar: kol hedef açının ne kadar gerisinde ve kas ne kadar çabalıyor.</p></div></div>
   <div class="beat"><div><h2>Destekler</h2><p>Aradaki farka göre solenoid kısa darbelerle sürülür. Kuvvet makaradan geçip ön kola ulaşır. Makara moment kolunu uzattığı için daha az kuvvet yeter.</p></div></div>
   <div class="beat"><div><h2>Raporlar</h2><p>Seans bitince veriler Bluetooth ile mobil uygulamaya geçer. Fizyoterapist hedef açıyı, kuvveti ve hızı oradan ayarlar.</p></div></div>
-</section>
-
-<section class="blue">
-  <div class="wrap">
-    <h2>Cihaz saniyede 200 kez açıyı düzeltir</h2>
-    <p class="intro">Kontrol döngüsü 5 milisaniyede bir çalışır. Aşağıdaki şerit 20 milisaniyelik bir kesiti gösteriyor; her çizgi bir ölçüm ya da hesap.</p>
-    <div class="strip" id="strip" role="img" aria-label="20 milisaniyede 20 EMG ölçümü, 4 IMU ölçümü ve 4 kontrol hesabı yapılır. Laktat 30 saniyede bir ölçülür."></div>
-    <p class="more"><a href="./teknik.html">Donanım, kontrol algoritması ve veri akışı teknik dosyada</a></p>
-  </div>
 </section>
 
 <section class="wrap" id="kullanim">

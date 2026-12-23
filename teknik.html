@@ -86,8 +86,8 @@ Ts = 5 ms</pre>
 
   <h2 class="big" id="donanim">Donanım</h2>
   <table class="wide">
+    <tr><th scope="row">EMG</th><td>ADS1293 ön uç, 1 kHz. 20 Hz yüksek geçiren, 50 Hz çentik, doğrultma, 5 Hz alçak geçiren filtre. Kendi EMG sensörümüz planlama aşamasında.</td></tr>
     <tr><th scope="row">İşlemci</th><td>ESP32-S3, çift çekirdekli Xtensa LX7, 240 MHz, FreeRTOS. Bir çekirdek Bluetooth’a, diğeri ölçüm ve PID’ye ayrılmıştır.</td></tr>
-    <tr><th scope="row">EMG</th><td>ADS1293 ön uç, 1 kHz. 20 Hz yüksek geçiren, 50 Hz çentik, doğrultma, 5 Hz alçak geçiren filtre.</td></tr>
     <tr><th scope="row">IMU</th><td>MPU-6500, 6 eksen, I²C, 100–200 Hz. Madgwick füzyonu.</td></tr>
     <tr><th scope="row">Laktat</th><td>Terden biyokimyasal ölçüm, 30 saniyede bir.</td></tr>
     <tr><th scope="row">Aktüatör</th><td>Çift stabil (latching) solenoid, DRV8833 H-köprüsü, akım ve konum geri beslemesi.</td></tr>
