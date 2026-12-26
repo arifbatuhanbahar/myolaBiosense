@@ -5,201 +5,198 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action https://api.web3forms.com https://web3forms.com; base-uri 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Myola BioSense: EMG ile çalışan dinamik ortez</title>
-<meta name="description" content="EMG ile kasın sinyalini okuyan, omuz ve dirsek rehabilitasyonu için geliştirilen dinamik ortez. Kasın çabasını ölçer, eksik kalan kuvveti tamamlar. Laboratuvar prototipi aşamasında.">
-<meta name="theme-color" content="#f5b5be">
+<title>Myola BioSense: kas yorgunluğunu EMG ve ter laktatıyla izlemek</title>
+<meta name="description" content="Myola BioSense, kas yorgunluğunu kasın elektrik sinyali (EMG) ve terdeki laktatla izleyen giyilebilir bir sistem geliştiriyor. Tasarım aşamasında.">
+<meta name="theme-color" content="#120d14">
 <link rel="canonical" href="https://myolabiosense.com/">
+<link rel="alternate" hreflang="tr" href="https://myolabiosense.com/">
+<link rel="alternate" hreflang="en" href="https://myolabiosense.com/en.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Myola BioSense">
-<meta property="og:description" content="Kasın sinyalini okuyan dinamik ortez. Omuz ve dirsek rehabilitasyonu için.">
-<meta property="og:image" content="https://myolabiosense.com/img/paylasim.jpg">
+<meta property="og:description" content="Kas yorgunluğunu iki sinyalle izlemek: EMG ve ter laktatı.">
+<meta property="og:image" content="https://myolabiosense.com/img/paylasim-dot.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://myolabiosense.com/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
+<link rel="preload" href="./img/gece/011.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=4">
+<link rel="stylesheet" href="./style.css?v=11">
 </head>
-<body>
+<body class="ana">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 
 <header class="wrap top over">
-  <a class="brand" href="#ust"><img src="./img/logo.svg" width="248" height="32" alt="Myola BioSense"></a>
+  <a class="brand" href="#ust"><img src="./img/logo-acik.svg" width="248" height="32" alt="Myola BioSense"></a>
+  <a class="dil" href="./en.html" lang="en" hreflang="en">English</a>
   <nav aria-label="Bölümler">
-    <a href="#emg">EMG</a>
-    <a href="#calisma">Ürün</a>
-    <a href="#guvenlik">Güvenlik</a>
-    <a href="./teknik.html">Teknik</a>
+    <a href="#calisma">Ortez</a>
+    <a href="#dot">Myola Dot</a>
+    <a href="#sinyal">İki sinyal</a>
+    <a href="#yol">Neredeyiz</a>
+    <a href="#ekip">Ekip</a>
     <a href="#iletisim">İletişim</a>
   </nav>
 </header>
 
 <main id="icerik">
-<section class="hero" id="ust">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <h1>Kasın sinyalini okuyan dinamik ortez</h1>
-      <p class="lead">Myola BioSense omuz ve dirsek rehabilitasyonu için geliştiriliyor. EMG elektrotları kasın ne kadar çalıştığını ölçer. Cihaz eksik kalan kuvveti tamamlar, kas güçlendikçe desteği azaltır.</p>
-      <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#emg">Kas sinyalini deneyin</a></p>
-      <p class="status"><b>Laboratuvar prototipi.</b> Elektronik ve mekanik parçalar birlikte deneniyor. Klinik kullanıma hazır değil.</p>
+<section class="giris" id="ust">
+  <div class="sahne" id="sahneGiris">
+    <canvas id="iz" role="img" aria-label="Kas sinyali ve ter laktatı izleri. Kol çalışınca kas sinyali hemen, ter laktatı sonradan yükselir."></canvas>
+    <div class="kadraj" id="kadraj">
+      <img src="./img/gece/011.webp" width="1920" height="1080" alt="Üst kolunda Myola Dot takılı bir kişi. Ön kolunu bükünce kas sinyali anında, ter laktatı sonradan yükseliyor." fetchpriority="high">
+      <canvas id="kol" width="1920" height="1080" aria-hidden="true"></canvas>
+      <canvas id="dal" width="1920" height="1080" aria-hidden="true"></canvas>
     </div>
-
-    <figure class="arm">
-      <div class="photo" id="arm">
-        <img src="./img/kol/m016.webp" srcset="./img/kol/m016.webp 720w, ./img/kol/f016.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="1026" alt="Omuz askılı ortezi takan bir kişi. Üst koldaki solenoidden çıkan mavi kordon makaradan geçip ön koldaki manşete bağlanıyor. Ön kol seçilen açıya göre hareket ediyor." fetchpriority="high">
-        <canvas id="aim" width="1200" height="1026" aria-hidden="true"></canvas>
-        <canvas id="view" width="1200" height="1026" aria-hidden="true"></canvas>
-      </div>
-      <figcaption>
-        <div class="read"><span>Hedef <b id="rGoal">90°</b></span><span>Ölçülen <b id="rNow">57°</b></span><span class="err">Fark <b id="rErr">33°</b></span></div>
-        <div class="live"><span>Pazı kası, EMG</span><canvas id="heroEmg" aria-hidden="true"></canvas></div>
-        <label for="target">Hedef açıyı değiştirin ya da ön kolu sürükleyin</label>
-        <input id="target" type="range" min="45" max="126" value="90">
-        <small>Temsili 3B görsel ve benzetim sinyali. Prototip fotoğrafı ya da hasta verisi değildir.</small>
-      </figcaption>
-    </figure>
+    <span class="atim" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="g-yazi" id="gYazi">
+      <h1>Kas yorgunluğunu <br>tenden okuyacak <br>sensör</h1>
+      <div><p class="lead">Myola Dot, kasın elektrik sinyalini (EMG) ve terdeki laktatı aynı yamadan okumak için tasarlandı.</p>
+      <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#calisma">Ödüllü ortezimiz</a></p></div>
+    </div>
+    <div class="g-alt" id="gAlt"><label for="kolAci">Ön kolu sürükleyin</label><input id="kolAci" type="range" min="45" max="117" value="78"><small>3B tasarım görseli ve benzetim sinyali. Laktatın gecikmesi kısaltılmıştır.</small></div>
+    <div class="g-yakin" id="gYakin"><h2>Kas ve ter, tek noktadan</h2><p>Yama kola yapışır, modül üstüne takılır. Hedefimiz iki ölçümü kişiye özel tek bir yorgunluk göstergesinde birleştirmek.</p><p class="durum"><b>Tasarım aşaması.</b> EMG kartının üretim dosyaları hazır. Kart henüz üretilmedi, hiçbir parça insanda denenmedi.</p></div>
+    <i class="nokta" id="nokta" aria-hidden="true"></i>
   </div>
 </section>
 
-<section class="ink emg" id="emg">
-  <div class="wrap">
-    <h2>İşin merkezinde EMG var</h2>
-    <p class="intro">Kas kasılırken elektriksel bir sinyal üretir. EMG, bu sinyali derinin üzerinden okur. Kol henüz kıpırdamamışken bile kasın çabalayıp çabalamadığı buradan anlaşılır. Myola BioSense desteği buna göre ayarlar.</p>
+<section class="tour ortez" id="calisma" aria-label="Ödüllü ortez projemiz">
+  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1920" height="1080" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
+  <div class="beat"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
+    <ul class="odul">
+      <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" rel="noopener">Haber</a></span></li>
+      <li><b>3.</b><span>EBAT Proje Şenliği, Ege Üniversitesi, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" rel="noopener">Haber</a></span></li>
+    </ul></div></div>
+  <div class="beat near"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
+  <div class="beat"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
+  <div class="beat"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
+  <div class="beat"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez.html">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
+</section>
 
-    <div class="lab">
+<section class="gece sorun">
+<div class="wrap">
+  <h2>Tek ölçüm yorgunluğu anlatmaya yetmiyor</h2>
+  <p class="intro">Kas iki ayrı sebeple yorulur: sinirden gelen uyarı azalır ya da kasın içinde enerji üretimi zorlanır. Tek bir sinyal bu ikisini birden göstermez.</p>
+  <dl class="uclu">
+    <div><dt><canvas data-dert="emg" role="img" aria-label="Kas sinyali: çalışırken anında yükselir"></canvas>Kas sinyali (EMG)</dt><dd>Kasın ne kadar çalıştığını anında gösterir. Kişiden kişiye çok değişir, kasın enerji yükünü göstermez.</dd></div>
+    <div><dt><canvas data-dert="kan" role="img" aria-label="Kan laktatı: yalnızca iğne vurulan anlarda bilinir"></canvas>Kan laktatı</dt><dd>Enerji yükünü ölçmede referans yöntemdir. İğne gerektirir ve egzersizi böler.</dd></div>
+    <div><dt><canvas data-dert="ter" role="img" aria-label="Ter laktatı: kesikli çizgideki gerçek değeri geriden izler"></canvas>Ter laktatı</dt><dd>İğnesiz ve sürekli ölçülebilir. Geç gelir, terleme hızı ve cilt sıcaklığı sonucu değiştirir.</dd></div>
+  </dl>
+</div>
+</section>
+
+<section class="tour dot" id="dot" aria-label="Myola Dot’un içi">
+  <div class="stage"><img class="poster" src="./img/dot/poster.webp" width="1200" height="864" loading="lazy" alt="Myola Dot modülü ve altındaki tek kullanımlık yama. Kaydırdıkça parçalarına ayrılıyor."><canvas id="uc" aria-hidden="true"></canvas><p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p></div>
+  <div class="beat"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
+  <div class="beat"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p></div></div>
+  <div class="beat"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
+  <div class="beat"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
+  <div class="beat"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
+  <div class="beat"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+</section>
+
+<section class="gece iki" id="sinyal">
+  <div class="wrap">
+    <h2>İki sinyal aynı anda gelmez</h2>
+    <p class="intro">Kasın çabası anında görünür. Laktat ise tere geçip yamada yeterince ter birikince ölçülür. Hesaplarımıza göre bu süre yoğun terlemede birkaç dakika sürer, az terlemede on beş dakikayı aşabilir. Henüz denemedik. Yazılımımızın ilk işi bu gecikmeyi düzeltmek olacak.</p>
+    <div class="ikili">
+      <div class="pazi" id="pazi">
+        <img src="./img/gece/011.webp" width="1920" height="1080" loading="lazy" alt="Pazı kasında Myola Dot takılı bir kol">
+        <canvas id="kivir" width="1920" height="1080" aria-hidden="true"></canvas>
+      </div>
       <figure class="monitor">
-        <canvas id="emgScreen" role="img" aria-label="Üstte ham EMG sinyali, altta sinyalin zarfı. Kas kasıldıkça ikisi de büyür."></canvas>
-        <span class="tag ust">Kas sinyali</span><span class="tag alt">Kasın çabası (zarf)</span>
+        <canvas id="saat" role="img" aria-label="Üstte kasın çabası, altta ter laktatı. Ter laktatı eğrisi dakikalar sonra yükselir."></canvas>
       </figure>
-      <div class="hands">
-        <button type="button" id="press">Kası kasmak için basılı tutun</button>
-        <label for="tired">Yorgunluk</label>
-        <input id="tired" type="range" min="0" max="100" value="0">
-        <dl>
-          <div><dt>Kasın çabası</dt><dd id="eEffort">%0</dd></div>
-          <div><dt>Medyan frekans</dt><dd id="eFreq">92 Hz</dd></div>
-          <div><dt>Cihazın desteği</dt><dd id="eHelp">%40</dd></div>
-        </dl>
-        <div class="share" aria-hidden="true"><i id="eBar"></i></div>
-        <small>Benzetimdir, hasta verisi değildir. Destek, %20–40 tasarım hedefine göre hesaplanır.</small>
-      </div>
     </div>
+    <div class="kumanda">
+      <button type="button" id="calis">Kası çalıştırmak için basılı tutun</button>
+      <button type="button" id="duzelt" class="ikincil" aria-pressed="false">Gecikmeyi düzelt</button>
+      <div class="kay"><label for="gecikme">Terin gecikmesi: <b id="gDeger">8 dk</b></label><input id="gecikme" type="range" min="3" max="20" step="1" value="8"></div>
+    </div>
+    <p class="note">Benzetimdir, ölçüm ya da hasta verisi değildir. Bir saniye bir dakikaya karşılık gelir.</p>
+  </div>
+</section>
 
-    <h3 class="sub">Elektrottan karara</h3>
-    <ol class="chain">
-      <li><canvas data-emg="raw" aria-hidden="true"></canvas><h4>Ham sinyal</h4><p>Saniyede 1000 ölçüm. İçinde kasın yanında hareket kaynaklı kayma ve şebeke gürültüsü de var.</p></li>
-      <li><canvas data-emg="clean" aria-hidden="true"></canvas><h4>Temizleme</h4><p>20 Hz altı ve 50 Hz şebeke gürültüsü süzülür. Geriye kasın sinyali kalır.</p></li>
-      <li><canvas data-emg="rect" aria-hidden="true"></canvas><h4>Doğrultma</h4><p>Eksi değerler artıya çevrilir. Artık sinyalin yönü değil, büyüklüğü önemlidir.</p></li>
-      <li><canvas data-emg="env" aria-hidden="true"></canvas><h4>Zarf</h4><p>5 Hz’lik süzgeç sinyali yumuşatır. Ortaya çıkan eğri kontrol döngüsüne girer.</p></li>
-    </ol>
+<section class="gece" id="yenilik">
+<div class="wrap">
+  <h2>Yeniliğimiz ölçmekte değil, birlikte yorumlamakta</h2>
+  <p class="intro">EMG ve ter laktatı daha önce aynı cihazda ölçüldü. Bize en yakın yayın <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" rel="noopener">Wu ve arkadaşlarının 2026 çalışması</a>. O çalışma ve önceki yayınlar üç soruyu açık bırakıyor. Biz bunların üzerinde çalışıyoruz.</p>
+  <dl class="uclu">
+    <div><dt>Doğru anı karşılaştırmak</dt><dd>EMG ile ter laktatını birleştiren incelediğimiz yayınlarda terin gecikmesi ya hiç ele alınmadı ya da herkes için aynı kabul edildi. Oysa kişiye ve ana göre değişir.</dd></div>
+    <div><dt>Bozuk sinyale güvenmemek</dt><dd>Hareket EMG’yi, az ter laktat ölçümünü bozar. Gösterge, elindeki ölçümün ne kadar sağlam olduğunu da bilmeli.</dd></div>
+    <div><dt>Yorgunluğu önceden görmek</dt><dd>Bugünkü sistemler o anı değerlendiriyor. Performans düşmeden tahmin edilip edilemeyeceğini araştıracağız.</dd></div>
+  </dl>
+  <p class="note">Bunlar hedeftir, henüz hazır değil. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
+</div>
+</section>
 
-    <div class="own">
-      <img src="./img/emg/yakin.webp" width="1800" height="1200" loading="lazy" alt="Üst kolda iki EMG elektrodunun yakın çekimi. Pembe kablolar elektrotları üst koldaki üniteye bağlıyor.">
+<section class="pink" id="yol">
+  <div class="wrap">
+    <h2>Bugün neredeyiz, sırada ne var</h2>
+    <div class="yol">
       <div>
-        <h3>Kendi EMG modülümüz: Myola Dot</h3>
-        <p>Kablosuz ve kendi pili olan bir EMG modülü tasarladık. Kart çizimi ve üretim dosyaları hazır, kart henüz üretilmedi ve denenmedi.</p>
-        <p>Görselde pembe kablolar kastan gelen sinyali, mavi kordon kola giden kuvveti taşıyor.</p>
-        <p class="more"><a href="./teknik.html#donanim">Sinyal zincirinin teknik ayrıntıları</a></p>
+        <h3>Hazır olanlar</h3>
+        <ul>
+          <li>53 parçalı, 4 katmanlı EMG kartının çizimi ve üretim dosyaları</li>
+          <li>Modülün ve tek kullanımlık yamanın 3B tasarımı</li>
+          <li>Kayıt yazılımı. Şimdilik yalnızca sanal cihazla denendi</li>
+          <li>Fizibilite ve deney planı</li>
+        </ul>
+        <figure><img src="./img/ic.webp" width="1067" height="1368" loading="lazy" alt="Modülün parçaları: kapak, conta, pil, EMG kartı ve alt gövde"><figcaption>Modülün 3B tasarımı: kapak, conta, pil, EMG kartı, alt gövde. Henüz üretilmedi.</figcaption></figure>
       </div>
+      <ol>
+        <li><b>Sıradaki adım</b><h3>Kartı ürettirmek ve masada denemek</h3><p>Sinyal temiz mi, kablosuz kayıt kopuyor mu?</p></li>
+        <li><b>Şubat–Nisan 2027</b><h3>Yapay terle kalibrasyon</h3><p>Sensörü bilinen laktat miktarlarıyla deneyeceğiz. Laktat devresi çalışırken kas sinyalinin bozulmadığını göstereceğiz.</p></li>
+        <li><b>Nisan–Haziran 2027</b><h3>Gönüllülerle ölçüm</h3><p>Etik kurul onayından sonra, CE belgeli bir EMG cihazı ve kan laktatıyla.</p></li>
+        <li><b>Ağustos 2027</b><h3>İki ölçüm tek cihazda</h3><p>Masada çalışan prototip.</p></li>
+        <li><b>En erken Eylül 2027</b><h3>Kendi cihazımızı insanda denemek</h3><p>Gerekli izinlerle. Masada çalışmayan bir ölçüm gönüllüye takılmayacak.</p></li>
+      </ol>
     </div>
+    <p class="limits"><b>En büyük riskimiz bilimsel.</b> Ter laktatı kas yorgunluğunu yeterince göstermeyebilir. <a href="https://www.mdpi.com/1424-8220/23/7/3378" rel="noopener">Destekleyen</a> ve <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11346536/" rel="noopener">sorgulayan</a> çalışmalar var. Bu ilişkiyi varsaymıyoruz, kan laktatıyla karşılaştırarak sınayacağız. Tarihler tahmindir, izinlere ve bütçeye göre değişebilir.</p>
   </div>
 </section>
 
-<section class="wrap why">
-  <h2>Sabit ortez kolu korur, ama hareketsiz bırakır</h2>
-  <div class="cols">
+<section class="wrap ekip" id="ekip">
+  <h2>Ekip</h2>
+  <p class="intro">Yazılım, elektronik ve tıp bilgisini bir araya getiren üç kişiyiz. Laktat ölçümü ve sensör kimyasında akademik danışmanımızla çalışıyoruz.</p>
+  <dl class="kisiler">
+    <div><dt>Arif Batuhan Bahar</dt><dd><i>Bilgisayar mühendisliği</i>Yapay zeka, telefon uygulaması ve veri analizi</dd></div>
+    <div><dt>Galipcan Özkan</dt><dd><i>Kontrol ve otomasyon mühendisliği</i>Sensör kartı, sinyallerin ayrılması ve cihazın kutusu</dd></div>
+    <div><dt>Semih Sesli</dt><dd><i>Tıp</i>Ölçüm protokolü, etik başvuru ve tıbbi yorum</dd></div>
+  </dl>
+</section>
+
+<section class="gece">
+  <div class="wrap contact" id="iletisim">
     <div>
-      <img src="./img/aski.jpg" width="1200" height="900" loading="lazy" alt="Ön kolu omuz askısıyla sabitlenmiş bir kişi">
-      <h3>Hareketsiz kol zayıflar</h3>
-      <p>Omuz ya da dirsek yaralanmasından sonra kolu uzun süre sabitlemek kası zayıflatır, eklemi sertleştirir. Dinamik ortez, hekimin izin verdiği açı içinde kontrollü harekete yer açar.</p>
+      <h2>Birlikte çalışalım</h2>
+      <p>Önce spor kulüpleri, federasyonlar ve performans merkezleri için çalışıyoruz. Sonra rehabilitasyon ve iş sağlığına açılmak istiyoruz.</p>
+      <p>Antrenör, spor bilimci, elektrokimya ya da elektronik uzmanı veya yatırımcıysanız yazın.</p>
+      <p><a href="mailto:arifbatuhanbahar@gmail.com">arifbatuhanbahar@gmail.com</a></p>
     </div>
-    <div>
-      <img src="./img/hareket.jpg" width="1200" height="900" loading="lazy" alt="Ortez takılı kolun hareket boyunca farklı konumları üst üste">
-      <h3>Hareket ölçülmezse yönetilemez</h3>
-      <p>Kasın ne zaman yorulduğu çoğu zaman gözleme dayanıyor, iki seans arasında ne olduğu ise kayda geçmiyor. Myola BioSense kas aktivitesini, eklem açısını ve terdeki laktatı her seansta kaydedip fizyoterapiste iletmek için tasarlandı.</p>
-    </div>
+    <form id="form" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="9b87613f-5a58-477d-99b6-74272c2b42b8">
+      <input type="hidden" name="subject" value="Myola BioSense iletişim formu">
+      <input type="hidden" name="from_name" value="Myola BioSense sitesi">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <label for="name">Ad soyad</label><input id="name" name="name" autocomplete="name" required>
+      <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="message">Mesaj</label><textarea id="message" name="message" rows="5" required></textarea>
+      <button type="submit">Gönder</button>
+      <p id="formStatus" role="status"></p>
+    </form>
   </div>
-</section>
-
-<section class="tour" id="calisma" aria-label="Çalışma şekli">
-  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1600" height="900" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
-  <div class="beat"><div><h2>Kol hareket ederken cihaz ne yapıyor?</h2><p>Kaydırdıkça yaklaşın. Görseller temsilidir.</p></div></div>
-  <div class="beat near"><div><h2>Ölçer</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okur. Pembe kablolar bu sinyali üniteye taşır.</p></div></div>
-  <div class="beat"><div><h2>Karşılaştırır</h2><p>İşlemci iki şeye saniyede 200 kez bakar: kol hedef açının ne kadar gerisinde ve kas ne kadar çabalıyor.</p></div></div>
-  <div class="beat"><div><h2>Destekler</h2><p>Aradaki farka göre solenoid kısa darbelerle sürülür. Kuvvet makaradan geçip ön kola ulaşır. Makara moment kolunu uzattığı için daha az kuvvet yeter.</p></div></div>
-  <div class="beat"><div><h2>Raporlar</h2><p>Seans bitince veriler Bluetooth ile mobil uygulamaya geçer. Fizyoterapist hedef açıyı, kuvveti ve hızı oradan ayarlar.</p></div></div>
-</section>
-
-<section class="wrap" id="kullanim">
-  <h2>İyileşme ilerledikçe destek azalır</h2>
-  <p class="intro">Destek oranı, hareket için gereken kuvvetin ne kadarını cihazın üstlendiğidir. Tasarım hedefi, asıl çalışma döneminde bunu %20–40 aralığında tutmak.</p>
-  <div class="phases">
-    <div class="ph"><div class="bar bas"><i></i><b>%60–80</b></div><h3>0–5. gün</h3><p>Kol büyük ölçüde sabit, dış rotasyon sınırlı. Seanslar kısa. Öncelik ağrı ve şişlik.</p></div>
-    <div class="ph"><div class="bar ara"><i></i><b>%20–40</b></div><h3>5–21. gün</h3><p>Önce pasif hareket, ardından kasın katıldığı destekli hareket. İzin verilen açı kademeli genişler.</p></div>
-    <div class="ph"><div class="bar son"><i></i><b>%20’nin altı</b></div><h3>21. gün ve sonrası</h3><p>İşi kas yapar. Cihaz yalnızca yorgunluk eşiği aşıldığında devreye girer.</p></div>
-  </div>
-  <p class="note">Süreler ve oranlar tasarım değerleridir. Tedavi kararını hekim ve fizyoterapist verir.</p>
-
-  <h2 class="second">Hedeflenen yaralanmalar</h2>
-  <div class="inj">
-    <div><div class="mark"><img src="./img/kol-asagi.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><circle cx="205" cy="190" r="118"/></svg></div><h3>Omuz çıkığı</h3><p>Yaklaşık üç haftalık velpau bandajına alternatif olarak dış rotasyonu ayarlanabilir bir açıyla sınırlar. Dirsek serbest kaldığı için özellikle yaşlı hastada sertleşmeyi önlemesi amaçlanıyor.</p></div>
-    <div><div class="mark"><img src="./img/kol-90.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><circle cx="222" cy="668" r="118"/></svg></div><h3>Dirsek kırığı ve çıkığı</h3><p>Bükülme ve açılma sınırları ayrı ayrı ayarlanır, omuz hareketi korunur.</p></div>
-    <div><div class="mark"><img src="./img/kol-asagi.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><path d="M84 446l62-34 40 56 44-62 74 26"/></svg></div><h3>Humerus kırığı</h3><p>Kırık stabil kaldığı sürece düşük yoğunluklu, destekli hareket. Radial sinir bu bölgeden geçtiği için bası ve açı sınırı özellikle dikkat ister.</p></div>
-    <div><div class="mark"><img src="./img/kol-90.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><path d="M330 640h170M560 640h190"/></svg></div><h3>Tendon kesisi</h3><p>Onarım hattını koruyan açılar içinde kademeli hareket. Amaç yapışıklığı azaltmak.</p></div>
-  </div>
-</section>
-
-<section class="pink" id="guvenlik">
-  <div class="wrap">
-    <h2>Bir şey ters giderse</h2>
-    <ul class="safe">
-      <li><b>Kol izin verilen açıyı aşamaz.</b> Yazılım sınırının yanında mekanik bir durdurucu vardır.</li>
-      <li><b>Kuvvet sınırlıdır.</b> Akım donanımda kesilir, destek ani değil kademeli artar.</li>
-      <li><b>Yazılım takılırsa cihaz kilitlenir.</b> Watchdog işlemciyi yeniden başlatır, solenoid güvenli konuma geçer.</li>
-      <li><b>Hasta cihazı kendisi ayırabilir.</b> Mandal tek hareketle aktüatörü koldan çözer.</li>
-    </ul>
-    <p class="limits">Stabil olmayan kırıkta, açık yarada, ağır sinir hasarında ve talimata uyamayan hastada kullanılmamalıdır. <a href="./teknik.html#sinirlar">Kullanım sınırlarının tamamı</a></p>
-  </div>
-</section>
-
-<section class="ink">
-  <div class="wrap">
-    <h2>Şu an dördüncü aşamadayız</h2>
-    <p class="intro">Teknoloji hazırlık seviyesi (TRL) dokuz basamaklıdır. Dokuzuncusu sahada kanıtlanmış ürün demektir.</p>
-    <div class="trl" id="trl" role="img" aria-label="TRL 9 basamağından 4’üncüsü"></div>
-    <div class="steps">
-      <div><h3>TRL 3, geride kaldı</h3><p>Matematiksel model, simülasyon ve bileşen seçimi.</p></div>
-      <div class="now"><h3>TRL 4, şimdi</h3><p>Sensörler, işlemci ve solenoidin birleştirilmesi. Askı, makara ve mandal denemeleri.</p></div>
-      <div><h3>TRL 5–6</h3><p>Klinik ortama yakın pilot denemeler, PID ayarı, ergonomi.</p></div>
-      <div><h3>TRL 7–9</h3><p>Klinik saha çalışması, CE-MDR ve ISO 13485 uyumu, seri üretim.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="wrap contact" id="iletisim">
-  <div>
-    <h2>Birlikte çalışalım</h2>
-    <p>Fizyoterapist, hekim, mühendis ya da yatırımcıysanız sizden duymak isteriz. Formu doldurun ya da doğrudan e‑posta gönderin.</p>
-    <p><a href="mailto:arifbatuhanbahar@gmail.com">arifbatuhanbahar@gmail.com</a></p>
-  </div>
-  <form id="form" action="https://api.web3forms.com/submit" method="POST">
-    <input type="hidden" name="access_key" value="9b87613f-5a58-477d-99b6-74272c2b42b8">
-    <input type="hidden" name="subject" value="Myola BioSense iletişim formu">
-    <input type="hidden" name="from_name" value="Myola BioSense sitesi">
-    <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-    <label for="name">Ad soyad</label><input id="name" name="name" autocomplete="name" required>
-    <label for="email">E-posta</label><input id="email" name="email" type="email" autocomplete="email" required>
-    <label for="message">Mesaj</label><textarea id="message" name="message" rows="5" required></textarea>
-    <button type="submit">Gönder</button>
-    <p id="formStatus" role="status"></p>
-  </form>
 </section>
 </main>
 
-<footer class="wrap">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri temsili 3B görsellerdir.</footer>
-<script src="./main.js?v=6"></script>
+<footer class="wrap">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri 3B tasarım görselleridir. Myola Dot tıbbi tanı cihazı değildir.</footer>
+<script src="./ortak.js?v=3"></script>
+<script src="./giris.js?v=3"></script>
+<script src="./tur.js?v=1"></script>
+<script src="./myola.js?v=9"></script>
+<script type="module" src="./sahne.js?v=4"></script>
 </body>
 </html>

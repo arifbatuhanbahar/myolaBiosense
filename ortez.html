@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ödüllü ortez projemiz · Myola BioSense</title>
+<meta name="description" content="Myola BioSense’in ilk projesi: kasın sinyalini okuyup kola gereken kadar destek vermeyi hedefleyen rehabilitasyon ortezi. 2026’da iki ödül aldı.">
+<meta name="theme-color" content="#f5b5be">
+<link rel="canonical" href="https://myolabiosense.com/ortez.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Myola BioSense ortez projesi">
+<meta property="og:description" content="Kasın sinyalini okuyan dinamik ortez. 2026’da iki ödül aldı.">
+<meta property="og:image" content="https://myolabiosense.com/img/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://myolabiosense.com/ortez.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./img/simge-180.png">
+<link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css?v=11">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<p class="geri"><span class="wrap">Bu sayfa ilk projemizi anlatıyor. Bugün <a href="./index.html">kas yorgunluğunu izleyecek Myola Dot</a> üzerinde çalışıyoruz.</span></p>
+
+<header class="wrap top over">
+  <a class="brand" href="./index.html"><img src="./img/logo.svg" width="248" height="32" alt="Myola BioSense"></a>
+  <nav aria-label="Bölümler">
+    <a href="#emg">EMG</a>
+    <a href="#calisma">Çalışma</a>
+    <a href="#guvenlik">Güvenlik</a>
+    <a href="./teknik.html">Teknik</a>
+    <a href="./index.html#iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main id="icerik">
+<section class="hero" id="ust">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>Kasın sinyalini okuyan dinamik ortez</h1>
+      <p class="lead">İlk projemizi omuz ve dirsek rehabilitasyonu için tasarladık. EMG elektrotları kasın ne kadar çalıştığını ölçer. Cihaz eksik kalan kuvveti tamamlar, kas güçlendikçe desteği azaltır.</p>
+      <p class="act"><a class="btn" href="#emg">Kas sinyalini deneyin</a><a href="./index.html">Yeni projemiz</a></p>
+      <p class="status"><b>2026’da iki ödül.</b> KUTSO Ar-Ge Proje Pazarı ikinciliği ve EBAT Proje Şenliği üçüncülüğü. Geliştirmeye şimdilik ara verdik, klinik kullanıma hazır değil.</p>
+    </div>
+
+    <figure class="arm">
+      <div class="photo" id="arm">
+        <img src="./img/kol/m016.webp" srcset="./img/kol/m016.webp 720w, ./img/kol/f016.webp 1200w" sizes="(max-width:860px) 100vw, 55vw" width="1200" height="1026" alt="Omuz askılı ortezi takan bir kişi. Üst koldaki solenoidden çıkan mavi kordon makaradan geçip ön koldaki manşete bağlanıyor. Ön kol seçilen açıya göre hareket ediyor." fetchpriority="high">
+        <canvas id="aim" width="1200" height="1026" aria-hidden="true"></canvas>
+        <canvas id="view" width="1200" height="1026" aria-hidden="true"></canvas>
+      </div>
+      <figcaption>
+        <div class="read"><span>Hedef <b id="rGoal">90°</b></span><span>Ölçülen <b id="rNow">57°</b></span><span class="err">Fark <b id="rErr">33°</b></span></div>
+        <div class="live"><span>Pazı kası, EMG</span><canvas id="heroEmg" aria-hidden="true"></canvas></div>
+        <label for="target">Hedef açıyı değiştirin ya da ön kolu sürükleyin</label>
+        <input id="target" type="range" min="45" max="126" value="90">
+        <small>Temsili 3B görsel ve benzetim sinyali. Prototip fotoğrafı ya da hasta verisi değildir.</small>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="ink emg" id="emg">
+  <div class="wrap">
+    <h2>İşin merkezinde EMG var</h2>
+    <p class="intro">Kas kasılırken elektriksel bir sinyal üretir. EMG, bu sinyali derinin üzerinden okur. Kol henüz kıpırdamamışken bile kasın çabalayıp çabalamadığı buradan anlaşılır. Myola BioSense desteği buna göre ayarlar.</p>
+
+    <div class="lab">
+      <figure class="monitor">
+        <canvas id="emgScreen" role="img" aria-label="Üstte ham EMG sinyali, altta sinyalin zarfı. Kas kasıldıkça ikisi de büyür."></canvas>
+        <span class="tag ust">Kas sinyali</span><span class="tag alt">Kasın çabası (zarf)</span>
+      </figure>
+      <div class="hands">
+        <button type="button" id="press">Kası kasmak için basılı tutun</button>
+        <label for="tired">Yorgunluk</label>
+        <input id="tired" type="range" min="0" max="100" value="0">
+        <dl>
+          <div><dt>Kasın çabası</dt><dd id="eEffort">%0</dd></div>
+          <div><dt>Medyan frekans</dt><dd id="eFreq">92 Hz</dd></div>
+          <div><dt>Cihazın desteği</dt><dd id="eHelp">%40</dd></div>
+        </dl>
+        <div class="share" aria-hidden="true"><i id="eBar"></i></div>
+        <small>Benzetimdir, hasta verisi değildir. Destek, %20–40 tasarım hedefine göre hesaplanır.</small>
+      </div>
+    </div>
+
+    <h3 class="sub">Elektrottan karara</h3>
+    <ol class="chain">
+      <li><canvas data-emg="raw" aria-hidden="true"></canvas><h4>Ham sinyal</h4><p>Saniyede 1000 ölçüm. İçinde kasın yanında hareket kaynaklı kayma ve şebeke gürültüsü de var.</p></li>
+      <li><canvas data-emg="clean" aria-hidden="true"></canvas><h4>Temizleme</h4><p>20 Hz altı ve 50 Hz şebeke gürültüsü süzülür. Geriye kasın sinyali kalır.</p></li>
+      <li><canvas data-emg="rect" aria-hidden="true"></canvas><h4>Doğrultma</h4><p>Eksi değerler artıya çevrilir. Artık sinyalin yönü değil, büyüklüğü önemlidir.</p></li>
+      <li><canvas data-emg="env" aria-hidden="true"></canvas><h4>Zarf</h4><p>5 Hz’lik süzgeç sinyali yumuşatır. Ortaya çıkan eğri kontrol döngüsüne girer.</p></li>
+    </ol>
+
+    <div class="own">
+      <img src="./img/emg/yakin.webp" width="1800" height="1200" loading="lazy" alt="Üst kolda iki EMG elektrodunun yakın çekimi. Pembe kablolar elektrotları üst koldaki üniteye bağlıyor.">
+      <div>
+        <h3>Kendi EMG modülümüz: Myola Dot</h3>
+        <p>Bu projede kurduğumuz sinyal zincirini, kablosuz ve kendi pili olan bir EMG modülüne taşıdık. Kart çizimi ve üretim dosyaları hazır, kart henüz üretilmedi ve denenmedi.</p>
+        <p>Görselde pembe kablolar kastan gelen sinyali, mavi kordon kola giden kuvveti taşıyor.</p>
+        <p class="more"><a href="./teknik.html#donanim">Sinyal zincirinin teknik ayrıntıları</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap why">
+  <h2>Sabit ortez kolu korur, ama hareketsiz bırakır</h2>
+  <div class="cols">
+    <div>
+      <img src="./img/aski.jpg" width="1200" height="900" loading="lazy" alt="Ön kolu omuz askısıyla sabitlenmiş bir kişi">
+      <h3>Hareketsiz kol zayıflar</h3>
+      <p>Omuz ya da dirsek yaralanmasından sonra kolu uzun süre sabitlemek kası zayıflatır, eklemi sertleştirir. Dinamik ortez, hekimin izin verdiği açı içinde kontrollü harekete yer açar.</p>
+    </div>
+    <div>
+      <img src="./img/hareket.jpg" width="1200" height="900" loading="lazy" alt="Ortez takılı kolun hareket boyunca farklı konumları üst üste">
+      <h3>Hareket ölçülmezse yönetilemez</h3>
+      <p>Kasın ne zaman yorulduğu çoğu zaman gözleme dayanıyor, iki seans arasında ne olduğu ise kayda geçmiyor. Myola BioSense kas aktivitesini, eklem açısını ve terdeki laktatı her seansta kaydedip fizyoterapiste iletmek için tasarlandı.</p>
+    </div>
+  </div>
+</section>
+
+<section class="tour" id="calisma" aria-label="Çalışma şekli">
+  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1600" height="900" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
+  <div class="beat"><div><h2>Kol hareket ederken cihaz ne yapıyor?</h2><p>Kaydırdıkça yaklaşın. Görseller temsilidir.</p></div></div>
+  <div class="beat near"><div><h2>Ölçer</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okur. Pembe kablolar bu sinyali üniteye taşır.</p></div></div>
+  <div class="beat"><div><h2>Karşılaştırır</h2><p>İşlemci iki şeye saniyede 200 kez bakar: kol hedef açının ne kadar gerisinde ve kas ne kadar çabalıyor.</p></div></div>
+  <div class="beat"><div><h2>Destekler</h2><p>Aradaki farka göre solenoid kısa darbelerle sürülür. Kuvvet makaradan geçip ön kola ulaşır. Makara moment kolunu uzattığı için daha az kuvvet yeter.</p></div></div>
+  <div class="beat"><div><h2>Raporlar</h2><p>Seans bitince veriler Bluetooth ile mobil uygulamaya geçer. Fizyoterapist hedef açıyı, kuvveti ve hızı oradan ayarlar.</p></div></div>
+</section>
+
+<section class="wrap" id="kullanim">
+  <h2>İyileşme ilerledikçe destek azalır</h2>
+  <p class="intro">Destek oranı, hareket için gereken kuvvetin ne kadarını cihazın üstlendiğidir. Tasarım hedefi, asıl çalışma döneminde bunu %20–40 aralığında tutmak.</p>
+  <div class="phases">
+    <div class="ph"><div class="bar bas"><i></i><b>%60–80</b></div><h3>0–5. gün</h3><p>Kol büyük ölçüde sabit, dış rotasyon sınırlı. Seanslar kısa. Öncelik ağrı ve şişlik.</p></div>
+    <div class="ph"><div class="bar ara"><i></i><b>%20–40</b></div><h3>5–21. gün</h3><p>Önce pasif hareket, ardından kasın katıldığı destekli hareket. İzin verilen açı kademeli genişler.</p></div>
+    <div class="ph"><div class="bar son"><i></i><b>%20’nin altı</b></div><h3>21. gün ve sonrası</h3><p>İşi kas yapar. Cihaz yalnızca yorgunluk eşiği aşıldığında devreye girer.</p></div>
+  </div>
+  <p class="note">Süreler ve oranlar tasarım değerleridir. Tedavi kararını hekim ve fizyoterapist verir.</p>
+
+  <h2 class="second">Hedeflenen yaralanmalar</h2>
+  <div class="inj">
+    <div><div class="mark"><img src="./img/kol-asagi.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><circle cx="205" cy="190" r="118"/></svg></div><h3>Omuz çıkığı</h3><p>Yaklaşık üç haftalık velpau bandajına alternatif olarak dış rotasyonu ayarlanabilir bir açıyla sınırlar. Dirsek serbest kaldığı için özellikle yaşlı hastada sertleşmeyi önlemesi amaçlanıyor.</p></div>
+    <div><div class="mark"><img src="./img/kol-90.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><circle cx="222" cy="668" r="118"/></svg></div><h3>Dirsek kırığı ve çıkığı</h3><p>Bükülme ve açılma sınırları ayrı ayrı ayarlanır, omuz hareketi korunur.</p></div>
+    <div><div class="mark"><img src="./img/kol-asagi.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><path d="M84 446l62-34 40 56 44-62 74 26"/></svg></div><h3>Humerus kırığı</h3><p>Kırık stabil kaldığı sürece düşük yoğunluklu, destekli hareket. Radial sinir bu bölgeden geçtiği için bası ve açı sınırı özellikle dikkat ister.</p></div>
+    <div><div class="mark"><img src="./img/kol-90.jpg" width="912" height="821" loading="lazy" alt=""><svg viewBox="0 14 1140 1026" aria-hidden="true"><path d="M330 640h170M560 640h190"/></svg></div><h3>Tendon kesisi</h3><p>Onarım hattını koruyan açılar içinde kademeli hareket. Amaç yapışıklığı azaltmak.</p></div>
+  </div>
+</section>
+
+<section class="pink" id="guvenlik">
+  <div class="wrap">
+    <h2>Bir şey ters giderse</h2>
+    <ul class="safe">
+      <li><b>Kol izin verilen açıyı aşamaz.</b> Yazılım sınırının yanında mekanik bir durdurucu vardır.</li>
+      <li><b>Kuvvet sınırlıdır.</b> Akım donanımda kesilir, destek ani değil kademeli artar.</li>
+      <li><b>Yazılım takılırsa cihaz kilitlenir.</b> Watchdog işlemciyi yeniden başlatır, solenoid güvenli konuma geçer.</li>
+      <li><b>Hasta cihazı kendisi ayırabilir.</b> Mandal tek hareketle aktüatörü koldan çözer.</li>
+    </ul>
+    <p class="limits">Stabil olmayan kırıkta, açık yarada, ağır sinir hasarında ve talimata uyamayan hastada kullanılmamalıdır. <a href="./teknik.html#sinirlar">Kullanım sınırlarının tamamı</a></p>
+  </div>
+</section>
+
+<section class="ink">
+  <div class="wrap">
+    <h2>Proje dördüncü aşamadayken ara verdik</h2>
+    <p class="intro">Teknoloji hazırlık seviyesi (TRL) dokuz basamaklıdır. Dokuzuncusu sahada kanıtlanmış ürün demektir.</p>
+    <div class="trl" id="trl" role="img" aria-label="TRL 9 basamağından 4’üncüsü"></div>
+    <div class="steps">
+      <div><h3>TRL 3, geride kaldı</h3><p>Matematiksel model, simülasyon ve bileşen seçimi.</p></div>
+      <div class="now"><h3>TRL 4, kaldığımız yer</h3><p>Sensörler, işlemci ve solenoidin birleştirilmesi. Askı, makara ve mandal denemeleri.</p></div>
+      <div><h3>TRL 5–6</h3><p>Klinik ortama yakın pilot denemeler, PID ayarı, ergonomi.</p></div>
+      <div><h3>TRL 7–9</h3><p>Klinik saha çalışması, CE-MDR ve ISO 13485 uyumu, seri üretim.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Bugün kas yorgunluğunu ölçmeye çalışıyoruz</h2>
+  <p class="intro">Ortezde öğrendiklerimizi, kas sinyalini ve ter laktatını aynı yamadan okumayı hedefleyen Myola Dot’a taşıdık.</p>
+  <p class="act"><a class="btn" href="./index.html">Myola Dot’u inceleyin</a><a href="./index.html#iletisim">Bize yazın</a></p>
+</section>
+</main>
+
+<footer class="wrap">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri temsili 3B görsellerdir.</footer>
+<script src="./ortak.js?v=3"></script>
+<script src="./tur.js?v=1"></script>
+<script src="./ortez.js?v=2"></script>
+</body>
+</html>
