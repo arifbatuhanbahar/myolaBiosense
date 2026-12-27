@@ -1,7 +1,7 @@
 /* Myola Dot'un gerçek zamanlı 3B sahnesi. Kaydırma kamerayı ve parçaları sürer, sürükleme cihazı çevirir.
    Model kaynak/dot/model.py ile yazılır. Birim mm; x uzun eksen, y yukarı. */
 let U;   // three.js, bölüme yaklaşınca iner
-const { $, clamp, still, glide, ratio } = Myola;
+const { $, clamp, still, glide, ratio } = Myola, akis = Myola.sahne(document.getElementById("dot"));
 const en = document.documentElement.lang === "en", yaz = (tr, eng) => (en ? eng : tr);
 const section = $("dot"), stage = section.querySelector(".stage"), canvas = $("uc");
 const tall = matchMedia("(max-aspect-ratio:9/10)");
@@ -32,7 +32,7 @@ const ETIKET = [
 // Duraklar arasında hızı süren eğri: kamera hiçbir durakta aniden durmaz
 function ara(p) {
   const i = clamp(Math.floor(p), 0, SON - 1), f = p - i, s = {}, A = DURAK[i], B = DURAK[i + 1], O = DURAK[Math.max(0, i - 1)], C = DURAK[Math.min(SON, i + 2)];
-  const g = f + 0.7 * (f * f * (3 - 2 * f) - f);
+  const g = f;
   for (const k in A) {
     const d = B[k] - A[k], e0 = A[k] - O[k], e1 = C[k] - B[k];
     // tek yönlü kübik: ara değerler iki durağın dışına taşmaz
@@ -137,21 +137,11 @@ function golgeResmi(w, h, r, blur) {   // zeminin yumuşak gölgesi
 
 let r, scene, cam, gunes, parca, mat, modul, golge, halka = [], notlar = [], raf = 0, last = 0, seen = false, zaman = 0;
 const yol = { x: 0, v: 0 }, donus = { x: 0, v: 0 }, egim = { x: 0, v: 0 }, bakis = { x: 0, v: 0, y: 0, w: 0 }, gir = { x: 0, v: 0 };
-let kalite = 1, yavas = 0;
+let kalite = 1, yavas = 0, solma = 1;
 let elle = null, elAz = 0, elEl = 0, faX = 0, faY = 0;
 
-// Her yazı okunacağı yere geldiğinde sahne de o durakta olur
-let durak = [];
-function olc() {
-  const vh = innerHeight, son = section.offsetHeight - vh;
-  durak = [...section.querySelectorAll(".beat")].map((b) => clamp(tall.matches ? b.offsetTop + b.offsetHeight - vh : b.offsetTop + (b.offsetHeight - vh) / 2, 0, son));
-}
-const ilerleme = () => {
-  const y = -section.getBoundingClientRect().top;
-  if (y <= durak[0]) return 0;
-  for (let i = 0; i < SON; i++) if (y < durak[i + 1]) return i + (y - durak[i]) / (durak[i + 1] - durak[i]);
-  return SON;
-};
+// Her yazı okunurken sahne de o duraktadır
+const ilerleme = () => akis.konum();
 
 function boyut() {
   const w = stage.clientWidth, h = stage.clientHeight, q = Math.min(ratio(), Math.sqrt(3.6e6 / (w * h))) * kalite;
@@ -159,7 +149,7 @@ function boyut() {
   cam.aspect = w / h;
   // yazıya yer: geniş ekranda cihaz sağda, telefonda yukarıda
   if (tall.matches) cam.setViewOffset(w, h, 0, h * 0.15, w, h); else cam.setViewOffset(w, h, -w * 0.17, 0, w, h);
-  cam.updateProjectionMatrix(); olc();
+  cam.updateProjectionMatrix();
 }
 
 const v = {};
@@ -219,11 +209,18 @@ function tur(t) {
   // Ekran kartı yetişemiyorsa çözünürlük düşer, akıcılık korunur
   yavas = clamp(yavas + (ham > 21 ? 1 : -2), 0, 60);
   if (yavas === 60 && kalite > 0.6) { kalite *= 0.8; yavas = 0; boyut(); }
-  const to = still.matches ? Math.round(ilerleme()) : ilerleme();
-  if (still.matches) { yol.x = to; gir.x = 1; } else {
+  const to = ilerleme(), gizli = akis.gorunur(scrollY) < 0.004;
+  let solar = false;
+  if (still.matches) {   // hareketi azaltılmış ekranda duraklar birbirine solarak geçer
+    gir.x = 1;
+    const uzak = to !== yol.x;
+    solma = clamp(solma + (uzak ? -dt : dt) / 0.22, 0, 1); canvas.style.opacity = solma === 1 ? "" : solma;
+    if (uzak && !solma) yol.x = to;
+    solar = uzak || solma < 1;
+  } else {
     zaman += dt;
-    glide(yol, to, dt, 7);
-    glide(gir, 1, dt, 2.6);
+    if (Math.abs(to - yol.x) > 2) { yol.x = to; yol.v = 0; } else glide(yol, to, dt, 8);
+    glide(gir, akis.gorunur(scrollY) > 0.08 ? 1 : 0, dt, 2.4);
     const bx = { x: bakis.x, v: bakis.v }, by = { x: bakis.y, v: bakis.w };
     glide(bx, faX, dt, 4); glide(by, faY, dt, 4);
     Object.assign(bakis, { x: bx.x, v: bx.v, y: by.x, w: by.v });
@@ -232,8 +229,9 @@ function tur(t) {
   else {   // bırakınca kendi yönüne yavaşça döner
     glide(donus, 0, dt, 1.5); glide(egim, 0, dt, 1.8);
   }
+  if (gizli) { yavas = 0; raf = 0; return; }   // görünmüyorsa çizme, kaydırma yeniden uyandırır
   ciz();
-  const durgun = still.matches && !elle && Math.abs(donus.x) < 0.05 && Math.abs(egim.x) < 0.05;
+  const durgun = still.matches && !solar && !elle && Math.abs(donus.x) < 0.05 && Math.abs(egim.x) < 0.05;
   if (!durgun) raf = requestAnimationFrame(tur);
 }
 function uyan() { if (!raf && parca && seen) { last = performance.now(); raf = requestAnimationFrame(tur); } }
@@ -261,6 +259,7 @@ async function kur() {
     for (let i = 0; i < 2; i++) { halka.push(halkaYap("#1746d1", 0, 0, -23.2, 0)); }
     notlar = ETIKET.map(([metin, n, at, d, solda]) => { const e = document.createElement("span"); e.className = "etiket"; const i = document.createElement("i"); i.textContent = metin; e.append(i); stage.append(e); return [e, n, at, d, solda]; });
     boyut(); yol.x = ilerleme(); parca = M.parca;
+    await r.compileAsync?.(scene, cam);   // gölgelendiriciler önceden derlenir, ilk görünüşte takılmaz
     ciz(); stage.classList.add("ready");
     uyan();
   } catch (e) { console.warn("3B sahne açılamadı:", e.message); stage.classList.add("yok"); }
@@ -285,7 +284,7 @@ canvas.addEventListener("pointermove", (e) => {
 });
 const birak = () => { elle = null; stage.classList.remove("tut"); };
 canvas.addEventListener("pointerup", birak); canvas.addEventListener("pointercancel", birak); canvas.addEventListener("lostpointercapture", birak);
-new IntersectionObserver((s, io) => { if (s.some((e) => e.isIntersecting)) { io.disconnect(); kur(); } }, { rootMargin: "100% 0px" }).observe(section);
+new IntersectionObserver((s, io) => { if (s.some((e) => e.isIntersecting)) { io.disconnect(); kur(); } }, { rootMargin: "300% 0px" }).observe(section);
 new IntersectionObserver((s) => { seen = s.at(-1).isIntersecting; uyan(); }).observe(section);
 addEventListener("scroll", uyan, { passive: true });
 addEventListener("resize", () => { if (parca) { boyut(); uyan(); } });

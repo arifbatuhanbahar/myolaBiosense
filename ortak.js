@@ -205,15 +205,22 @@ const Myola = (() => {
       }
     }
   }
-  // Yalnızca ekrandayken çalışan döngü
+  // Yalnızca ekrandayken çalışan döngü. Hareketi azaltılmış ekranda kendiliğinden değil,
+  // yalnızca ziyaretçi bir düğmeye dokununca (dönen işlev çağrılınca) bir süre çalışır.
   function whileSeen(el, frame) {
-    let id = 0, last = 0;
-    const tick = (t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; frame(dt, t); id = requestAnimationFrame(tick); };
-    new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(id); id = 0;
-      if (!e.isIntersecting) return;
-      if (still.matches) frame(0, 0, true); else { last = performance.now(); id = requestAnimationFrame(tick); }
+    let id = 0, last = 0, seen = false, until = 0;
+    const tick = (t) => {
+      const dt = clamp((t - last) / 1000, 0, 0.05); last = t; frame(dt, t);
+      id = !still.matches || t < until ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => { if (!id && seen) { last = performance.now(); id = requestAnimationFrame(tick); } };
+    new IntersectionObserver((s) => {
+      const now = s.at(-1).isIntersecting;
+      if (now === seen) return;
+      seen = now;
+      if (!seen) { cancelAnimationFrame(id); id = 0; } else if (still.matches) frame(0, 0, true); else run();
     }).observe(el);
+    return (ms = 12000) => { until = performance.now() + ms; run(); };
   }
   // 3×3 izdüşüm matrisleri
   const carp = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return r; };

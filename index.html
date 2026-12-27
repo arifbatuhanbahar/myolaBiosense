@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="./img/simge-180.png">
 <link rel="preload" href="./img/gece/011.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=11">
+<link rel="stylesheet" href="./style.css?v=12">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -42,6 +42,7 @@
   </nav>
 </header>
 
+<div class="zemin" aria-hidden="true"></div>
 <main id="icerik">
 <section class="giris" id="ust">
   <div class="sahne" id="sahneGiris">
@@ -64,19 +65,20 @@
 </section>
 
 <section class="tour ortez" id="calisma" aria-label="Ödüllü ortez projemiz">
-  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1920" height="1080" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas></div>
-  <div class="beat"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
-    <ul class="odul">
-      <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" rel="noopener">Haber</a></span></li>
-      <li><b>3.</b><span>EBAT Proje Şenliği, Ege Üniversitesi, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" rel="noopener">Haber</a></span></li>
-    </ul></div></div>
-  <div class="beat near"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
-  <div class="beat"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
-  <div class="beat"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
-  <div class="beat"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez.html">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
+  <div class="stage"><picture><source media="(max-aspect-ratio:9/10)" srcset="./img/tur-mobil/000.webp"><img src="./img/tur/000.webp" width="1920" height="1080" loading="lazy" alt="Ortez takılı kola yaklaşan kamera: önce EMG elektrotları, sonra kontrol ünitesi, ardından solenoid, makara ve kordon"></picture><canvas id="tour" aria-hidden="true"></canvas>
+    <div class="beat"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
+      <ul class="odul">
+        <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" rel="noopener">Haber</a></span></li>
+        <li><b>3.</b><span>EBAT Proje Şenliği, Ege Üniversitesi, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" rel="noopener">Haber</a></span></li>
+      </ul></div></div>
+    <div class="beat near"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
+    <div class="beat"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
+    <div class="beat"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
+    <div class="beat"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez.html">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
+  </div>
 </section>
 
-<section class="gece sorun">
+<section class="gece sorun" data-zemin="0">
 <div class="wrap">
   <h2>Tek ölçüm yorgunluğu anlatmaya yetmiyor</h2>
   <p class="intro">Kas iki ayrı sebeple yorulur: sinirden gelen uyarı azalır ya da kasın içinde enerji üretimi zorlanır. Tek bir sinyal bu ikisini birden göstermez.</p>
@@ -89,16 +91,17 @@
 </section>
 
 <section class="tour dot" id="dot" aria-label="Myola Dot’un içi">
-  <div class="stage"><img class="poster" src="./img/dot/poster.webp" width="1200" height="864" loading="lazy" alt="Myola Dot modülü ve altındaki tek kullanımlık yama. Kaydırdıkça parçalarına ayrılıyor."><canvas id="uc" aria-hidden="true"></canvas><p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p></div>
-  <div class="beat"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
-  <div class="beat"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p></div></div>
-  <div class="beat"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
-  <div class="beat"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
-  <div class="beat"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
-  <div class="beat"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+  <div class="stage"><img class="poster" src="./img/dot/poster.webp" width="1200" height="864" loading="lazy" alt="Myola Dot modülü ve altındaki tek kullanımlık yama. Kaydırdıkça parçalarına ayrılıyor."><canvas id="uc" aria-hidden="true"></canvas><p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p>
+    <div class="beat"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
+    <div class="beat"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p></div></div>
+    <div class="beat"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
+    <div class="beat"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
+    <div class="beat"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
+    <div class="beat"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+  </div>
 </section>
 
-<section class="gece iki" id="sinyal">
+<section class="gece iki" id="sinyal" data-zemin="0">
   <div class="wrap">
     <h2>İki sinyal aynı anda gelmez</h2>
     <p class="intro">Kasın çabası anında görünür. Laktat ise tere geçip yamada yeterince ter birikince ölçülür. Hesaplarımıza göre bu süre yoğun terlemede birkaç dakika sürer, az terlemede on beş dakikayı aşabilir. Henüz denemedik. Yazılımımızın ilk işi bu gecikmeyi düzeltmek olacak.</p>
@@ -116,11 +119,12 @@
       <button type="button" id="duzelt" class="ikincil" aria-pressed="false">Gecikmeyi düzelt</button>
       <div class="kay"><label for="gecikme">Terin gecikmesi: <b id="gDeger">8 dk</b></label><input id="gecikme" type="range" min="3" max="20" step="1" value="8"></div>
     </div>
-    <p class="note">Benzetimdir, ölçüm ya da hasta verisi değildir. Bir saniye bir dakikaya karşılık gelir.</p>
+    <p class="durumu" id="durum" role="status"></p>
+    <p class="note">Benzetimdir, ölçüm ya da hasta verisi değildir. Bir saniye iki dakikaya karşılık gelir.</p>
   </div>
 </section>
 
-<section class="gece" id="yenilik">
+<section class="gece" id="yenilik" data-zemin="0">
 <div class="wrap">
   <h2>Yeniliğimiz ölçmekte değil, birlikte yorumlamakta</h2>
   <p class="intro">EMG ve ter laktatı daha önce aynı cihazda ölçüldü. Bize en yakın yayın <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" rel="noopener">Wu ve arkadaşlarının 2026 çalışması</a>. O çalışma ve önceki yayınlar üç soruyu açık bırakıyor. Biz bunların üzerinde çalışıyoruz.</p>
@@ -133,7 +137,7 @@
 </div>
 </section>
 
-<section class="pink" id="yol">
+<section class="pink" id="yol" data-zemin="1">
   <div class="wrap">
     <h2>Bugün neredeyiz, sırada ne var</h2>
     <div class="yol">
@@ -159,7 +163,8 @@
   </div>
 </section>
 
-<section class="wrap ekip" id="ekip">
+<section class="ekip" id="ekip" data-zemin="1">
+<div class="wrap">
   <h2>Ekip</h2>
   <p class="intro">Yazılım, elektronik ve tıp bilgisini bir araya getiren üç kişiyiz. Laktat ölçümü ve sensör kimyasında akademik danışmanımızla çalışıyoruz.</p>
   <dl class="kisiler">
@@ -167,10 +172,11 @@
     <div><dt>Galipcan Özkan</dt><dd><i>Kontrol ve otomasyon mühendisliği</i>Sensör kartı, sinyallerin ayrılması ve cihazın kutusu</dd></div>
     <div><dt>Semih Sesli</dt><dd><i>Tıp</i>Ölçüm protokolü, etik başvuru ve tıbbi yorum</dd></div>
   </dl>
+</div>
 </section>
 
-<section class="gece">
-  <div class="wrap contact" id="iletisim">
+<section class="gece son" id="iletisim" data-zemin="0">
+  <div class="wrap contact">
     <div>
       <h2>Birlikte çalışalım</h2>
       <p>Önce spor kulüpleri, federasyonlar ve performans merkezleri için çalışıyoruz. Sonra rehabilitasyon ve iş sağlığına açılmak istiyoruz.</p>
@@ -193,10 +199,12 @@
 </main>
 
 <footer class="wrap">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri 3B tasarım görselleridir. Myola Dot tıbbi tanı cihazı değildir.</footer>
-<script src="./ortak.js?v=3"></script>
-<script src="./giris.js?v=3"></script>
-<script src="./tur.js?v=1"></script>
-<script src="./myola.js?v=9"></script>
-<script type="module" src="./sahne.js?v=4"></script>
+<script src="./vendor/lenis.js?v=1"></script>
+<script src="./ortak.js?v=4"></script>
+<script src="./akis.js?v=1"></script>
+<script src="./giris.js?v=4"></script>
+<script src="./tur.js?v=2"></script>
+<script src="./myola.js?v=10"></script>
+<script type="module" src="./sahne.js?v=5"></script>
 </body>
 </html>

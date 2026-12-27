@@ -5,12 +5,9 @@
   const tour = $("tour"), section = $("calisma"), tall = matchMedia("(max-aspect-ratio:9/10)");
   const PLANE = `vec2 at(vec2 p, vec4 q[3]){ vec3 r = mat3(q[0].xyz, q[1].xyz, q[2].xyz) * vec3(p, 1.); return r.xy / r.z; }`;
   const mul = Myola.carp, inv = Myola.ters;
-  let film = null, rolling = 0, before = 0;
+  let film = null, rolling = 0, before = 0, solma = 1;
   const cam = { x: 0, v: 0 };
-  function progress() {
-    const r = section.getBoundingClientRect(), v = clamp(-r.top / (r.height - innerHeight), 0, 1);
-    return (still.matches ? Math.round(v * 4) / 4 : v) * (film.count - 1);
-  }
+  const akis = Myola.sahne(section), progress = () => (akis.konum() / (akis.n - 1)) * (film.count - 1);
   // Yakın planda cihaz yazının üstüne gelmesin diye görüntü sağa kayar. Karelerin sol kenarı düz zemin rengidir.
   const NEAR = { at: 0.25, width: 0.085, edge: 0.258 };
   let room = 0;
@@ -28,7 +25,13 @@
   function roll(t) {
     const to = progress(), dt = Math.min((t - before) / 1000, 0.05);
     before = t;
-    if (still.matches) { cam.x = to; cam.v = 0; } else glide(cam, to, dt, 8.5);
+    if (still.matches) {   // kamera kaymaz: görüntü solar, yeni durakta geri gelir
+      const c = film.canvas, uzak = Math.abs(to - cam.x) > 0.5;
+      solma = clamp(solma + (uzak ? -dt : dt) / 0.22, 0, 1); c.style.opacity = solma;
+      if (uzak && !solma) cam.x = to;
+      if (uzak || solma < 1) { rolling = requestAnimationFrame(roll); show(0); return; }
+      cam.v = 0;
+    } else glide(cam, to, dt, 9);
     if (Math.abs(to - cam.x) < 0.004 && Math.abs(cam.v) < 0.02) { cam.x = to; cam.v = 0; rolling = 0; }
     else rolling = requestAnimationFrame(roll);
     show(cam.v / 60);
@@ -59,5 +62,5 @@
     addEventListener("scroll", nudge, { passive: true });
     addEventListener("resize", () => { if (film) { measure(); nudge(); } });
     tall.addEventListener("change", openFilm);
-  }, { rootMargin: "200% 0px" }).observe(section);
+  }, { rootMargin: "350% 0px" }).observe(section);
 }

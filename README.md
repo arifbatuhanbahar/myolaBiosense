@@ -11,6 +11,7 @@
 | `404.html` | Bulunamayan sayfa |
 | `style.css` | Bütün sayfaların ortak stili, renkler `:root` içinde |
 | `ortak.js` | Kare oynatıcı, EMG benzetimi, iz çizimi, iletişim formu |
+| `akis.js` | Sayfanın akışı: yumuşak kaydırma ([Lenis](https://github.com/darkroomengineering/lenis), MIT, `vendor/lenis.js`), eriyen sahne ve renk geçişleri, sayfa içi bağlantılar |
 | `giris.js` | Giriş sahnesi: sürüklenen kol, akan sinyaller, kaydırınca cihaza inen kamera |
 | `tur.js` | Ortez turu: kaydırdıkça ilerleyen kamera (ana sayfa ve ortez sayfası) |
 | `sahne.js` | Gerçek zamanlı 3B Myola Dot |

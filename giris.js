@@ -42,7 +42,7 @@
   };
   // Ölçüler yalnızca boyut değişince okunur; her karede okumak tarayıcıyı yeniden yerleşime zorlar
   let M = null, eski = "";
-  const olc = () => { M = { w: sahne.clientWidth, h: sahne.clientHeight, dar: tall.matches, yazi: yazi.offsetTop, sag: yakin.offsetLeft + yakin.offsetWidth, boy: bolum.offsetHeight - innerHeight, ust: bolum.offsetTop }; eski = ""; };
+  const olc = () => { M = { w: sahne.clientWidth, h: sahne.clientHeight, dar: tall.matches, yazi: yazi.offsetTop, sag: yakin.offsetLeft + yakin.offsetWidth, boy: bolum.offsetHeight - sahne.offsetHeight, ust: bolum.offsetTop }; eski = ""; };
   function yer() {
     if (!M) olc();
     const { w, h, dar } = M, [dx, dy] = cihaz(kam.x);
@@ -108,13 +108,13 @@
 
   /* Kaydırma: 0 geniş plan, 1 yakın plan; en sonda modülün pembe noktası büyüyüp sonraki sahneye açılır */
   const yumusak = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const ilerleme = () => { if (!M) olc(); const v = clamp((scrollY - M.ust) / M.boy, 0, 1); return still.matches ? (v < 0.3 ? 0 : v < 0.93 ? 0.7 : 1) : v; };
+  const ilerleme = () => { if (!M) olc(); const v = clamp((scrollY - M.ust) / M.boy, 0, 1); return still.matches ? (v < 0.26 ? 0 : v < 0.7 ? 0.6 : Math.max(v, 0.88)) : v; };
   let kalan = 0;
   function sahnele(p, dt) {
-    const v = clamp((p - 0.06) / 0.52, 0, 1);
+    const v = clamp((p - 0.04) / 0.44, 0, 1);
     if (still.matches) { kam.x = v; kam.v = 0; } else glide(kam, v, dt, 9);
     yer();
-    const y = 1 - yumusak(0.02, 0.17, p), z = yumusak(0.5, 0.62, p);
+    const y = 1 - yumusak(0.015, 0.14, p), z = yumusak(0.38, 0.5, p) * (1 - yumusak(0.69, 0.78, p));
     yazi.style.opacity = y; yazi.style.transform = `translate3d(0,${(-(1 - y) * 60).toFixed(1)}px,0)`; yazi.style.visibility = alt.style.visibility = y > 0.01 ? "visible" : "hidden"; alt.style.opacity = y;
     yakin.style.opacity = z; yakin.style.transform = `translate3d(0,${((1 - z) * 50).toFixed(1)}px,0)`; yakin.style.visibility = z > 0.01 ? "visible" : "hidden";
     // geniş planda kol, kamera inince ikinci film
@@ -123,12 +123,12 @@
     if (inis && iner && Math.abs(joint.x - 78) < 0.7) kalan = inis.draw(kam.x * (plan.length - 1), (kam.v * (plan.length - 1)) / 60) ? 1 : 0; else kalan = 0;
     dal.style.visibility = kalan ? "visible" : "hidden"; view.style.visibility = kalan ? "hidden" : "visible";
     // modülün üstündeki pembe nokta
-    const o = yumusak(0.82, 0.995, p);
+    const o = yumusak(0.68, 0.875, p);
     nokta.style.visibility = o > 0 ? "visible" : "hidden";
     if (o > 0 && plan) {
       const m = plan[plan.length - 1], X = NOKTA[0], Y = NOKTA[1], q = m[6] * X + m[7] * Y + 1, nx = S.x + ((m[0] * X + m[1] * Y + m[2]) / q) * W * S.k, ny = S.y + ((m[3] * X + m[4] * Y + m[5]) / q) * H * S.k;
-      const son = Math.hypot(Math.max(nx, S.w - nx), Math.max(ny, S.h - ny)) * 2.04, ilk = 26 * S.k * 2;
-      nokta.style.transform = `translate3d(${nx}px,${ny}px,0) scale(${((ilk + (son - ilk) * o * o * o) / 100).toFixed(4)})`;
+      const son = Math.hypot(Math.max(nx, S.w - nx), Math.max(ny, S.h - ny)) * 3.5, ilk = 26 * S.k * 2;
+      nokta.style.transform = `translate3d(${nx}px,${ny}px,0) scale(${((ilk + (son - ilk) * o ** 2.6) / 100).toFixed(4)})`;
     }
     izler(y * (1 - kam.x));
     atim.style.opacity = y;

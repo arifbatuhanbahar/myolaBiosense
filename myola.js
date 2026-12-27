@@ -55,10 +55,10 @@
 
   /* İki sinyal: kasın çabası hemen, ter laktatı dakikalar sonra. Benzetim. */
   {
-    const HIZ = 60, SPAN = 40 * 60, DT = 4;   // 1 saniye = 1 dakika, ekranda 40 dakika, 4 saniyede bir örnek
-    const canvas = $("saat"), hold = $("calis"), fix = $("duzelt"), delay = $("gecikme");
+    const HIZ = 120, SPAN = 36 * 60, DT = 4;   // 1 saniye = 2 dakika, ekranda 36 dakika, 4 saniyede bir örnek
+    const canvas = $("saat"), hold = $("calis"), fix = $("duzelt"), delay = $("gecikme"), durum = $("durum");
     const N = Math.round((SPAN + 22 * 60) / DT), effort = [], load = [];
-    let yuk = 0, down = false, touched = 0, idle = 0, rest = 0, shift = 0, wait = 480, shown = 480, dalga = 0;
+    let yuk = 0, down = false, touched = 0, idle = 0, bitis = 0, basildi = 0, simdi = 0, birakti = -1, kos = () => {}, rest = 0, shift = 0, wait = 480, shown = 480, dalga = 0;
     function sample(e) {
       const tau = e > 0.05 ? 170 : 420;
       yuk += ((Math.pow(e, 1.3) - yuk) * DT) / tau;
@@ -97,15 +97,25 @@
       tag(shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured"), mid + fs * 1.6, BLUE);
       if (cut > 60 && shift > 0.98) { g.textAlign = "right"; g.fillStyle = "#ffffffd0"; g.fillText(yaz("öngörü", "forecast"), R, mid + fs * 1.6); g.textAlign = "left"; }
     }
-    const press = (on) => { down = on; touched = performance.now(); hold.classList.toggle("on", on); };
-    hold.addEventListener("pointerdown", (e) => { hold.setPointerCapture(e.pointerId); press(true); });
-    for (const n of ["pointerup", "pointercancel", "blur"]) hold.addEventListener(n, () => { if (down) press(false); });
+    // Basılı tutunca kas kasılır, bırakınca gevşer. Kısa bir tıklama da görünür bir kasılma yapar.
+    const soyle = (m) => { if (durum.textContent !== m) durum.textContent = m; };
+    const press = (on) => {
+      if (on === down) return;
+      down = on; touched = performance.now();
+      if (on) { basildi = touched; birakti = -1; soyle(yaz("Kas çalışıyor. Kas sinyali anında yükseldi.", "The muscle is working. Its signal rose at once.")); }
+      else { bitis = Math.max(touched, basildi + 1500); birakti = simdi; }
+      kos(on ? 6e5 : 16000);
+    };
+    hold.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); hold.focus({ preventScroll: true }); try { hold.setPointerCapture(e.pointerId); } catch { /* yakalama desteklenmiyorsa pencere olayları yeter */ } press(true); });
+    for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => press(false));
+    hold.addEventListener("lostpointercapture", () => press(false));
+    hold.addEventListener("blur", () => press(false)); addEventListener("blur", () => press(false));
     hold.addEventListener("contextmenu", (e) => e.preventDefault());
-    hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!down) press(true); } });
+    hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(true); } });
     hold.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") press(false); });
     let fixed = false;
-    fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); if (still.matches) { shift = +fixed; draw(); } });
-    delay.addEventListener("input", () => { wait = delay.value * 60; $("gDeger").textContent = `${delay.value} ${yaz("dk", "min")}`; if (still.matches) { shown = wait; draw(); } });
+    fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); touched = performance.now(); kos(2500); });
+    delay.addEventListener("input", () => { wait = delay.value * 60; $("gDeger").textContent = `${delay.value} ${yaz("dk", "min")}`; touched = performance.now(); kos(2500); });
 
     /* Pazı bükme: kas çalışırken kol iner kalkar. Kareler giriş sahnesiyle ortaktır. */
     const joint = { x: 75, v: 0 };
@@ -119,21 +129,31 @@
       }).catch(() => {});
     }, { rootMargin: "80% 0px" }).observe($("pazi"));
 
-    whileSeen(canvas, (dt, t, once) => {
+    kos = whileSeen(canvas, (dt, t, once) => {
       if (once) { draw(); return; }
-      const sim = dt * HIZ, own = !touched || (t - touched > 14000 && !down);
-      idle += sim; rest += sim;
-      const want = down ? 1 : own ? program(idle) : 0;
-      now += (want - now) * (1 - Math.exp(-dt * 7));
+      const sim = dt * HIZ, own = !still.matches && (!touched || (t - touched > 16000 && !down)), kasili = down || t < bitis;
+      if (own) idle += sim;
+      rest += sim; simdi += sim;
+      const want = kasili ? 1 : own ? program(idle) : 0;
+      now += (want - now) * (1 - Math.exp(-dt * (kasili ? 12 : 7)));
+      hold.classList.toggle("on", kasili);
+      if (birakti >= 0 && !kasili) {   // laktatın geriden gelişini anlat
+        const kalan = Math.ceil((wait - (simdi - birakti)) / 60);
+        if (own) { birakti = -1; soyle(""); }
+        else soyle(kalan > 0 ? yaz(`Kas dinleniyor. Ter laktatı ${kalan} dk geriden geliyor.`, `The muscle is resting. Sweat lactate is ${kalan} min behind.`) : yaz("Ter laktatı şimdi düşmeye başlıyor. Kas çoktan dinlenmişti.", "Sweat lactate is only now starting to fall. The muscle rested long ago."));
+      }
       for (; rest >= DT; rest -= DT) { dalga++; sample(clamp(now * (0.95 + 0.04 * Math.sin(dalga * 0.31) + 0.03 * Math.sin(dalga * 0.83)), 0, 1)); }
       shift += ((fixed ? 1 : 0) - shift) * (1 - Math.exp(-dt * 4.5));
       shown += (wait - shown) * (1 - Math.exp(-dt * 6));
       if (Math.abs((fixed ? 1 : 0) - shift) < 0.002) shift = fixed ? 1 : 0;
       draw();
       if (film && film.show) {
-        faz += dt * now * 2.5;
-        if (now < 0.04) faz = 0;
-        glide(joint, now > 0.04 ? 84 - 32 * Math.cos(faz) * Math.min(1, now * 1.6) : 60, dt, now > 0.04 ? 9 : 3.4);
+        if (kasili) glide(joint, 112 + 2.2 * Math.sin(t / 90) * now, dt, 7);   // ziyaretçi kası kasınca kol kalkar ve orada titrer
+        else {
+          faz += dt * now * 2.5;
+          if (now < 0.04) faz = 0;
+          glide(joint, own && now > 0.04 ? 80 - 24 * Math.cos(faz) * Math.min(1, now * 1.6) : 60, dt, own && now > 0.04 ? 9 : 3.8);
+        }
         film.show();
       }
     });

@@ -118,17 +118,18 @@
       { key: "env", y: 0.965, gain: 0.55, color: "#fff", area: true },
     ], 4);
     let down = false, touched = 0, power = 0, idle = 0;
-    const hold = (on) => { down = on; touched = performance.now(); press.classList.toggle("on", on); };
+    let kos = () => {};
+    const hold = (on) => { if (down === on) return; down = on; touched = performance.now(); press.classList.toggle("on", on); kos(on ? 6e5 : 4000); };
     press.addEventListener("pointerdown", (e) => { press.setPointerCapture(e.pointerId); hold(true); });
     for (const n of ["pointerup", "pointercancel", "blur"]) press.addEventListener(n, () => hold(false));
     press.addEventListener("contextmenu", (e) => e.preventDefault());
     press.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!down) hold(true); } });
     press.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") hold(false); });
-    tired.addEventListener("input", () => { emg.tired = tired.value / 100; });
-    whileSeen(screen, (dt, t, once) => {
+    tired.addEventListener("input", () => { emg.tired = tired.value / 100; kos(3000); });
+    kos = whileSeen(screen, (dt, t, once) => {
       idle += dt;
       // Dokunulmadıkça kendi kendine kasılıp gevşer
-      const own = t - touched > 5000 || !touched, wave = idle % 4.2;
+      const own = !still.matches && (t - touched > 5000 || !touched), wave = idle % 4.2;
       const want = down ? 1 : own && wave > 0.9 && wave < 2.7 ? 0.62 : 0;
       power += (want - power) * (1 - Math.exp(-dt * (want > power ? 3.4 : 6)));
       if (once) power = 0.6;
