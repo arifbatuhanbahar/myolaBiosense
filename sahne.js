@@ -54,7 +54,7 @@
     const c = getComputedStyle(bolum), dar = tall.matches;
     M = { w: gor.clientWidth, h: gor.clientHeight, dar, yazi: yazi.offsetTop, ust: bolum.offsetTop, adim: (parseFloat(c.getPropertyValue("--adim")) * gor.offsetHeight) / 100, yer: null };
     // Telefonda yazılar sayfayla birlikte kayar: bir yazı, sahnenin altındaki boşluğun ortasına gelince görüntü de onun durağındadır
-    if (dar) { const orta = gor.offsetHeight + (innerHeight - gor.offsetHeight) * 0.46, y = scrollY; M.yer = [[0, 0], ...beats.map((b) => { const k = b.ic.getBoundingClientRect(); return [Math.max(1, k.top + y + k.height / 2 - orta), b.t]; })]; }
+    if (dar) { const orta = gor.offsetHeight * 1.635, y = scrollY; M.yer = [[0, 0], ...beats.map((b) => { const k = b.ic.getBoundingClientRect(); return [Math.max(1, k.top + y + k.height / 2 - orta), b.t]; })]; }
     S = { w: M.w, h: M.h, dar };
   };
 
@@ -137,6 +137,19 @@
   }
   Myola.durakY = (el) => { const b = beats.find((q) => q.el === el); if (!b) return null; olc(); return M.dar ? M.yer.find((q) => q[1] === b.t)[0] : M.ust + b.t * M.adim; };
   beats.forEach((b) => b.el.addEventListener("focusin", () => { if (!tall.matches && Math.abs(an() - b.t) > 0.35) (Myola.git || scrollTo)(Myola.durakY(b.el), true); }));
+
+  /* Telefonda sahnenin arkasına giren yazı söner. Yoksa iPhone'da saatin ve dinamik adanın çevresinden yeniden görünür. */
+  let gozcu = null;
+  const gizle = () => {
+    gozcu?.disconnect(); gozcu = null;
+    const parca = [...yazi.children, ...beats.flatMap((b) => [...b.ic.children])];
+    for (const e of parca) e.classList.remove("gecti");
+    if (!tall.matches) return;
+    const sinir = Math.round(gor.offsetHeight * 0.7);
+    gozcu = new IntersectionObserver((l) => { for (const k of l) k.target.classList.toggle("gecti", !k.isIntersecting && k.boundingClientRect.bottom <= sinir + 1); }, { rootMargin: `-${sinir}px 0px 9999px 0px` });
+    for (const e of parca) gozcu.observe(e);
+  };
+  gizle();
 
   /* Sahnedeki yerini gösteren çizgiler: her biri bir yazıya götürür */
   const gosterge = document.createElement("nav");
@@ -271,7 +284,11 @@
     olcHiz(dt * 1000, canli);
   });
   addEventListener("scroll", uyan, { passive: true });
-  addEventListener("resize", () => { M = null; onceki = ""; W?.boyut(); if (still.matches) surdur(600); });
+  let boyutu = "";
+  addEventListener("resize", () => {   // Safari'de adres çubuğu açılıp kapanınca da gelir: sahnenin boyu değişmediyse tuval yeniden kurulmaz
+    M = null; const b = `${gor.clientWidth}|${gor.clientHeight}|${devicePixelRatio}`; if (b !== boyutu) { boyutu = b; onceki = ""; W?.boyut(); gizle(); }
+    if (still.matches) surdur(600);
+  });
   document.fonts.ready.then(() => { M = null; onceki = ""; });
   kur();
 }

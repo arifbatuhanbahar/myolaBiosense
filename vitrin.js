@@ -67,7 +67,7 @@
       const u = await import("./uzay.js?v=2"), w = await u.dunya(arka);
       w.ayarla({ ...TEMEL, b: 1, K: 1 }); await w.derle?.();
       Myola.dunya = { w, kamera: u.kamera }; dispatchEvent(new Event("myola:dunya"));
-      addEventListener("resize", () => w.boyut());
+      let en = innerWidth; addEventListener("resize", () => { if (innerWidth !== en || !matchMedia("(pointer:coarse)").matches) { en = innerWidth; w.boyut(); } });
     } catch (e) { console.warn("3B görünüm açılamadı:", e.message); document.documentElement.classList.add("uc-yok"); }
   })();
 }

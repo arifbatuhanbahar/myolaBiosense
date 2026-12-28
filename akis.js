@@ -112,21 +112,42 @@
   if (ilk) { const otur = () => { olc(); git(hedefi(ilk), true); yenile(); }; otur(); addEventListener("load", () => requestAnimationFrame(otur), { once: true }); }
   addEventListener("popstate", () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el) gotur(el); });
 
+  /* Ekranın en üstündeki şerit her an altındaki zeminin rengini taşır. iPhone saat ve dinamik ada çevresini bu renkle boyar, yazılar orada seçilmez.
+     Renk durakları style.css'teki .aydin ve .kapanis geçişleriyle aynı tutulur. */
+  const GECE = [12, 11, 13], BEYAZ = [255, 255, 255];
+  const onalti = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const SAFAK = [[0, "#0c0b0d"], [0.1, "#150f15"], [0.22, "#2b1a27"], [0.35, "#5a3549"], [0.48, "#9c6279"], [0.6, "#d892a1"], [0.71, "#f5b5be"], [0.82, "#fad3d8"], [0.92, "#fdecee"], [1, "#ffffff"]].map(([k, h]) => [k, onalti(h)]);
+  const KAPANIS = [[0, "#ffffff"], [0.14, "#fef5f6"], [0.34, "#fbdde1"], [0.5, "#f7c3ca"], [0.64, "#f5b5be"], [1, "#f5b5be"]].map(([k, h]) => [k, onalti(h)]);
+  const arada = (d, k) => { let i = 0; while (i < d.length - 2 && k >= d[i + 1][0]) i++; const f = clamp((k - d[i][0]) / (d[i + 1][0] - d[i][0]), 0, 1); return d[i][1].map((v, j) => Math.round(v + (d[i + 1][1][j] - v) * f)); };
+  const serit = document.querySelector(".serit"), aydin = document.querySelector("main .aydin"), kapanis = document.querySelector(".kapanis"), not = document.querySelector(".geri"), tema = document.querySelector('meta[name="theme-color"]'), ustMenu = document.querySelector(".ana .top.over");
+  let Z = null, simdiki = "";
+  const zeminOlc = () => { Z = { a: aydin ? ust(aydin) : 1e9, s: aydin ? parseFloat(getComputedStyle(aydin).paddingTop) : 1, k: kapanis ? ust(kapanis) : 1e9, b: kapanis?.offsetHeight || 1, n: not?.offsetHeight || 0 }; if (not) ustMenu?.style.setProperty("--not", Z.n + "px"); };
+  const zemin = () => {
+    if (!Z) zeminOlc();
+    const y = scrollY + 4, r = y < Z.n ? [23, 21, 26] : y < Z.a ? GECE : y < Z.a + Z.s ? arada(SAFAK, (y - Z.a) / Z.s) : y < Z.k ? BEYAZ : arada(KAPANIS, (y - Z.k) / Z.b), c = `rgb(${r.join(", ")})`;
+    if (c === simdiki) return;
+    simdiki = c; if (serit) serit.style.backgroundColor = c; ustMenu?.style.setProperty("--ust", c); if (tema) tema.content = c;
+  };
+  new ResizeObserver(() => { Z = null; zemin(); }).observe(document.body);
+  addEventListener("scroll", zemin, { passive: true }); addEventListener("resize", () => { Z = null; zemin(); }); zemin();
+
   /* Üst menü: aşağı inerken çekilir, yukarı dönünce gelir; bulunulan bölümü gösterir */
   const menu = document.querySelector(".ana .top.over");
   if (menu) {
     const bag = [...menu.querySelectorAll('nav a[href^="#"]')].map((e) => [e, document.querySelector(e.getAttribute("href"))]).filter((q) => q[1]);
-    const isik = document.querySelector("main .aydin"), renk = document.querySelector('meta[name="theme-color"]');
-    let son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
+    const isik = document.querySelector("main .aydin");
+    let eskiKim = null, son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
     const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
     const bak = () => {
       const y = scrollY, d = y - son, ustte = y < 60;
       if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
       menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
       menu.classList.toggle("yuzen", !ustte);
+      if (ustte) menu.classList.remove("kisa"); else if (!sakli) menu.classList.add("kisa");   // telefonda geri gelen menü tek satırdır
       if (!sahneli && Myola.durakY) { sahneli = true; yerler(); } // sahne sonradan hazır olur
-      if (isikta !== y > isikUst) { isikta = !isikta; document.body.classList.toggle("aydinda", isikta); if (renk) renk.content = isikta ? "#ffffff" : "#0c0b0d"; }   // beyaz bölümlerde menü koyu yazılır
+      if (isikta !== y > isikUst) { isikta = !isikta; document.body.classList.toggle("aydinda", isikta); }   // beyaz bölümlerde menü koyu yazılır
       let kim = null; if (!ustte) for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
+      if (kim !== eskiKim) { eskiKim = kim; if (kim) { const n = kim.parentElement; n.scrollTo({ left: kim.offsetLeft - (n.clientWidth - kim.offsetWidth) / 2, behavior: "smooth" }); } }
       for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
     };
     addEventListener("scroll", bak, { passive: true }); menu.addEventListener("focusin", bak);
