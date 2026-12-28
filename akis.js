@@ -103,15 +103,22 @@
     const el = document.getElementById(a.hash.slice(1));
     if (!el || a.classList.contains("skip")) return;
     e.preventDefault();
-    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    history.replaceState({ ...history.state, yer: scrollY }, "");   // geri tuşu buraya döner
+    history.pushState({ bolum: el.id }, "", location.pathname + location.search);   // adreste #bölüm kalmaz: kopyalanan ya da yenilenen sayfa ortadan başlamasın
     if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
     el.focus({ preventScroll: true });
     gotur(el);
   });
   // Başka sayfadan #bölüm ile gelindiğinde doğru yere otur
-  const ilk = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  let ilk = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (ilk) {
+    // 3B bölümünün içine yalnız sitenin kendi sayfalarından gidilir; eski bir #calisma adresiyle ya da yenileyerek gelen baştan başlar
+    const yenilendi = performance.getEntriesByType?.("navigation")[0]?.type === "reload", icten = document.referrer.startsWith(location.origin + "/");
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (ilk.closest(".giris") && (yenilendi || !icten)) { ilk = null; history.scrollRestoration = "manual"; const bas = () => git(0, true); bas(); addEventListener("load", () => { requestAnimationFrame(bas); setTimeout(() => { history.scrollRestoration = "auto"; }, 500); }, { once: true }); }
+  }
   if (ilk) { const otur = () => { olc(); git(hedefi(ilk), true); yenile(); }; otur(); addEventListener("load", () => requestAnimationFrame(otur), { once: true }); }
-  addEventListener("popstate", () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el) gotur(el); });
+  addEventListener("popstate", (e) => { if (e.state?.yer >= 0) { olc(); git(e.state.yer, true); yenile(); return; } const ad = e.state?.bolum || location.hash.slice(1), el = ad && document.getElementById(ad); if (el) gotur(el); });
 
   /* Ekranın en üstündeki şerit her an altındaki zeminin rengini taşır. iPhone saat ve dinamik ada çevresini bu renkle boyar, yazılar orada seçilmez.
      Renk durakları style.css'teki .aydin ve .kapanis geçişleriyle aynı tutulur. */

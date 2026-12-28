@@ -386,7 +386,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   const nokta = new U.Vector3();
   const dunyaNesnesi = {
     ayarla, ciz, kucuk, boyut, r, cam, dot, parca, U,
-    azalt() { if (kalite > 0.72) { kalite *= 0.9; boyut(); return true; } return false; },
+    azalt(alt = 0.72) { if (kalite > alt) { kalite *= 0.9; boyut(); return true; } return false; },
     dur(v) { if (v === durgun) return false; durgun = v; if (Math.abs(oran(v) / r.getPixelRatio() - 1) < 0.02) return false; boyut(); return true; },
     ekranda(ad, at) { nokta.set(...at); parca[ad].localToWorld(nokta).project(cam); return [(nokta.x * 0.5 + 0.5) * w, (0.5 - nokta.y * 0.5) * h]; },
     acil(v) { acilis.value = v; },   // 0 karanlık, 1 bütün ışıklar açık
