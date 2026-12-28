@@ -44,7 +44,7 @@
 
   /* Akan bölümler: içerik ekrana girerken belirir */
   const bolumler = [...document.querySelectorAll("main>section[data-akan]")].map((el) => ({
-    el, parca: [...el.querySelectorAll("h2,.intro,.uclu>div,.ikili,.kumanda,.note,.yol>div>h3,.yol>div>ul,.yol figure,.yol li,.limits,.kisiler>div,.contact>div>p,form")],
+    el, parca: [...el.querySelectorAll("h2,.intro,.zaman>div,.ikili,.kumanda,.note,.satirlar>div,.hazirlar>h3,.hazirlar li,.yol li,.limits,.kisiler>div,.lab,.chain li,.sub,.cols>div,.phases,.inj>div,.safe li,.trl,.steps>div,.oduller li,.act,.contact>div>p,form")],
   }));
   const eski = new WeakMap();
   const yaz = (e, k, v) => { let m = eski.get(e); if (!m) eski.set(e, (m = {})); if (m[k] !== v) { m[k] = v; e.style[k] = v; } };
@@ -109,4 +109,22 @@
   const ilk = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   if (ilk) { const otur = () => { olc(); git(hedefi(ilk), true); yenile(); }; otur(); addEventListener("load", () => requestAnimationFrame(otur), { once: true }); }
   addEventListener("popstate", () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el) gotur(el); });
+
+  /* Üst menü: aşağı inerken çekilir, yukarı dönünce gelir; bulunulan bölümü gösterir */
+  const menu = document.querySelector(".ana .top.over");
+  if (menu) {
+    const bag = [...menu.querySelectorAll('nav a[href^="#"]')].map((e) => [e, document.querySelector(e.getAttribute("href"))]).filter((q) => q[1]);
+    let son = scrollY, sakli = false;
+    const yerler = () => { for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
+    const bak = () => {
+      const y = scrollY, d = y - son, ustte = y < 60;
+      if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
+      menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
+      menu.classList.toggle("yuzen", !ustte);
+      let kim = null; for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
+      for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
+    };
+    addEventListener("scroll", bak, { passive: true }); menu.addEventListener("focusin", bak);
+    const kur = () => { yerler(); bak(); }; new ResizeObserver(kur).observe(document.body); setTimeout(kur, 0);
+  }
 }

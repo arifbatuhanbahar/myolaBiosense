@@ -23,10 +23,10 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
 <link rel="modulepreload" href="./vendor/uc.js?v=2">
-<link rel="preload" href="./model/dot.bin?v=2" as="fetch" crossorigin>
+<link rel="preload" href="./model/dot.bin?v=3" as="fetch" crossorigin>
 <link rel="preload" href="./model/ortez.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -81,11 +81,12 @@
 <div class="wrap">
   <h2>Tek ölçüm yorgunluğu anlatmaya yetmiyor</h2>
   <p class="intro">Kas iki ayrı sebeple yorulur: sinirden gelen uyarı azalır ya da kasın içinde enerji üretimi zorlanır. Tek bir sinyal bu ikisini birden göstermez.</p>
-  <dl class="uclu">
-    <div><dt><canvas data-dert="emg" role="img" aria-label="Kas sinyali: çalışırken anında yükselir"></canvas>Kas sinyali (EMG)</dt><dd>Kasın ne kadar çalıştığını anında gösterir. Kişiden kişiye çok değişir, kasın enerji yükünü göstermez.</dd></div>
-    <div><dt><canvas data-dert="kan" role="img" aria-label="Kan laktatı: yalnızca iğne vurulan anlarda bilinir"></canvas>Kan laktatı</dt><dd>Enerji yükünü ölçmede referans yöntemdir. İğne gerektirir ve egzersizi böler.</dd></div>
-    <div><dt><canvas data-dert="ter" role="img" aria-label="Ter laktatı: kesikli çizgideki gerçek değeri geriden izler"></canvas>Ter laktatı</dt><dd>İğnesiz ve sürekli ölçülebilir. Geç gelir, terleme hızı ve cilt sıcaklığı sonucu değiştirir.</dd></div>
+  <dl class="zaman" id="zaman">
+    <div><dt>Kas sinyali (EMG)</dt><dd>Kasın ne kadar çalıştığını anında gösterir. Kişiden kişiye çok değişir, kasın enerji yükünü göstermez.</dd><dd class="iz"><canvas data-dert="emg" role="img" aria-label="Kas sinyali: çalışırken anında yükselir"></canvas></dd></div>
+    <div><dt>Kan laktatı</dt><dd>Enerji yükünü ölçmede referans yöntemdir. İğne gerektirir ve egzersizi böler.</dd><dd class="iz"><canvas data-dert="kan" role="img" aria-label="Kan laktatı: yalnızca iğne vurulan anlarda bilinir"></canvas></dd></div>
+    <div><dt>Ter laktatı</dt><dd>İğnesiz ve sürekli ölçülebilir. Geç gelir, terleme hızı ve cilt sıcaklığı sonucu değiştirir.</dd><dd class="iz"><canvas data-dert="ter" role="img" aria-label="Ter laktatı: kesikli çizgideki gerçek değeri geriden izler"></canvas></dd></div>
   </dl>
+  <p class="note">Temsili eğriler. Üçü de aynı egzersizi gösteriyor.</p>
 </div>
 </section>
 
@@ -111,15 +112,18 @@
   </div>
 </section>
 
-<section class="gece" id="yenilik" data-akan>
+<section class="gece yenilik" id="yenilik" data-akan>
 <div class="wrap">
   <h2>Yeniliğimiz ölçmekte değil, birlikte yorumlamakta</h2>
   <p class="intro">EMG ve ter laktatı daha önce aynı cihazda ölçüldü. Bize en yakın yayın <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" target="_blank" rel="noopener">Wu ve arkadaşlarının 2026 çalışması</a>. O çalışma ve önceki yayınlar üç soruyu açık bırakıyor. Biz bunların üzerinde çalışıyoruz.</p>
-  <dl class="uclu">
+  <div class="yan">
+  <dl class="satirlar">
     <div><dt>Doğru anı karşılaştırmak</dt><dd>EMG ile ter laktatını birleştiren incelediğimiz yayınlarda terin gecikmesi ya hiç ele alınmadı ya da herkes için aynı kabul edildi. Oysa kişiye ve ana göre değişir.</dd></div>
     <div><dt>Bozuk sinyale güvenmemek</dt><dd>Hareket EMG’yi, az ter laktat ölçümünü bozar. Gösterge, elindeki ölçümün ne kadar sağlam olduğunu da bilmeli.</dd></div>
     <div><dt>Yorgunluğu önceden görmek</dt><dd>Bugünkü sistemler o anı değerlendiriyor. Performans düşmeden tahmin edilip edilemeyeceğini araştıracağız.</dd></div>
   </dl>
+  <div class="vitrin"><canvas id="vDot" role="img" aria-label="Myola Dot’un 3B tasarımı. Sürükleyerek çevirebilirsiniz."></canvas></div>
+  </div>
   <p class="note">Bunlar hedeftir, henüz hazır değil. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
 </div>
 </section>
@@ -127,17 +131,17 @@
 <section class="gece" id="yol" data-akan>
   <div class="wrap">
     <h2>Bugün neredeyiz, sırada ne var</h2>
-    <div class="yol">
-      <div>
-        <h3>Hazır olanlar</h3>
-        <ul>
+    <div class="hazirlar">
+      <h3>Hazır olanlar</h3>
+      <ul>
           <li>53 parçalı, 4 katmanlı EMG kartının çizimi ve üretim dosyaları</li>
           <li>Modülün ve tek kullanımlık yamanın 3B tasarımı</li>
           <li>Kayıt yazılımı. Şimdilik yalnızca sanal cihazla denendi</li>
           <li>Fizibilite ve deney planı</li>
         </ul>
-        <figure><img src="./img/ic.webp" width="766" height="1011" loading="lazy" alt="Modülün parçaları: kapak, conta, pil, EMG kartı, alt gövde ve yama"><figcaption>Modülün 3B tasarımı: kapak, conta, pil, EMG kartı, alt gövde, yama. Henüz üretilmedi.</figcaption></figure>
-      </div>
+    </div>
+    <div class="yol">
+      <figure class="vitrin"><canvas id="vKart" role="img" aria-label="Myola Dot’un EMG kartının 3B tasarımı. Sürükleyerek çevirebilirsiniz."></canvas><figcaption>Myola Dot’un EMG kartı, 3B tasarım. Parçaların yeri temsilidir, kart henüz üretilmedi.</figcaption></figure>
       <ol>
         <li><b>Sıradaki adım</b><h3>Kartı ürettirmek ve masada denemek</h3><p>Sinyal temiz mi, kablosuz kayıt kopuyor mu?</p></li>
         <li><b>Şubat–Nisan 2027</b><h3>Yapay terle kalibrasyon</h3><p>Sensörü bilinen laktat miktarlarıyla deneyeceğiz. Laktat devresi çalışırken kas sinyalinin bozulmadığını göstereceğiz.</p></li>
@@ -187,9 +191,10 @@
 
 <footer class="wrap">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri 3B tasarım görselleridir. Myola Dot tıbbi tanı cihazı değildir.</footer>
 <script src="./vendor/lenis.js?v=1"></script>
-<script src="./ortak.js?v=5"></script>
-<script src="./akis.js?v=2"></script>
-<script src="./sahne.js?v=1"></script>
-<script src="./myola.js?v=12"></script>
+<script src="./ortak.js?v=6"></script>
+<script src="./akis.js?v=3"></script>
+<script src="./sahne.js?v=2"></script>
+<script src="./vitrin.js?v=1"></script>
+<script src="./myola.js?v=13"></script>
 </body>
 </html>

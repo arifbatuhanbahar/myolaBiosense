@@ -14,7 +14,7 @@ const acik = async (yol) => {
   return { b, h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o: 4 + n };
 };
 let veri = null;
-const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=2"), acik("./model/ortez.bin?v=1")]));
+const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/ortez.bin?v=1")]));
 // sütun sütun, komşu farkı olarak yazılmış tablo
 function sutun(Tip, b, o, n, m) {
   const h = new Tip(b, o, n * m), r = new Tip(n * m);
@@ -48,9 +48,10 @@ function studyo(r) {
   koy("#8a93a3", 0.045, 0, 0, 0, 40, 40, 40, true);
   koy("#fff4ec", 11, -8, 8, 5, 5, 4, 0.1);         // ana: sol üst ön
   koy("#fff4ec", 0.62, -9, 1, 9, 7, 12, 0.1);       // sol önde geniş, sönük perde: metale ve koyu kumaşa biçim verir
-  koy("#e9f0ff", 40, 11, 4, -5.5, 1.6, 15, 0.1);   // sağ kenar şeridi
-  koy("#ffdcdf", 26, -11, 2, -7, 1.6, 14, 0.1);    // sol arka şerit
-  koy("#ffffff", 8, 1, 13, -5, 14, 2.4, 0.1);      // tepe
+  koy("#9db8ff", 58, 11, 4, -5.5, 1.6, 15, 0.1);   // sağ kenar şeridi, markanın mavisi
+  koy("#ff9cad", 21, -11, 2, -7, 1.6, 14, 0.1);    // sol arka şerit, markanın pembesi
+  koy("#ffffff", 9, 2, 12, -7, 12, 1.5, 0.1);      // tepe: üst yüzeyde gezinen ince parıltı
+  koy("#dfe6ff", 0.9, 8, 9, -9, 9, 9, 0.1);        // sağ arkada sönük geniş perde: parıltının yumuşak kuyruğu
   koy("#fff0ea", 2.6, 9, 2, 9, 1.2, 12, 0.1);      // sağ önden ince şerit
   const p = new U.PMREMGenerator(r), t = p.fromScene(s, 0.02).texture;
   p.dispose();
@@ -59,26 +60,29 @@ function studyo(r) {
 
 const MALZEME = {
   // Myola Dot
-  govde: ["#dfddda", 0.4, { clearcoat: 0.35, clearcoatRoughness: 0.32 }], kumas: ["#c9c6c3", 0.9, { sheen: 0.5, sheenRoughness: 0.6 }],
-  bolge: ["#0e35b8", 0.55], mavi: ["#1746d1", 0.45], pembe: ["#ee7f92", 0.5], murekkep: ["#221a24", 0.5],
+  govde: ["#d6d3cf", 0.42, { clearcoat: 0.6, clearcoatRoughness: 0.2 }], kumas: ["#c9c6c3", 0.9, { sheen: 0.5, sheenRoughness: 0.6 }],
+  bolge: ["#0c30ac", 0.6, { clearcoat: 0.12, clearcoatRoughness: 0.4 }], mavi: ["#1746d1", 0.45], pembe: ["#ee7f92", 0.5], murekkep: ["#221a24", 0.5],
   celik: ["#c3c6cb", 0.24, { metalness: 1 }], altin: ["#e2b45c", 0.28, { metalness: 1 }], kalkan: ["#b4b8be", 0.34, { metalness: 1 }],
   kart: ["#ffffff", 0.38, { clearcoat: 0.6, clearcoatRoughness: 0.2 }], cip: ["#17171a", 0.42], kond: ["#b08c62", 0.5],
   pil: ["#b7bbc2", 0.34, { metalness: 0.75 }], etiket: ["#f2f2f2", 0.6], led: ["#dfe8ff", 0.3, { emissive: "#6f95ff" }],
   // ortez
   foam: ["#2a2a2e", 0.95], shell: ["#2c2b31", 0.46, { clearcoat: 0.15, clearcoatRoughness: 0.5 }], web: ["#212126", 0.82, { sheen: 0.35, sheenRoughness: 0.5 }], blue: ["#153fb4", 0.75, { sheen: 0.4, sheenRoughness: 0.5 }],
-  white: ["#dddbd7", 0.4, { clearcoat: 0.3, clearcoatRoughness: 0.35 }], dark: ["#17161a", 0.3], alu: ["#c4c7cc", 0.3, { metalness: 1 }], steel: ["#a5a8ac", 0.22, { metalness: 1 }], blk: ["#0c0c0e", 0.5],
+  white: ["#d4d1cd", 0.42, { clearcoat: 0.5, clearcoatRoughness: 0.24 }], dark: ["#141317", 0.5], alu: ["#8f9298", 0.4, { metalness: 1 }], steel: ["#a5a8ac", 0.22, { metalness: 1 }], blk: ["#0c0c0e", 0.5],
   elec: ["#e4e1dc", 0.65], sinyal: ["#ee7f92", 0.42], bluep: ["#1746d1", 0.4, { clearcoat: 0.3, clearcoatRoughness: 0.35 }], blued: ["#0d2f94", 0.5], kordon: ["#2a5cf0", 0.55],
   kol: ["#3a3a41", 0.46],
 };
 
+// kalıptan çıkmış plastiğin ince dokusu (mm)
+const PURUZ = { govde: 0.006, white: 0.006, shell: 0.012, mavi: 0.005, bluep: 0.006, bolge: 0.01, kol: 0.02, cip: 0.012 };
+
 function kartResmi() {   // kartın üstündeki yollar ve delikler, süs amaçlı
-  const c = document.createElement("canvas"), k = 32; c.width = 42 * k; c.height = 26 * k;
+  const c = document.createElement("canvas"), k = 56; c.width = 42 * k; c.height = 26 * k;
   const g = c.getContext("2d");
   g.scale(k, k); g.fillStyle = "#17357c"; g.fillRect(0, 0, 42, 26); g.lineCap = g.lineJoin = "round";
   let q = 9; const rast = () => (q = (q * 16807) % 2147483647) / 2147483647;
   g.strokeStyle = "#2c55b4";
-  for (let i = 0; i < 74; i++) {
-    let x = Math.round(rast() * 84) / 2, y = Math.round(rast() * 52) / 2; g.lineWidth = rast() > 0.8 ? 0.5 : 0.17;
+  for (let i = 0; i < 120; i++) {
+    let x = Math.round(rast() * 84) / 2, y = Math.round(rast() * 52) / 2; g.lineWidth = rast() > 0.88 ? 0.44 : 0.13;
     g.beginPath(); g.moveTo(x, y);
     for (let j = 0; j < 3; j++) { const u = 1 + rast() * 5, s = rast() > 0.5 ? 1 : -1, n = j % 2; x += u * (rast() > 0.35 ? 1 : -1); if (n) y += u * s; g.lineTo(x, y); }
     g.stroke();
@@ -101,7 +105,7 @@ const ONDE = new Set(["on", "onkayis1", "onkayis2", "mandal"]);
 const AYRIK = { ayak: 0, taban: 0, kart: 11, pil: 23, conta: 34, kapak: 42 };
 
 /* Canvas üstünde bir dünya kurar. ayarla(durum): parçaları yerleştirir. ciz(kamera): çizer. */
-export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
+export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   const r = new U.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   const [D, O] = await oku();
   r.toneMapping = U.NoToneMapping; r.setClearColor(0, 0);
@@ -112,20 +116,20 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
   sahne.add(gunes, gunes.target);
 
   /* Malzeme: her kümenin kendi ışığı var. Işık 0 iken küme sayfanın karanlığına karışır, saydam sıralaması gerekmez. */
-  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, dokular = {};
+  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, dokular = {};
   const yap = (tuval, o = {}) => Object.assign(new U.CanvasTexture(tuval), { anisotropy: 8, ...o });
-  function malzeme(ad, k, { sol = false, map = null, cift = false } = {}) {
+  function malzeme(ad, k, { sol = false, map = null, cift = false, temas = false } = {}) {
     const [renk, rough, ek] = MALZEME[ad] || ["#ffffff", 0.55], m = new U.MeshPhysicalMaterial({ color: map ? "#ffffff" : renk, roughness: rough, ...ek });
     if (map) m.map = map;
     if (cift) m.side = U.DoubleSide;
-    if (ad === "web" || ad === "blue" || ad === "foam") {
+    if (ad === "web" || ad === "blue" || ad === "foam" || ad === "kumas") {
       m.normalMap = dokular.kumas ||= yap(kumasResmi(), { wrapS: U.RepeatWrapping, wrapT: U.RepeatWrapping });
-      m.normalScale = new U.Vector2(0.9, 0.9);
+      m.normalScale = ad === "kumas" ? new U.Vector2(0.42, 0.42) : new U.Vector2(0.9, 0.9);
     }
-    const u = isik(k);
-    m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}) };
+    const u = isik(k), puruz = PURUZ[ad] || 0;
+    m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}), ...(temas ? { TEMAS: "" } : {}), ...(puruz ? { PURUZ: puruz.toFixed(3) } : {}) };
     m.onBeforeCompile = (s) => {
-      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli;
+      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli; s.uniforms.uTemas = temasi; s.uniforms.uUzak = uzaklik; s.uniforms.uAc = acilis;
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
         attribute float aGolge; varying float vGolge; varying vec3 vYer;
         #ifdef SOLMA
@@ -142,9 +146,22 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
           return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y), mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
         #ifdef SOLMA
           varying float vSol;
+        #endif
+        uniform float uTemas, uUzak, uAc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        #ifdef PURUZ
+          { vec3 q = vYer * 7.5; float ayak = length(fwidth(q)), g = PURUZ * (1. - smoothstep(.35, 1.1, ayak));   // kalıp dokusu, uzaktan kaybolur
+            if (g > .001) { float n = gur(q), a = dFdx(n), b = dFdy(n); vec3 X = dFdx(-vViewPosition), Y = dFdy(-vViewPosition), R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
+              normal = normalize(abs(d) * normal - g * sign(d) * (a * R1 + b * R2)); } }
         #endif`).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
         roughnessFactor = clamp(roughnessFactor + (gur(vYer * .16) * .6 + gur(vYer * .7) * .4 - .5) * .16, .08, 1.);   // hiçbir yüzey kusursuz düz değil`).replace("#include <aomap_fragment>", `
         float ao = clamp(vGolge, 0., 1.);
+        #ifdef TEMAS
+          { vec2 q = abs(vYer.xz) - vec2(23., 15.) + 9.; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 9.; ao *= mix(1., mix(.32, 1., smoothstep(-1.5, 6.5, d)), uTemas); }
+        #endif
+        // ışık sol üstten düşer, sağ alta doğru söner; açılışta soldan sağa yayılır
+        vec2 kadr = (-vViewPosition.xy) / uUzak; float egik = dot(kadr, vec2(.83, -.56));
+        float dusus = mix(1.12, .4, smoothstep(-.12, .24, egik)) * (1. - smoothstep(uAc * 1.1 - .72, uAc * 1.1 - .42, egik));
+        reflectedLight.directDiffuse *= dusus; reflectedLight.directSpecular *= dusus; reflectedLight.indirectDiffuse *= mix(.45, 1., dusus);
         reflectedLight.indirectDiffuse *= ao;
         reflectedLight.directDiffuse *= mix(1., ao, .45);
         #ifdef USE_CLEARCOAT
@@ -163,11 +180,11 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
         #endif
         gl_FragColor *= solar;`);
     };
-    m.customProgramCacheKey = () => "myola" + (sol ? "s" : "");
+    m.customProgramCacheKey = () => `myola${sol ? "s" : ""}${temas ? "t" : ""}${puruz}`;
     return m;
   }
   const nitelik = (g, ad, a, n, norm) => g.setAttribute(ad, new U.BufferAttribute(a, n, norm));
-  const logoResmi = new U.TextureLoader().load("./img/dot/logo.webp", () => { dunyaNesnesi.kirli = true; });
+  const logoResmi = new U.TextureLoader().load("./img/dot/logo.webp?v=2", () => { dunyaNesnesi.kirli = true; });
   logoResmi.colorSpace = U.SRGBColorSpace; logoResmi.anisotropy = 8;
   const logoMalzeme = (k) => { const m = malzeme("logo", k, { map: logoResmi }); m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.premultipliedAlpha = true; return m; };
 
@@ -199,7 +216,7 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
       const y = ((p90[i * 3 + 1] + q90[i * 3 + 1]) / 2) * H.olcek, x = ((p90[i * 3] + q90[i * 3]) / 2) * H.olcek;
       const z = ((p90[i * 3 + 2] + q90[i * 3 + 2]) / 2) * H.olcek, t = clamp((x * H.ust[0] + y * H.ust[1] + z * H.ust[2]) / (H.ust[0] ** 2 + H.ust[1] ** 2 + H.ust[2] ** 2), 0, 1);
       const uzak = y > 60 ? Math.hypot(x - t * H.ust[0], y - t * H.ust[1], z - t * H.ust[2]) : 0;   // gövdeye bağlanan kısım da silinir
-      S[i * 2] = (1 - yumusa(150, 222, y)) * (1 - yumusa(205, 300, x)) * (1 - yumusa(50, 62, uzak));
+      S[i * 2] = (1 - yumusa(150, 222, y)) * (1 - yumusa(205, 300, x)) * (1 - yumusa(39, 50, uzak));
     }
     nitelik(kolG, "position", new Float32Array(K.n * 3), 3); nitelik(kolG, "normal", new Float32Array(K.n * 3), 3); nitelik(kolG, "aGolge", a0, 1); nitelik(kolG, "aSol", S, 2);
     kolG.setIndex(new U.BufferAttribute(new Uint16Array(sutun(Int16Array, O.b, O.o + K.o[0], K.i / 3, 3)), 1));
@@ -259,7 +276,8 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
     } else if (q.m === "kart") {
       const uv = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { uv[i * 2] = (yer[i * 3] + 21) / 42; uv[i * 2 + 1] = (13 - yer[i * 3 + 2]) / 26; }
       nitelik(g, "uv", uv, 2); m = mat.kart = malzeme("kart", "dot", { map: kartDoku });
-    } else m = mat[q.m] ||= malzeme(q.m, "dot");
+    } else m = mat[q.m] ||= malzeme(q.m, "dot", { temas: q.p === "yama" });
+    if (q.m === "kumas") { const uv = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { uv[i * 2] = yer[i * 3] / 2.4; uv[i * 2 + 1] = (yer[i * 3 + 2] + yer[i * 3 + 1]) / 2.4; } nitelik(g, "uv", uv, 2); }
     const e = new U.Mesh(g, m); e.receiveShadow = true; e.castShadow = q.m !== "logo";
     if (q.p === "yama" || q.p === "citcit" || q.p === "taban") {
       const Y = yer.slice(), M = nor.slice(), Y2 = new Float32Array(q.n * 3), M2 = new Float32Array(q.n * 3);
@@ -284,12 +302,12 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
   /* Yamanın üstündeki halkalar */
   const halka = [];
   const cerceve = (Tur, w, h, k) => { const c = new Tur(), x = w / 2, y = h / 2; c.moveTo(-x + k, -y); c.lineTo(x - k, -y); c.absarc(x - k, -y + k, k, -Math.PI / 2, 0); c.lineTo(x, y - k); c.absarc(x - k, y - k, k, 0, Math.PI / 2); c.lineTo(-x + k, y); c.absarc(-x + k, y - k, k, Math.PI / 2, Math.PI); c.lineTo(-x, -y + k); c.absarc(-x + k, -y + k, k, Math.PI, Math.PI * 1.5); return c; };
-  const halkaYap = (c, a, b, x, z) => { let g; if (a) g = new U.RingGeometry(a, b, 72); else { const s = cerceve(U.Shape, 14.6, 21.1, 5.5); s.holes.push(cerceve(U.Path, 13.4, 19.9, 4.9)); g = new U.ShapeGeometry(s, 16); } const m = new U.Mesh(g, new U.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x - 7.6, 2.08, z); dot.add(m); halka.push(m); };
+  const halkaYap = (c, a, b, x, z) => { let g; if (a) g = new U.RingGeometry(a, b, 72); else { const s = cerceve(U.Shape, 13.6, 18.2, 5.2); s.holes.push(cerceve(U.Path, 12.4, 17, 4.6)); g = new U.ShapeGeometry(s, 16); } const m = new U.Mesh(g, new U.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x - 7.6, 2.08, z); dot.add(m); halka.push(m); };
   for (const [x, z] of [[-2.4, 7.1], [17.6, 7.1], [7.6, -7.7]]) for (let i = 0; i < 2; i++) halkaYap("#ff6f88", 5.3, 6.1, x, z);
   for (let i = 0; i < 2; i++) halkaYap("#4a78ff", 0, 0, -23.2, 0);
 
   /* ---------- durum */
-  let eskiTh = null, eskiC = null;
+  let eskiTh = null, eskiC = null, tekti = null;
   const gor = (n, k, golge = true) => { const g = parca[n]; isik(n).value = k; g.visible = k > 0.004; for (const e of g.children) e.castShadow = golge && k > 0.6 && e.material.map !== logoResmi; };
   function ayarla(s, zaman = 0) {
     // kol ve ön kol
@@ -321,25 +339,30 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
       dot.position.copy(dot.userData.yer).addScaledVector(dot.userData.n, s.u * 130); dot.position.x += s.u * 60; dot.position.y -= s.u * 40;
       if (eskiC === null || Math.abs(s.c - eskiC) > 0.0005) { eskiC = s.c; for (const [g, A, B, M, N] of egri) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.array.length; i++) { p.array[i] = A[i] + (B[i] - A[i]) * s.c; n.array[i] = M[i] + (N[i] - M[i]) * s.c; } p.needsUpdate = n.needsUpdate = true; } }
       const nefes = Math.sin(zaman * 1.1), sal = nefes * 0.5 * clamp(s.m / 12 + s.a, 0, 1), m = s.m > 14 ? 14 + (s.m - 14) ** 2 / 112 : s.m, y0 = s.y0 ** 2 / 130;
-      modul.position.set(0, m + sal, 0); modul.rotation.set(-s.t * RAD, 0, s.t * 0.12 * RAD); modul.visible = s.m < 112;
+      modul.position.set(0, m + sal, 0); modul.rotation.set(-s.t * RAD, 0, s.t * 0.12 * RAD); modul.visible = s.m < 112; temasi.value = 1 - yumusa(0, 16, m);
       for (const n in AYRIK) parca[n].position.y = s.a * AYRIK[n] * (1 + nefes * 0.02);
       const ic = s.m > 0.05 || s.a > 0.005; for (const n of ["ayak", "kart", "pil"]) parca[n].visible = ic;
       for (const n of ["yama", "citcit"]) { parca[n].position.y = -y0; parca[n].visible = s.y0 < 125; }
       parca.citcit.visible &&= ic;
+      const tek = s.yalniz || null; if (tek) for (const n of [...Object.keys(AYRIK), "yama", "citcit"]) parca[n].visible = n === tek;
+      else if (tekti) for (const n in AYRIK) if (!["ayak", "kart", "pil"].includes(n)) parca[n].visible = true;
+      tekti = tek;
       halka.forEach((e, i) => { const kas = i < 6, g = kas ? s.k : s.l, f = (zaman * (kas ? 0.9 : 0.42) + (i % 2) * 0.5 + (kas ? Math.floor(i / 2) * 0.11 : 0)) % 1; e.visible = g > 0.01 && s.y0 < 100; if (!e.visible) return; const o = 1 + f * (kas ? 1.15 : 0.55); e.position.y = 2.08 - y0; e.scale.set(o, o, 1); e.material.opacity = g * g * (1 - f) * (1 - f) * 0.95; });
       mat.bolge.emissiveIntensity = s.l * (0.35 + 0.2 * Math.sin(zaman * 2.6)); mat.led.emissiveIntensity = 1.1 + 0.9 * Math.sin(zaman * 2.2);
     }
   }
 
   /* ---------- kamera: hedef, yön (quaternion), uzaklık. Işık kamerayla gelir. */
-  let kalite = 1, w = 1, h = 1;
+  let kalite = 1, durgun = false, w = 1, h = 1;
   const yon = new U.Vector3(), qe = new U.Quaternion(), ters = new U.Euler();
+  // hareketliyken ekranın kendi çözünürlüğü; ekran kartı yetişemezse kalite düşer, görüntü durunca tam çözünürlüğe döner
+  const oran = (dur) => Math.min(Math.max(Math.min(devicePixelRatio || 1, 2), 1.5), Math.sqrt(enCok / (w * h))) * (dur ? 1 : kalite);
   function boyut() {
     w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
-    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.sqrt(enCok / (w * h))) * kalite); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    r.setPixelRatio(oran(durgun)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
   function ciz(k) {   // k: { T, q, d, x, y } x, y: görüntünün kayması (ekran oranı)
-    cam.quaternion.copy(k.q); cam.position.set(0, 0, k.d).applyQuaternion(k.q).add(k.T); cam.near = Math.max(4, k.d * 0.25); cam.far = k.d + 900;
+    cam.quaternion.copy(k.q); cam.position.set(0, 0, k.d).applyQuaternion(k.q).add(k.T); uzaklik.value = k.d; cam.near = Math.max(4, k.d * 0.25); cam.far = k.d + 900;
     cam.setViewOffset(w, h, -w * k.x, h * k.y, w, h);
     const R = k.d * 0.3, s = gunes.shadow; s.camera.left = s.camera.bottom = -R; s.camera.right = s.camera.top = R; s.camera.near = 1; s.camera.far = R * 7; s.normalBias = R * 0.004; s.camera.updateProjectionMatrix();
     yon.set(-0.62, 0.86, 0.62).applyQuaternion(k.q).normalize(); gunes.target.position.copy(k.T); gunes.position.copy(k.T).addScaledVector(yon, R * 3.5);
@@ -348,7 +371,7 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
   }
   // aynı dünyayı başka bir küçük tuvale çizer: ikinci bir ekran kartı bağlamı ve derleme gerekmez
   function kucuk(k, hedef) {
-    const o = Math.min(devicePixelRatio || 1, 1.5), en = Math.min(canvas.width, Math.round(hedef.clientWidth * o)), boy = Math.min(canvas.height, Math.round(hedef.clientHeight * o)), pr = r.getPixelRatio();
+    const o = Math.min(devicePixelRatio || 1, 2), en = Math.min(canvas.width, Math.round(hedef.clientWidth * o)), boy = Math.min(canvas.height, Math.round(hedef.clientHeight * o)), pr = r.getPixelRatio();
     if (!en || !boy) return;
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
@@ -359,8 +382,10 @@ export async function dunya(canvas, { golge = 1536, enCok = 2.1e6 } = {}) {
   const nokta = new U.Vector3();
   const dunyaNesnesi = {
     ayarla, ciz, kucuk, boyut, r, cam, dot, parca, U,
-    azalt() { if (kalite > 0.55) { kalite *= 0.85; boyut(); return true; } return false; },
+    azalt() { if (kalite > 0.72) { kalite *= 0.9; boyut(); return true; } return false; },
+    dur(v) { if (v === durgun) return false; durgun = v; if (Math.abs(oran(v) / r.getPixelRatio() - 1) < 0.02) return false; boyut(); return true; },
     ekranda(ad, at) { nokta.set(...at); parca[ad].localToWorld(nokta).project(cam); return [(nokta.x * 0.5 + 0.5) * w, (0.5 - nokta.y * 0.5) * h]; },
+    acil(v) { acilis.value = v; },   // 0 karanlık, 1 bütün ışıklar açık
     derle: () => r.compileAsync?.(sahne, cam), kirli: true,
   };
   boyut();

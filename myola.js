@@ -15,24 +15,26 @@
       const now = Math.min(t, TUR), sol = clamp((TUR + 1.4 - t) / 0.5, 0, 1);
       for (const c of cs) {
         fit(c);
-        const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, x = (s) => (s / TUR) * W, y = (v) => H - v * H * 0.88 - 2 * r;
+        const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, x = (s) => (s / TUR) * W, y = (v) => H * 0.94 - v * H * 0.8;
         g.clearRect(0, 0, W, H); g.globalAlpha = sol;
-        g.fillStyle = "#ffffff12"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
+        g.fillStyle = "#ffffff10"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
+        if (c.dataset.dert === "emg" && now > BAS + 0.4) { const fs = Math.max(13, Math.min(16, W / r / 40)) * r; g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = "#ffffffb8"; g.globalAlpha = sol * clamp((now - BAS - 0.4) * 2, 0, 1); g.fillText(yaz("egzersiz", "exercise"), x(BAS) + 10 * r, fs * 1.5); g.globalAlpha = sol; }
+        if (now < TUR) { const s = g.createLinearGradient(x(now) - 90 * r, 0, x(now), 0); s.addColorStop(0, "#ffffff00"); s.addColorStop(1, "#ffffff14"); g.fillStyle = s; g.fillRect(x(now) - 90 * r, 0, 90 * r, H); g.fillStyle = "#ffffff70"; g.fillRect(x(now) - r / 2, 0, r, H); }
         g.lineWidth = 3 * r; g.lineJoin = g.lineCap = "round";
         const cizgi = (f, to) => { g.beginPath(); for (let s = 0; s <= to; s += 0.05) g.lineTo(x(s), y(f(s))); g.stroke(); };
         if (c.dataset.dert === "emg") {
           g.fillStyle = KIRMIZI;
-          const d = 3 * r;
+          const d = 4 * r;
           for (let q = 0, i = 0; q < x(now); q += d, i++) {
-            const s = (q / W) * TUR, e = s > BAS && s < SON ? 0.95 * Math.min(1, (s - BAS) * 6, (SON - s) * 6) : 0.05, h = Math.max(1.2 * r, gur[i % 900] * e * H * 0.92);
-            g.fillRect(q, (H - h) / 2, 1.8 * r, h);
+            const s = (q / W) * TUR, e = s > BAS && s < SON ? 0.95 * Math.min(1, (s - BAS) * 6, (SON - s) * 6) : 0.05, h = Math.max(1.2 * r, gur[i % 900] * e * H * 0.8);
+            g.fillRect(q, (H - h) / 2, 2.2 * r, h);
           }
         } else if (c.dataset.dert === "kan") {
           for (const s of [0.8, 4.1, 7.4, 10.4]) {
             const k = clamp((now - s) * 4, 0, 1); if (!k) continue;
             const b = 1 + 1.7 * Math.sin(Math.min(1, k) * Math.PI);
-            g.strokeStyle = "#ffffff70"; g.lineWidth = 1.5 * r; g.beginPath(); g.moveTo(x(s), H); g.lineTo(x(s), y(L(s))); g.stroke();
-            g.fillStyle = INK; g.beginPath(); g.arc(x(s), y(L(s)) + 6 * r, 6 * r * b * Math.min(1, k * 2), 0, 7); g.fill();
+            g.strokeStyle = "#ffffff70"; g.lineWidth = 1.5 * r; g.beginPath(); g.moveTo(x(s), y(0)); g.lineTo(x(s), y(L(s))); g.stroke();
+            g.fillStyle = INK; g.beginPath(); g.arc(x(s), y(L(s)), 7 * r * b * Math.min(1, k * 2), 0, 7); g.fill();
           }
         } else {
           g.strokeStyle = "#ffffff90"; g.lineWidth = 2 * r; g.setLineDash([1, 7 * r]); cizgi(L, now); g.setLineDash([]);
@@ -41,7 +43,7 @@
         g.globalAlpha = 1;
       }
     }
-    whileSeen(document.querySelector(".sorun .uclu"), (dt, _, once) => { if (once) t = TUR; else { t += dt; if (t > TUR + 1.8) t = 0; } draw(); });
+    whileSeen($("zaman"), (dt, _, once) => { if (once) t = TUR; else { t += dt; if (t > TUR + 1.8) t = 0; } draw(); });
     addEventListener("resize", draw);
   }
 
@@ -51,6 +53,17 @@
     const ol = document.querySelector(".yol ol");
     const ciz = () => { const b = ol.getBoundingClientRect(); ol.style.setProperty("--iz", clamp((innerHeight * 0.72 - b.top) / b.height, 0, 1).toFixed(4)); };
     addEventListener("scroll", ciz, { passive: true }); addEventListener("resize", ciz); ciz();
+  }
+
+  /* Aşağıdaki canlı görünümler */
+  {
+    // iki sinyal bir arada, elektrotlar, kapalı cihaz
+    Myola.anlati($("vDot"), document.querySelectorAll(".satirlar>div"), [
+      { x: -7, y: 4, z: 0, az: 52, el: 42, en: 92, boy: 62, m: 0, t: 0, k: 1, l: 1 },
+      { x: 0, y: 22, z: 0, az: -16, el: 16, en: 94, boy: 86, m: 33, t: 60, k: 1, l: 0 },
+      { x: -4, y: 4, z: 0, az: -48, el: 30, en: 88, boy: 58, m: 0, t: 0, k: 0, l: 0 },
+    ]);
+    Myola.vitrin($("vKart"), (p) => ({ x: 0, y: 5, z: 0, az: -58 + p * 104, el: 50 - p * 20, en: 54, boy: 40, yalniz: "kart" }));
   }
 
   /* İki sinyal: kasın çabası hemen, ter laktatı dakikalar sonra. Benzetim. */
@@ -124,9 +137,9 @@
     const kolCiz = () => {
       const D = Myola.dunya;
       if (!D || Math.abs(joint.x - eski) < 0.02) return;
-      kam ||= D.kamera({ f: "K", x: 66, y: 92, z: 20, az: 24, el: 7 }, D.w); eski = joint.x;
+      kam ||= D.kamera({ f: "K", x: 88, y: 92, z: 20, az: 24, el: 7 }, D.w); eski = joint.x;
       const c = $("kivir");
-      D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 760 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.9, 1.7), x: 0, y: 0 }, c);
+      D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 830 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.9, 1.7), x: 0, y: 0 }, c);
     };
     addEventListener("resize", () => { eski = -1; });
 

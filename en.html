@@ -23,10 +23,10 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
 <link rel="modulepreload" href="./vendor/uc.js?v=2">
-<link rel="preload" href="./model/dot.bin?v=2" as="fetch" crossorigin>
+<link rel="preload" href="./model/dot.bin?v=3" as="fetch" crossorigin>
 <link rel="preload" href="./model/ortez.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=14">
+<link rel="stylesheet" href="./style.css?v=15">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">Skip to content</a>
@@ -81,11 +81,12 @@
 <div class="wrap">
   <h2>One measurement cannot explain fatigue</h2>
   <p class="intro">A muscle tires for two different reasons: the drive from the nerves drops, or energy production inside the muscle struggles. No single signal shows both.</p>
-  <dl class="uclu">
-    <div><dt><canvas data-dert="emg" role="img" aria-label="Muscle signal rises at once during work"></canvas>Muscle signal (EMG)</dt><dd>Shows at once how hard a muscle is working. It varies a lot between people and says nothing about the muscle’s energy load.</dd></div>
-    <div><dt><canvas data-dert="kan" role="img" aria-label="Blood lactate is known only at the moments of a needle prick"></canvas>Blood lactate</dt><dd>The reference method for energy load. It needs a needle and interrupts exercise.</dd></div>
-    <div><dt><canvas data-dert="ter" role="img" aria-label="Sweat lactate follows the true value, the dashed line, from behind"></canvas>Sweat lactate</dt><dd>Can be measured continuously, without a needle. It arrives late, and sweat rate and skin temperature change the result.</dd></div>
+  <dl class="zaman" id="zaman">
+    <div><dt>Muscle signal (EMG)</dt><dd>Shows at once how hard a muscle is working. It varies a lot between people and says nothing about the muscle’s energy load.</dd><dd class="iz"><canvas data-dert="emg" role="img" aria-label="Muscle signal rises at once during work"></canvas></dd></div>
+    <div><dt>Blood lactate</dt><dd>The reference method for energy load. It needs a needle and interrupts exercise.</dd><dd class="iz"><canvas data-dert="kan" role="img" aria-label="Blood lactate is known only at the moments of a needle prick"></canvas></dd></div>
+    <div><dt>Sweat lactate</dt><dd>Can be measured continuously, without a needle. It arrives late, and sweat rate and skin temperature change the result.</dd><dd class="iz"><canvas data-dert="ter" role="img" aria-label="Sweat lactate follows the true value, the dashed line, from behind"></canvas></dd></div>
   </dl>
+  <p class="note">Illustrative curves. All three show the same exercise.</p>
 </div>
 </section>
 
@@ -111,15 +112,18 @@
   </div>
 </section>
 
-<section class="gece" id="yenilik" data-akan>
+<section class="gece yenilik" id="yenilik" data-akan>
 <div class="wrap">
   <h2>What is new is not the measuring but reading the two together</h2>
   <p class="intro">EMG and sweat lactate have been measured in one device before. The closest publication to our work is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" target="_blank" rel="noopener">Wu and colleagues, 2026</a>. That study and earlier ones leave three questions open. Those are the ones we are working on.</p>
-  <dl class="uclu">
+  <div class="yan">
+  <dl class="satirlar">
     <div><dt>Comparing the right moments</dt><dd>In the studies we reviewed that combine EMG with sweat lactate, the delay was either ignored or assumed to be the same for everyone. In reality it changes with the person and the moment.</dd></div>
     <div><dt>Not trusting a bad signal</dt><dd>Movement disturbs EMG, and too little sweat disturbs the lactate reading. The indicator must also know how sound its measurements are.</dd></div>
     <div><dt>Seeing fatigue coming</dt><dd>Today’s systems assess the present moment. We will study whether fatigue can be predicted before performance drops.</dd></div>
   </dl>
+  <div class="vitrin"><canvas id="vDot" role="img" aria-label="3D design of Myola Dot. Drag to turn it."></canvas></div>
+  </div>
   <p class="note">These are goals and are not ready yet. We will publish the details of the method once we have tested it.</p>
 </div>
 </section>
@@ -127,17 +131,17 @@
 <section class="gece" id="yol" data-akan>
   <div class="wrap">
     <h2>Where we are today and what comes next</h2>
-    <div class="yol">
-      <div>
-        <h3>Ready now</h3>
-        <ul>
+    <div class="hazirlar">
+      <h3>Ready now</h3>
+      <ul>
           <li>Drawings and production files for the 53-part, 4-layer EMG board</li>
           <li>3D design of the module and the disposable patch</li>
           <li>Recording software, so far tested only with a virtual device</li>
           <li>Feasibility study and experiment plan</li>
         </ul>
-        <figure><img src="./img/ic.webp" width="766" height="1011" loading="lazy" alt="Parts of the module: cover, seal, battery, EMG board, lower case and patch"><figcaption>3D design of the module: cover, seal, battery, EMG board, lower case, patch. Not made yet.</figcaption></figure>
-      </div>
+    </div>
+    <div class="yol">
+      <figure class="vitrin"><canvas id="vKart" role="img" aria-label="3D design of the Myola Dot EMG board. Drag to turn it."></canvas><figcaption>The Myola Dot EMG board, 3D design. Component positions are illustrative and the board has not been made yet.</figcaption></figure>
       <ol>
         <li><b>Next step</b><h3>Make the board and test it on the bench</h3><p>Is the signal clean? Does the wireless recording drop out?</p></li>
         <li><b>February–April 2027</b><h3>Calibration with artificial sweat</h3><p>We will test the sensor with known amounts of lactate and check that the muscle signal stays clean while the lactate circuit is running.</p></li>
@@ -187,9 +191,10 @@
 
 <footer class="wrap">© 2026 Myola BioSense. Product and arm images on this site are 3D design renders. Myola Dot is not a medical diagnostic device.</footer>
 <script src="./vendor/lenis.js?v=1"></script>
-<script src="./ortak.js?v=5"></script>
-<script src="./akis.js?v=2"></script>
-<script src="./sahne.js?v=1"></script>
-<script src="./myola.js?v=12"></script>
+<script src="./ortak.js?v=6"></script>
+<script src="./akis.js?v=3"></script>
+<script src="./sahne.js?v=2"></script>
+<script src="./vitrin.js?v=1"></script>
+<script src="./myola.js?v=13"></script>
 </body>
 </html>

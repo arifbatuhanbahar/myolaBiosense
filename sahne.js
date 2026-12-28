@@ -17,7 +17,7 @@
     { n: 0, f: "D", x: -4, y: 4, z: 0, az: 28, el: 32, d: 196, g: 88 },
     { n: 0.95, f: "K", x: 62, y: 104, z: 20, az: 24, el: 8, d: 860, g: 400, K: 1, c: 1 },
     { n: 2.05, f: "K", x: 66, y: 98, z: 24, az: -16, el: 7, d: 850, g: 400, K: 1, c: 1, b: 1, D: 0, u: 1 },
-    { n: 3, f: "K", x: 34, y: 88, z: 4, az: 62, el: 7, d: 470, g: 210, K: 1, c: 1, b: 1, D: 0, u: 1, th: 64 },
+    { n: 3, f: "K", x: 34, y: 88, z: 4, az: 52, el: 7, d: 470, g: 210, K: 1, c: 1, b: 1, D: 0, u: 1, th: 64 },
     { n: 3.95, f: "K", x: 14, y: 82, z: 58, az: -24, el: 9, d: 460, g: 190, K: 1, c: 1, b: 1, D: 0, u: 1, th: 70 },
     { n: 4.95, f: "K", x: 58, y: 52, z: 40, az: 6, el: 5, d: 640, g: 270, K: 1, c: 1, b: 1, D: 0, u: 1, th: 100 },
     { n: 6.1, f: "K", x: 58, y: 100, z: 20, az: 30, el: 9, d: 780, g: 380, K: 1, c: 1 },
@@ -46,7 +46,7 @@
   };
 
   const kas = new Emg(11);
-  let W = null, S = {}, durak = 0, solma = 1, effort = 0, zaman = 0, bakis = { x: 0, v: 0 }, bakisY = { x: 0, v: 0 }, faX = 0, faY = 0, onceki = "";
+  let acilis = 0, W = null, S = {}, durak = 0, solma = 1, effort = 0, zaman = 0, bakis = { x: 0, v: 0 }, bakisY = { x: 0, v: 0 }, faX = 0, faY = 0, sakin = 0, onceki = "";
 
   // Ölçüler yalnızca boyut değişince okunur
   let M = null;
@@ -73,7 +73,7 @@
     sutun = need;
   }
   function izler(sol) {
-    const r = Math.min(ratio(), 1.25), w = Math.round(S.w * r), h = Math.round(S.h * r), g = iz.getContext("2d");
+    const r = Math.min(ratio(), 2), w = Math.round(S.w * r), h = Math.round(S.h * r), g = iz.getContext("2d");
     if (iz.width !== w || iz.height !== h) { iz.width = w; iz.height = h; }
     g.clearRect(0, 0, w, h);
     if (sol < 0.01) return;
@@ -126,12 +126,24 @@
   Myola.durakY = (el) => { const b = beats.find((q) => q.el === el); if (!b) return null; olc(); return M.ust + b.t * M.adim; };
   beats.forEach((b) => b.el.addEventListener("focusin", () => { if (Math.abs(an() - b.t) > 0.35) (Myola.git || scrollTo)(Myola.durakY(b.el), true); }));
 
+  /* Sahnedeki yerini gösteren çizgiler: her biri bir yazıya götürür */
+  const gosterge = document.createElement("nav");
+  gosterge.className = "gosterge"; gosterge.setAttribute("aria-label", yaz("Sahnedeki yazılar", "Chapters of the scene"));
+  const cizgi = beats.map((b) => { const a = document.createElement("button"), s = document.createElement("span"); a.type = "button"; s.textContent = b.el.querySelector("h2").textContent; a.append(s); a.addEventListener("click", () => Myola.git(Myola.durakY(b.el))); gosterge.append(a); return a; });
+  sahne.append(gosterge);
+  let secili = -1;
+  const goster = (t) => {
+    const acik = t > 1.4 && t < SONAN + 0.2; if (gosterge.classList.contains("acik") !== acik) gosterge.classList.toggle("acik", acik);
+    let i = 0; beats.forEach((b, j) => { if (Math.abs(b.t - t) < Math.abs(beats[i].t - t)) i = j; });
+    if (i !== secili) { cizgi[secili]?.removeAttribute("aria-current"); cizgi[i].setAttribute("aria-current", "true"); secili = i; }
+  };
+
   /* Elle çevirme: parmakla ya da fareyle sürükleyin, ok tuşlarını kullanın. Bırakınca hızıyla döner, kaydırınca kendi yönüne gelir. */
   const don = { x: 0, v: 0 }, egim = { x: 0, v: 0 };
   let tut = null, birakAn = 0;
   const cevir = (dx, dy) => { don.x += dx; egim.x = clamp(egim.x + dy, -70, 70); };
   sahne.addEventListener("pointerdown", (e) => {
-    if (!W || e.button || e.target.closest("a,button,input")) return;
+    if (!W || e.button || e.target.closest("a,button,input,nav")) return;
     tut = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, dokun: e.pointerType === "touch" };
     if (!tut.dokun) e.preventDefault();
     try { sahne.setPointerCapture(e.pointerId); } catch { /* yakalama yoksa da çalışır */ }
@@ -162,7 +174,7 @@
   let Q = null;
   const G = {};
   function sahnele(t, dt) {
-    const [y, cik] = yazilar(t);
+    const [y, cik] = yazilar(t); goster(t);
     if (W && cik > 0.002) {
       const p = sira(t); AD.forEach((k, c) => { G[k] = egri(p, c); });
       const bosta = still.matches ? 0 : 1 - yum(0, 0.7, t), { U } = W;
@@ -172,15 +184,20 @@
       Q.a.setFromAxisAngle(Q.ust, (az * Math.PI) / 180); Q.q.premultiply(Q.a);
       const gb = Q.b.set(0, 0, 1).applyQuaternion(Q.q), simdi = (Math.asin(clamp(gb.dot(Q.ust), -1, 1)) * 180) / Math.PI, yeni = clamp(simdi + el, -84, 84);
       Q.a.setFromAxisAngle(Q.b.set(1, 0, 0), (-(yeni - simdi) * Math.PI) / 180); Q.q.multiply(Q.a);
-      const en_ = M.w / M.h, d = M.dar ? Math.exp(G.g) / (0.4617 * en_) : Math.exp(G.d) * clamp(1.62 / en_, 1, 1.5);
+      const en_ = M.w / M.h; let d = M.dar ? Math.exp(G.g) / (0.4617 * en_) : Math.exp(G.d) * clamp(1.62 / en_, 1, 1.5);
+      // açılış: ışık cihazın üstüne soldan sağa yayılır, kamera hafifçe yaklaşır
+      if (still.matches || t > 0.4) acilis = 1; else acilis = Math.min(1, acilis + dt / 2.4);
+      const isikla = 1 - Math.pow(1 - acilis, 2.2);
+      W.acil(isikla); d *= 1 + 0.16 * Math.pow(1 - acilis, 3);
       G.b = clamp(G.b, 0, 1);
       W.ayarla(G, still.matches ? 1.4 : zaman);
       W.ciz({ q: Q.q, T: Q.T, d, x: M.dar ? 0 : 0.17, y: M.dar ? 0.17 : 0.01 });
       st(tuval, "opacity", (cik * solma).toFixed(3));
+      st(isilti, "opacity", (cik * (0.35 + 0.65 * isikla)).toFixed(3));
       if (y > 0) [S.cx, S.cy] = W.ekranda("yama", [-34, 1, 0]);
       sahne.classList.add("hazir");
     } else if (!W) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; }
-    izler(W || y < 1 ? y : 0);
+    izler(W ? y * yum(0.35, 0.95, acilis) : 0);
   }
 
   /* Ekran kartı yetişemiyorsa çözünürlük düşer, akıcılık korunur */
@@ -191,7 +208,7 @@
     sure.push(ham); if (sure.length < 24) return;
     const s = [...sure].sort((a, b) => a - b); sure.length = 0;
     ekranHizi = clamp(s[6], 4, ekranHizi);
-    if (canli && W && s[12] > ekranHizi * 1.45) W.azalt();
+    if (canli && W && s[12] > Math.max(19, ekranHizi * 1.45)) W.azalt();   // saniyede 55 karenin altına düşmedikçe netlik korunur
   }
 
   const hedefAn = () => { const t = an(); return still.matches ? (t > SONAN ? t : duraklar.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a))) : t; };
@@ -199,7 +216,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=1");
+      const uzay = await import("./uzay.js?v=2");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
@@ -212,7 +229,8 @@
       // bütün parçalar bir kez çizilir: gölgelendiriciler ilk görünüşte takılmaz
       w.ayarla({ ...TEMEL, b: 1, K: 1, a: 0.5, m: 5, k: 1, l: 1 }); await w.derle?.();
       await new Promise((r) => setTimeout(r, 0));
-      W = w; Myola.dunya = { w, kamera: uzay.kamera }; onceki = ""; tuval.style.opacity = 0; surdur(900);
+      W = w; Myola.dunya = { w, kamera: uzay.kamera }; dispatchEvent(new Event("myola:dunya")); onceki = ""; tuval.style.opacity = 0; if (performance.now() > 3600) acilis = 1;   // geç inen sahnede ilk görüntü zaten açıktır
+      surdur(900);
     } catch (e) { console.warn("3B sahne açılamadı:", e.message); sahne.classList.add("yok"); }
   };
 
@@ -234,8 +252,9 @@
     } else if (Math.abs(p - durak) > 2.5) durak = p; else { durak += (p - durak) * (1 - Math.exp(-dt * 9)); if (Math.abs(p - durak) < 0.0004) durak = p; }
     const doner = donus(dt, Math.abs(durak - once_) / Math.max(dt, 0.001));
     // duran görüntü yeniden çizilmez
-    const canli = doner || durak !== once_ || solma < 1 || durak < 0.75 || Math.abs(bakis.v) + Math.abs(bakisY.v) > 0.01 || G.k > 0.01 || G.l > 0.01 || G.a > 0.01 || G.m > 0.5;
+    const canli = doner || acilis < 1 || durak !== once_ || solma < 1 || durak < 0.75 || Math.abs(bakis.v) + Math.abs(bakisY.v) > 0.01 || G.k > 0.01 || G.l > 0.01 || G.a > 0.01 || G.m > 0.5;
     const imza = `${M.w}|${M.h}`;
+    if (canli) { sakin = 0; if (W?.dur(false)) W.kirli = true; } else { sakin += dt; if (W && sakin > 0.14 && W.dur(true)) W.kirli = true; }
     if (canli || imza !== onceki || W?.kirli) { if (W) W.kirli = false; onceki = W ? imza : ""; sahnele(durak, dt); }
     olcHiz(dt * 1000, canli);
   });
