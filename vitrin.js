@@ -10,7 +10,8 @@
     const { serbest = true, dikey = 40, dongu = false } = ayar;
     const yer = { x: 0, v: 0 }, don = { x: 0, v: 0 }, egim = { x: 0, v: 0 };
     let tut = null, ilk = true, kirli = true, zaman = 0, son = "";
-    const ilerleme = () => { const b = c.getBoundingClientRect(); return clamp((innerHeight - b.top) / (innerHeight + b.height), 0, 1); };
+    const parmak = matchMedia("(pointer:coarse)");   // telefonda kaydırırken yeniden çizilmez, kaydırma akıcı kalır
+    const ilerleme = () => { if (parmak.matches) return 0.5; const b = c.getBoundingClientRect(); return clamp((innerHeight - b.top) / (innerHeight + b.height), 0, 1); };
     const uyan = () => { kirli = true; if (still.matches) kos(700); };
     if (serbest) {
       c.classList.add("cevrilir"); c.tabIndex = 0;

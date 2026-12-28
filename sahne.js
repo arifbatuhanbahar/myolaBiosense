@@ -6,7 +6,7 @@
   const en = document.documentElement.lang === "en", yaz = (tr, eng) => (en ? eng : tr);
   const tall = matchMedia("(max-aspect-ratio:9/10)");
 
-  const bolum = $("ust"), sahne = $("sahneGiris"), tuval = $("uzay"), isilti = $("isilti"), iz = $("iz"), yazi = $("gYazi"), alt = $("gAlt"), ipucu = sahne.querySelector(".ipucu");
+  const bolum = $("ust"), sahne = $("sahneGiris"), gor = $("gor"), tuval = $("uzay"), isilti = $("isilti"), iz = $("iz"), yazi = $("gYazi"), alt = $("gAlt"), ipucu = sahne.querySelector(".ipucu");
   const beats = [...sahne.querySelectorAll(".beat")].map((el) => ({ el, ic: el.firstElementChild, t: +el.dataset.t }));
 
   /* Duraklar. n: an; f: "D" cihazın, "K" kolun düzlemi; x y z: bakılan nokta (mm); az el: kameranın yönü (derece); d: uzaklık; g: dik ekranda sığacak genişlik (mm)
@@ -51,9 +51,11 @@
   // Ölçüler yalnızca boyut değişince okunur
   let M = null;
   const olc = () => {
-    const c = getComputedStyle(bolum);
-    M = { w: sahne.clientWidth, h: sahne.clientHeight, dar: tall.matches, yazi: yazi.offsetTop, ust: bolum.offsetTop, adim: (parseFloat(c.getPropertyValue("--adim")) * sahne.offsetHeight) / 100 };
-    S = { w: M.w, h: M.h, dar: M.dar };
+    const c = getComputedStyle(bolum), dar = tall.matches;
+    M = { w: gor.clientWidth, h: gor.clientHeight, dar, yazi: yazi.offsetTop, ust: bolum.offsetTop, adim: (parseFloat(c.getPropertyValue("--adim")) * gor.offsetHeight) / 100, yer: null };
+    // Telefonda yazılar sayfayla birlikte kayar: bir yazı, sahnenin altındaki boşluğun ortasına gelince görüntü de onun durağındadır
+    if (dar) { const orta = gor.offsetHeight + (innerHeight - gor.offsetHeight) * 0.46, y = scrollY; M.yer = [[0, 0], ...beats.map((b) => { const k = b.ic.getBoundingClientRect(); return [Math.max(1, k.top + y + k.height / 2 - orta), b.t]; })]; }
+    S = { w: M.w, h: M.h, dar };
   };
 
   /* Sinyal izleri cihazdan çıkar, yükselip sola akar */
@@ -80,7 +82,7 @@
     g.globalAlpha = sol;
     // geniş ekranda izler, üst menüyle başlık arasındaki boşluğa sığar
     const bas = 74, yuk0 = M.yazi - 14 - bas, uc = (S.dar ? S.w : S.cx) * r, egim = (S.dar ? 0 : S.w * 0.2) * r;
-    const y0 = (S.dar ? S.h * 0.47 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.05 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.585 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.05 * S.h : yuk0 * 0.17) * r;
+    const y0 = (S.dar ? S.h * 0.8 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.085 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.985 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.06 * S.h : yuk0 * 0.17) * r;
     const off = (n / ((SPAN * 1000) / sutun)) * 1.5 * r, x = (i, len) => uc - (len - 1 - i) * 1.5 * r - off;
     // izler cihazın hizasından çıkar, sola giderken yerine oturur
     const in_ = (q, y) => { if (!egim) return 0; const f = clamp(1 - (uc - q) / egim, 0, 1); return f * f * (3 - 2 * f) * (S.cy * r - y); }, dar = (q) => (egim ? 1 - 0.75 * clamp(1 - (uc - q) / egim, 0, 1) : 1);
@@ -108,10 +110,20 @@
 
 
   /* Kaydırma */
-  const an = () => { if (!M) olc(); return Math.max(0, (scrollY - M.ust) / M.adim); };
+  const an = () => {
+    if (!M) olc();
+    if (!M.yer) return Math.max(0, (scrollY - M.ust) / M.adim);
+    const v = M.yer; let i = 0; while (i < v.length - 2 && scrollY >= v[i + 1][0]) i++;
+    return v[i][1] + (v[i + 1][1] - v[i][1]) * clamp((scrollY - v[i][0]) / (v[i + 1][0] - v[i][0]), 0, 1);
+  };
   const SONAN = 13.45, duraklar = [0, ...beats.map((b) => b.t)];
   const st = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
   function yazilar(t) {
+    st(ipucu, "visibility", t < 2.7 ? "visible" : "hidden");
+    if (M.dar) {   // yazılara dokunulmaz, sayfanın kendi kaydırması taşır
+      for (const e of [yazi, alt, ...beats.map((b) => b.ic)]) for (const k of ["opacity", "transform", "visibility"]) st(e, k, "");
+      sahne.classList.toggle("kayan", t > 0.12); st(isilti, "opacity", "1"); return [1 - yum(0.4, 1, t), 1];
+    }
     const y = 1 - yum(0.06, 0.5, t), cik = 1 - yum(SONAN, SONAN + 0.6, t);
     st(yazi, "opacity", y.toFixed(3)); st(yazi, "transform", still.matches ? "" : `translate3d(0,${(-(1 - y) * 60).toFixed(1)}px,0)`);
     st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3)); st(alt, "visibility", y > 0.01 ? "visible" : "hidden");
@@ -120,31 +132,11 @@
       st(b.ic, "opacity", o.toFixed(3)); st(b.ic, "transform", still.matches || !o ? "" : `translate3d(0,${(-Math.sign(d) * Math.max(0, uzak - 0.31) * 170).toFixed(1)}px,0)`);
       b.ic.classList.toggle("acik", o > 0.5);
     });
-    st(isilti, "opacity", cik.toFixed(3)); st(ipucu, "visibility", t < 2.7 ? "visible" : "hidden");
+    st(isilti, "opacity", cik.toFixed(3));
     return [y, cik];
   }
-  Myola.durakY = (el) => { const b = beats.find((q) => q.el === el); if (!b) return null; olc(); return M.ust + b.t * M.adim; };
-  beats.forEach((b) => b.el.addEventListener("focusin", () => { if (Math.abs(an() - b.t) > 0.35) (Myola.git || scrollTo)(Myola.durakY(b.el), true); }));
-
-  /* Dokunmatikte her kaydırış bir sonraki yazıda durur. Hızlı kaydırmayı tarayıcının durakları (.konak) keser, yarıda kalanı "yerles" tamamlar. */
-  const konak = [0, ...beats.map((b) => b.t)].map((t) => { const e = document.createElement("i"); e.className = "konak"; e.style.setProperty("--t", t); bolum.append(e); return { e, t }; });
-  if (matchMedia("(pointer:coarse)").matches && !still.matches) {
-    let bas = null, parmak = false, bekle = 0; const son = konak.at(-1);
-    const birakKonak = (q) => { for (const k of konak) k.e.style.scrollSnapAlign = k === q ? "none" : ""; };
-    const yerles = () => {
-      if (parmak || bas === null) return;
-      const t = an(), yon = Math.sign(t - bas), ilk = bas; bas = null;
-      if (t > son.t + 0.03) return;   // son yazıdan sonra sayfa serbestçe akar
-      if (Math.abs(t - ilk) < 0.03) { birakKonak(null); return; }
-      const yakin = konak.find((k) => Math.abs(k.t - t) < 0.03); if (yakin) { birakKonak(null); return; }
-      const sonraki = yon > 0 ? konak.find((k) => k.t > t) : konak.findLast((k) => k.t < t), hedef = Math.abs(t - ilk) < 0.09 ? ilk : sonraki.t;
-      birakKonak(null); scrollTo({ top: M.ust + hedef * M.adim, behavior: "smooth" });
-    };
-    const dinlen = () => { clearTimeout(bekle); bekle = setTimeout(yerles, 130); };
-    addEventListener("touchstart", (e) => { if (e.touches.length > 1) return; parmak = true; bas = an(); clearTimeout(bekle); birakKonak(konak.find((k) => Math.abs(k.t - bas) < 0.05) || (bas > son.t && bas < son.t + 0.9 ? son : null)); }, { passive: true });
-    for (const n of ["touchend", "touchcancel"]) addEventListener(n, (e) => { if (e.touches.length) return; parmak = false; dinlen(); }, { passive: true });
-    addEventListener("scroll", () => { if (!parmak) dinlen(); }, { passive: true });
-  }
+  Myola.durakY = (el) => { const b = beats.find((q) => q.el === el); if (!b) return null; olc(); return M.dar ? M.yer.find((q) => q[1] === b.t)[0] : M.ust + b.t * M.adim; };
+  beats.forEach((b) => b.el.addEventListener("focusin", () => { if (!tall.matches && Math.abs(an() - b.t) > 0.35) (Myola.git || scrollTo)(Myola.durakY(b.el), true); }));
 
   /* Sahnedeki yerini gösteren çizgiler: her biri bir yazıya götürür */
   const gosterge = document.createElement("nav");
@@ -163,7 +155,7 @@
   let tut = null, birakAn = 0;
   const cevir = (dx, dy) => { don.x += dx; egim.x = clamp(egim.x + dy, -70, 70); };
   sahne.addEventListener("pointerdown", (e) => {
-    if (!W || e.button || e.target.closest("a,button,input,nav")) return;
+    if (!W || e.button || e.target.closest("a,button,input,nav") || (tall.matches && !gor.contains(e.target))) return;
     tut = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, dokun: e.pointerType === "touch" };
     if (!tut.dokun) e.preventDefault();
     try { sahne.setPointerCapture(e.pointerId); } catch { /* yakalama yoksa da çalışır */ }
@@ -204,14 +196,14 @@
       Q.a.setFromAxisAngle(Q.ust, (az * Math.PI) / 180); Q.q.premultiply(Q.a);
       const gb = Q.b.set(0, 0, 1).applyQuaternion(Q.q), simdi = (Math.asin(clamp(gb.dot(Q.ust), -1, 1)) * 180) / Math.PI, yeni = clamp(simdi + el, -84, 84);
       Q.a.setFromAxisAngle(Q.b.set(1, 0, 0), (-(yeni - simdi) * Math.PI) / 180); Q.q.multiply(Q.a);
-      const en_ = M.w / M.h; let d = M.dar ? Math.exp(G.g) / (0.4617 * en_) : Math.exp(G.d) * clamp(1.62 / en_, 1, 1.5);
+      const en_ = M.w / M.h; let d = M.dar ? Math.max(Math.exp(G.g) / (0.4617 * en_), Math.exp(G.d) * (0.82 + 0.15 * clamp(G.K, 0, 1))) : Math.exp(G.d) * clamp(1.62 / en_, 1, 1.5);
       // açılış: ışık cihazın üstüne soldan sağa yayılır, kamera hafifçe yaklaşır
       if (still.matches || t > 0.4) acilis = 1; else acilis = Math.min(1, acilis + dt / 2.4);
       const isikla = 1 - Math.pow(1 - acilis, 2.2);
       W.acil(isikla); d *= 1 + 0.16 * Math.pow(1 - acilis, 3);
       G.b = clamp(G.b, 0, 1);
       W.ayarla(G, still.matches ? 1.4 : zaman);
-      W.ciz({ q: Q.q, T: Q.T, d, x: M.dar ? 0 : 0.17, y: M.dar ? 0.17 : 0.01 });
+      W.ciz({ q: Q.q, T: Q.T, d, x: M.dar ? 0 : 0.17, y: M.dar ? 0.13 * y : 0.01 });
       st(tuval, "opacity", (cik * solma).toFixed(3));
       st(isilti, "opacity", (cik * (0.35 + 0.65 * isikla)).toFixed(3));
       if (y > 0) [S.cx, S.cy] = W.ekranda("yama", [-34, 1, 0]);
@@ -255,7 +247,7 @@
   };
 
   olc();
-  surdur = whileSeen(sahne, (dt, t, once) => {
+  surdur = whileSeen(gor, (dt, t, once) => {
     if (!M) olc();
     if (!sutun) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; for (let s = 0; s < 32; s++) { effort = s % 12 < 6 ? 0.55 : 0.06; push(500); } }
     const p = hedefAn();

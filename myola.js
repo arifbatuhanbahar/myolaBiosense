@@ -10,7 +10,7 @@
     const L = (t) => t < BAS ? 0.08 : t < SON ? 0.08 + 0.86 * (1 - Math.exp(-(t - BAS) / 1.7)) : 0.08 + (0.86 * (1 - Math.exp(-(SON - BAS) / 1.7))) * Math.exp(-(t - SON) / 2.6);
     const gur = Array.from({ length: 900 }, (_, i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)) * (0.65 + 0.35 * Math.sin(i * 0.37)); });
     const cs = [...document.querySelectorAll("[data-dert]")];
-    let t = 0;
+    let t = matchMedia("(pointer:coarse)").matches ? TUR : 0;   // telefonda üç eğri ayrı ayrı görünür, hazır bekler
     function draw() {
       const now = Math.min(t, TUR), sol = 1;
       for (const c of cs) {

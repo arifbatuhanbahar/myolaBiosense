@@ -31,7 +31,7 @@
 <link rel="preload" href="./model/dot.bin?v=3" as="fetch" crossorigin>
 <link rel="preload" href="./model/ortez.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=16">
+<link rel="stylesheet" href="./style.css?v=17">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -52,17 +52,20 @@
 <main id="icerik">
 <section class="giris" id="ust">
   <div class="sahne" id="sahneGiris">
+    <div class="gor" id="gor">
     <div class="isilti" id="isilti" aria-hidden="true"></div>
     <canvas id="iz" role="img" aria-label="Kas sinyali ve ter laktatı izleri. Kas çalışınca kas sinyali hemen, ter laktatı sonradan yükselir."></canvas>
-    <picture id="ilk"><source media="(max-aspect-ratio:9/10)" srcset="./img/dot/ilk-dik.webp"><img src="./img/dot/ilk.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture>
+    <picture id="ilk"><source media="(max-aspect-ratio:9/10)" srcset="./img/dot/ilk-dik.webp?v=2"><img src="./img/dot/ilk.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture>
     <canvas id="uzay" tabindex="0" role="img" aria-label="Myola Dot’un 3B modeli: yamanın üstünde beyaz bir modül. Sol ve sağ ok tuşlarıyla çevirebilirsiniz."></canvas>
+    <p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p>
+    </div>
+    <div class="metin">
     <div class="g-yazi" id="gYazi">
       <h1>Kas yorgunluğunu <br>ciltten okuyacak <br>sensör</h1>
       <div><p class="lead">Myola Dot, kasın elektrik sinyalini (EMG) ve terdeki laktatı aynı yamadan okumak için tasarlandı.</p>
       <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#calisma">Ödüllü ortezimiz</a></p></div>
     </div>
     <div class="g-alt" id="gAlt"><small>3B tasarım görseli ve benzetim sinyali. Laktatın gecikmesi kısaltılmıştır.</small></div>
-    <p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p>
     <div class="beat" id="calisma" data-t="2.05"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
       <ul class="odul">
         <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" target="_blank" rel="noopener">Haber</a></span></li>
@@ -79,6 +82,7 @@
     <div class="beat" data-t="11.05"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
     <div class="beat" data-t="12.05"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
     <div class="beat" data-t="13.05"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -199,9 +203,9 @@
 <footer class="wrap pembe">© 2026 Myola BioSense. Sitedeki ürün ve kol görselleri 3B tasarım görselleridir. Myola Dot tıbbi tanı cihazı değildir.</footer>
 <script src="./vendor/lenis.js?v=1"></script>
 <script src="./ortak.js?v=6"></script>
-<script src="./akis.js?v=5"></script>
-<script src="./sahne.js?v=3"></script>
-<script src="./vitrin.js?v=2"></script>
-<script src="./myola.js?v=14"></script>
+<script src="./akis.js?v=6"></script>
+<script src="./sahne.js?v=4"></script>
+<script src="./vitrin.js?v=3"></script>
+<script src="./myola.js?v=15"></script>
 </body>
 </html>

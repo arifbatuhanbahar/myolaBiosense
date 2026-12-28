@@ -56,6 +56,7 @@
     for (const b of bolumler) { b.ust = ust(b.el); b.boy = b.el.offsetHeight; b.yer = b.parca.map((e) => ust(e)); }
   }
   function akan(y) {
+    if (parmak.matches) return;   // telefonda içerik hazır bekler, parmağın gerisinde kalan hareket olmaz
     for (const b of bolumler) {
       if (b.ust - y > vh * 1.1 || b.ust + b.boy < y - 0.1 * vh) continue;
       b.parca.forEach((e, j) => {
