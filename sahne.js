@@ -120,7 +120,8 @@
   const CABUK = 0.6;    // çabuk kaydırışta, bırakılan hızla gidilecek yolun geçiren payı (ESIK'ten bağımsız)
   const YOL = 0.5;      // bir yazılık parmak yolu, ekran boyunun oranı
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
-  const YAY = 11;       // yayın sertliği (1/sn)
+  const YAY = 7.4;      // yayın sertliği (1/sn)
+  const MODEL = 14;     // modelin yazıya yetişme hızı (1/sn): çabuk kaydırışta parmağın ardından akar, sıçramaz
   const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, bas: null, gecti: false, ilk: 0, tuttu: false, serbest: true, dokunus: -1e9 };
   const yeri = () => (scrollY - M.ust) / M.adim, iceride = () => { const x = yeri(); return (x > -0.01 || !M.ust) && x < SONK + 0.04; };   // en üstte sayfa esnerken de dokunuş sayılır
   const ilerle = (yon) => { kilit.k = clamp(kilit.k + yon, 0, SONK); };
@@ -161,7 +162,9 @@
       const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL;   // v: yazı/ms
       const uzak = q.hedef + at - kilit.k, boyu = q.hedef - q.q, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * boyu >= 0;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
       const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= CABUK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
-      ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon); kilit.q.v = clamp(v * 1000, -7, 7); if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
+      ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon);
+      const sinir = Math.min(5, YAY * 0.75 * Math.abs(kilit.k - kilit.q.x)); kilit.q.v = clamp(v * 1000, -sinir, sinir);   // yayın taşıyabileceğinden hızlı bırakılan sahne yazıyı aşıp geri dönerdi
+      if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
     }
     uyan();
   }, { passive: true });
@@ -175,7 +178,7 @@
     if (Math.abs(d) < 1) return;   // kendi hizalamamız
     if (kilit.k === SONK && d > 0 && kilit.ilk === SONK) return;   // aşağı çıkış serbest
     const ara = simdi - akin.t, hiz = Math.abs(d) / clamp(ara, 8, 250), durdu = ara > 30 && ara > akin.ara * 1.9; akin.t = simdi; akin.ara += (Math.min(ara, 60) - akin.ara) * 0.3;
-    if (akin.en && (ara > 120 || (durdu && hiz > akin.en * 1.25) || (simdi - akin.bas > 300 && hiz > akin.en * 2.4 + 0.3))) { akin.yeni = true; akin.yol = 0; akin.en = hiz; akin.bas = simdi; }
+    if (akin.en && (ara > 70 || (durdu && hiz > akin.en * 1.25) || (simdi - akin.bas > 300 && hiz > akin.en * 2.4 + 0.3))) { akin.yeni = true; akin.yol = 0; akin.en = hiz; akin.bas = simdi; }
     else akin.en = !akin.en ? hiz : simdi - akin.bas < 300 ? Math.max(akin.en, hiz) : Math.min(akin.en, hiz);   // parmak hızlanırken tepe hız, sonra sönen hız tutulur: bırakılan sayfa ikinci kaydırış sayılmaz
     akin.yol += d;
     if ((akin.say || akin.kes) && akin.yeni && Math.abs(akin.yol) > 36 && simdi - akin.adim > 350) { akin.yeni = akin.kes = false; akin.adim = simdi; kilit.ilk = kilit.k; ilerle(Math.sign(akin.yol)); Myola.menuYon?.(yon); }
@@ -186,7 +189,7 @@
     const simdi = performance.now(), bos = simdi - kilit.an, el = kilit.el; kilit.an = simdi; if (!M) olc();
     // Android kaydırma sürerken dokunuşu seyrek bildirir (saniyede 15'e kadar iner): arada parmağın yeri sayfanın gittiği yoldan okunur, sahne basamaklanmaz
     if (el?.eksen === 1 && Math.max(simdi - el.an, el.ara) > 24 && Math.abs(scrollY - el.sayfa) < 0.3 * M.boy) sur(el, el.son - (scrollY - el.sayfa));
-    if (M.kilit && yeri() > SONK + 0.04) { if (kilit.k < SONK && !kilit.serbest && kaba.matches && yeri() < SONK + 0.5) { yakala(simdi); return; } kilit.k = SONK; akin.yeni = false; akin.en = 0; akin.adim = akin.bas = simdi; akin.hizi = kilit.parmak ? 0 : Math.abs(scrollY - akin.y) / clamp(simdi - akin.yt, 8, 250); akin.y = scrollY; akin.yt = simdi; return; }   // bölümden çıkıldı: geri dönüş son yazıdan başlar
+    if (M.kilit && yeri() > SONK + 0.04) { if (kilit.k < SONK && !kilit.serbest && kaba.matches && yeri() < SONK + 0.5) { yakala(simdi); return; } kilit.k = SONK; akin.yeni = false; akin.en = 0; akin.adim = simdi - 230; akin.bas = simdi; akin.hizi = kilit.parmak ? 0 : Math.abs(scrollY - akin.y) / clamp(simdi - akin.yt, 8, 250); akin.y = scrollY; akin.yt = simdi; return; }   // bölümden çıkıldı: geri dönüş son yazıdan başlar
     if (!M.kilit || kilit.parmak) return;
     if (bos > 250 && simdi - kilit.dokunus > 250) kilit.serbest = true;   // durağan sayfada dokunmadan başlayan kaydırma: tekerlek, klavye, durum çubuğu, menü
     if (kaba.matches && !kilit.serbest) { yakala(simdi); return; }
@@ -372,7 +375,7 @@
     hizala(); tamamla();
     if (M.kilit && !suruyor() && (!kilit.el || kilit.el.eksen === 2)) {
       const { q, k } = kilit, uzak = k - q.x; if (still.matches || Math.abs(uzak) > 2.5) { q.x = still.matches ? k : k - Math.sign(uzak) * 0.9; q.v = 0; }
-      glide(q, k, dt, k <= 1 && q.x < 1.02 ? YAY * 0.62 : YAY); if (Math.abs(k - q.x) < 0.0005 && Math.abs(q.v) < 0.004) { q.x = k; q.v = 0; }
+      glide(q, k, dt, k <= 1 && q.x < 1.02 ? YAY * 0.74 : YAY); if (Math.abs(k - q.x) < 0.0005 && Math.abs(q.v) < 0.004) { q.x = k; q.v = 0; }
     }
     // parmağın seyrek gelen yerleri arasını doldurur: yavaş kaydırmada sahne basamak basamak değil, akarak gider
     if (suruyor()) { const e = kilit.el, f = e.hedef - kilit.q.x; kilit.q.x += Math.abs(f) < 0.0004 || still.matches ? f : f * (1 - Math.exp(-dt * (e.ara > 24 ? 20 : 45))); }
@@ -383,11 +386,11 @@
     // kas aralıklı kasılır: sinyal anında, ter laktatı sonradan yükselir
     const w = zaman % 9; effort += ((w > 1 && w < 5.4 ? 0.5 + 0.16 * Math.sin(zaman * 5) : 0.05) - effort) * (1 - Math.exp(-dt * 7));
     if (p < 0.6) push(Math.round(dt * 1000));
-    // yazılar ve kamera aynı yumuşatılmış zamanı izler
+    // telefonda yazı parmağı birebir, model aynı yolu biraz yumuşatarak izler; bilgisayarda ikisi aynı yumuşatılmış zamanı izler
     const once_ = durak;
     if (still.matches) {
       const uzak = Math.abs(p - durak) > 0.01; solma = clamp(solma + (uzak ? -dt : dt) / 0.22, 0, 1); if (uzak && !solma) durak = p;
-    } else if (M.kilit || Math.abs(p - durak) > 2.5) durak = p; else { durak += (p - durak) * (1 - Math.exp(-dt * 9)); if (Math.abs(p - durak) < 0.0004) durak = p; }
+    } else if (Math.abs(p - durak) > 2.5) durak = p; else { durak += (p - durak) * (1 - Math.exp(-dt * (M.kilit ? MODEL : 9))); if (Math.abs(p - durak) < 0.0004) durak = p; }
     const doner = donus(dt, Math.abs(durak - once_) / Math.max(dt, 0.001));
     // duran görüntü yeniden çizilmez
     const canli = doner || acilis < 1 || durak !== once_ || solma < 1 || durak < 0.75 || Math.abs(bakis.v) + Math.abs(bakisY.v) > 0.01 || G.k > 0.01 || G.l > 0.01 || G.a > 0.01 || G.m > 0.5;
