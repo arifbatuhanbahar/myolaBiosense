@@ -139,6 +139,7 @@
     let eskiKim = null, son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
     const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
     const bak = () => {
+      if (performance.now() - (Myola.sessiz ?? -1e9) < 120) son = scrollY;   // sahnenin kendi hizalaması yön sayılmaz
       const y = scrollY, d = y - son, ustte = y < 60;
       if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
       menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));

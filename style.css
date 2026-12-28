@@ -314,16 +314,18 @@ footer{padding-block:28px;font-size:15px}
 @media(min-width:861px){.ana .monitor canvas,.ana .pazi{height:clamp(260px,44svh,520px)}.ana .pazi{height:auto;min-height:clamp(260px,44svh,520px)}.ana .ikili{margin-top:clamp(20px,4svh,44px)}}
 @media(max-width:600px){.ana .top nav a:nth-child(n+4){display:none}.ana .top nav{justify-content:flex-start;gap:0 22px}}
 @media(max-aspect-ratio:9/10){
-  /* Telefon: model üstte küçük bir sahnede kalır, yazılar altında sayfanın kendi kaydırmasıyla akar */
-  .giris{height:auto;padding-top:84px}.sahne{position:static;height:auto;overflow:visible;cursor:auto;touch-action:auto;-webkit-user-select:auto;user-select:auto}
-  .gor{position:sticky;inset:0 0 auto;height:42vh;height:42svh;z-index:3;background:var(--gece);touch-action:pan-y;-webkit-user-select:none;user-select:none}
-  .gor::after{content:"";position:absolute;inset:78% 0 -36px;background:linear-gradient(#0c0b0d00,var(--gece) calc(100% - 38px),var(--gece) calc(100% - 35px),#0c0b0d00);pointer-events:none;opacity:0;transition:opacity .25s}.kayan .gor::after{opacity:1}
-  .isilti{background:radial-gradient(56% 52% at 50% 48%,#2d2930 0,#1f1d21 48%,#0c0b0d 100%)}.ipucu{left:50%;bottom:auto;top:4px;font-size:14px}
-  .metin{position:relative;inset:auto;pointer-events:auto}
-  .g-yazi{position:relative;left:auto;bottom:auto;padding:14px max(16px,4vw) 40px;pointer-events:auto}.g-yazi h1{font-size:min(10.8vw,52px)}.g-yazi .lead{margin-top:12px;font-size:16.5px}.g-yazi .act{margin-top:16px}
-  .sahne .beat{position:relative;inset:auto;display:flex;align-items:center;min-height:40vh;min-height:40svh;padding:30px max(16px,4vw);pointer-events:auto}.sahne .beat>div,.sahne .beat>div *{pointer-events:auto}
-  .sahne .beat>div{width:100%;opacity:1;will-change:auto;padding:0}.sahne .beat h2{font-size:min(9.4vw,46px)}.sahne .beat p{margin-top:12px;font-size:17px}.sahne .beat .durum{font-size:16px;padding-top:12px}
-  .sahne .odul{margin-top:18px;gap:10px}.sahne .odul b{font-size:40px}.sahne .odul li{padding-top:10px;font-size:16px}:lang(en) .sahne .odul b{font-size:32px}
+  /* Telefon: sahne ekranda durur. Üstte model, altta tek yazı. Kaydırma modeli ilerletir, sonra yazı sıradakiyle yer değiştirir (sahne.js). Sayfa hiçbir yerde zorla durdurulmaz. */
+  .sahne{cursor:auto;touch-action:auto}
+  .gor{inset:0 0 auto;height:48%;touch-action:pan-y}
+  .gor::after{content:"";position:absolute;inset:82% 0 -1px;background:linear-gradient(#0c0b0d00,var(--gece));pointer-events:none}
+  .isilti{background:radial-gradient(56% 52% at 50% 52%,#2d2930 0,#1f1d21 48%,#0c0b0d 100%)}.ipucu{left:50%;bottom:2px;font-size:14px}
+  .g-yazi,.sahne .beat{inset:49.5% 0 0;padding:0 max(16px,4vw);display:block}.g-yazi h1{font-size:min(10.8vw,6.1svh,56px)}.g-yazi .lead{margin-top:min(12px,1.8svh);font-size:clamp(15px,2.5svh,18px)}.g-yazi .act{margin-top:min(16px,2.2svh)}.g-alt{display:none}
+  .sahne .beat>div{width:100%;max-width:560px}.sahne .beat h2{font-size:min(9.4vw,5.4svh,50px)}.sahne .beat p{margin-top:min(12px,1.7svh);font-size:clamp(15px,2.5svh,19px);line-height:1.42}.sahne .beat .durum{font-size:clamp(14px,2.2svh,16px);padding-top:min(12px,1.6svh)}.sahne .beat .act{margin-top:min(16px,2.2svh)}.sahne .beat .not{margin-top:min(12px,1.6svh);font-size:13px}
+  .sahne .odul{margin-top:min(18px,2.4svh);gap:min(10px,1.4svh)}.sahne .odul b{font-size:40px}.sahne .odul li{padding-top:10px;font-size:clamp(14.5px,2.4svh,16px)}:lang(en) .sahne .odul b{font-size:32px}
+  .g-yazi,.sahne .beat>div{will-change:opacity,transform;transition:opacity .5s .16s,transform .7s .16s cubic-bezier(.2,.7,.2,1)}
+  .sahne .beat>div{opacity:0;transform:translateY(26px)}.g-yazi.gitti,.sahne .beat>div.gecti{opacity:0;transform:translateY(-26px)}.sahne .beat>div.acik{opacity:1;transform:none}
+  .g-yazi.gitti,.sahne .beat>div:not(.acik){transition:opacity .22s,transform .3s ease-in}
+  .g-yazi.gitti a,.sahne .beat>div:not(.acik) a{pointer-events:none}.sahne .beat>div.acik a{pointer-events:auto}
 }
 .perde{position:fixed;inset:0;z-index:9;background:#0c0b0d;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}.perde.kapali{opacity:1;visibility:visible;transition:opacity .3s ease}
 @media(scripting:none){
@@ -364,11 +366,8 @@ footer{padding-block:28px;font-size:15px}
 .ana .o-giris+.aydin{margin-top:0}
 @media(max-aspect-ratio:9/10){.ana .giris+.aydin{--safak:70svh;margin-top:0}}
 @media(max-width:860px){.ana .aydin .pazi{height:clamp(170px,30svh,260px);min-height:0}.ana .aydin .monitor canvas{height:clamp(220px,37svh,320px)}.ana .aydin .ikili{gap:14px;margin-top:28px}.ana .aydin .kumanda{margin-top:14px;gap:12px}}
-@media(scripting:none){.gor,.metin{position:static;height:auto}.giris{padding-top:96px}}
+@media(scripting:none){.gor,.metin{position:static;height:auto}}
 /* Telefon: ekranın en üstü (saat, dinamik ada) ve geri gelen menü */
-@media(max-aspect-ratio:9/10){
-  .metin{padding-bottom:10svh}.gecti{opacity:0}
-}
 @media(max-width:600px){
   .ana .top.over::before{inset:0 0 -18px;background:linear-gradient(var(--ust,#0c0b0d) 76%,transparent)}
   .ana .top.kisa{padding-block:0;min-height:0}.kisa :is(.brand,.dil){display:none}
@@ -388,5 +387,11 @@ footer{padding-block:28px;font-size:15px}
 }
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}a,button,canvas,input{-webkit-tap-highlight-color:transparent}form input:not([type=hidden]),textarea{-webkit-appearance:none;appearance:none}
 @media(max-width:600px){.ana .top.over{padding-block:4px 2px}.ana .top.over:not(.kisa) nav a{padding-block:8px}}
-@media(pointer:coarse) and (max-aspect-ratio:9/10){.ana .giris{padding-top:104px}}
-@media(pointer:coarse) and (max-height:500px){.ana .top.over{flex-wrap:nowrap;gap:0 18px;min-height:0}.ana .top.over nav{flex-wrap:nowrap;gap:0 16px;width:auto}.ana .top.over :is(nav a,.dil){font-size:15px;white-space:nowrap}.ana .top.over .brand img{height:24px;width:auto}}
+@media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:9/10){.ana .top.over{flex-wrap:nowrap;gap:0 18px;min-height:0}.ana .top.over nav{flex-wrap:nowrap;gap:0 16px;width:auto}.ana .top.over :is(nav a,.dil){font-size:15px;white-space:nowrap}.ana .top.over .brand img{height:24px;width:auto}}
+/* Dokunmatik: on iki yazı eşit aralıklı durak, son yazıdan sonra kısa pay (sahne.js) */
+@media(pointer:coarse),(max-aspect-ratio:9/10){.giris{--adim:96;height:calc(100vh + 12.5*var(--adim)*1vh);height:calc(100svh + 12.5*var(--adim)*1svh)}}
+/* Yan çevrilmiş telefon: yazı menünün altında kalmaz, her yazıya parmakla bir kaydırışlık yer düşer */
+@media(max-height:500px) and (min-aspect-ratio:9/10){.giris{--adim:210}.sahne .beat{padding-top:56px}.g-yazi h1{font-size:min(4.6vw,9svh)}.g-yazi .lead{font-size:clamp(13px,4.2svh,16px);max-width:36vw}.g-yazi .btn{padding-block:10px}.sahne .beat>div{width:38vw}.sahne .beat h2{font-size:min(3.6vw,8.4svh)}.sahne .beat p{font-size:clamp(13px,4svh,16px);line-height:1.4;margin-top:2.6svh}.sahne .beat .durum{font-size:clamp(12px,3.5svh,14px);padding-top:2.4svh}.sahne .beat .not{font-size:12px;margin-top:2.4svh}.sahne .beat .btn{padding-block:10px}.sahne .odul{margin-top:3svh;gap:8px}.sahne .odul li{font-size:14px;padding-top:8px}.sahne .odul b{font-size:34px}}
+/* Dik tutulan tablet: model daha büyük, yazı daha iri */
+@media(max-aspect-ratio:9/10) and (min-width:700px){.gor{height:58%}.g-yazi,.sahne .beat{inset:60% 0 0;padding-inline:7vw}.g-yazi h1{font-size:min(7.6vw,5.4svh)}.sahne .beat>div{max-width:640px}.sahne .beat h2{font-size:min(6.4vw,4.4svh)}.g-yazi .lead,.sahne .beat p{font-size:20px;margin-top:16px}.sahne .odul b{font-size:52px}.sahne .odul li{font-size:18px}}
+@media(max-aspect-ratio:9/10) and (max-height:600px){.gor{height:45%}.g-yazi,.sahne .beat{inset:46% 0 0}.sahne .act .btn{padding-block:9px}.sahne .beat p,.g-yazi .lead{font-size:14.5px;line-height:1.36}.sahne .beat .durum{font-size:13px}}

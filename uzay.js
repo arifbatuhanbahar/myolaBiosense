@@ -14,7 +14,7 @@ const acik = async (yol) => {
   return { b, h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o: 4 + n };
 };
 let veri = null;
-const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/ortez.bin?v=1")]));
+const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/ortez.bin?v=2")]));
 // sütun sütun, komşu farkı olarak yazılmış tablo
 function sutun(Tip, b, o, n, m) {
   const h = new Tip(b, o, n * m), r = new Tip(n * m);
@@ -116,9 +116,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   sahne.add(gunes, gunes.target);
 
   /* Malzeme: her kümenin kendi ışığı var. Işık 0 iken küme sayfanın karanlığına karışır, saydam sıralaması gerekmez. */
-  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, dokular = {};
+  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, ucDolu = { value: new U.Vector2() }, dokular = {};
   const yap = (tuval, o = {}) => Object.assign(new U.CanvasTexture(tuval), { anisotropy: 8, ...o });
-  function malzeme(ad, k, { sol = false, map = null, cift = false, temas = false } = {}) {
+  function malzeme(ad, k, { sol = false, map = null, cift = false, temas = false, dolu = false } = {}) {
     const [renk, rough, ek] = MALZEME[ad] || ["#ffffff", 0.55], m = new U.MeshPhysicalMaterial({ color: map ? "#ffffff" : renk, roughness: rough, ...ek });
     if (map) m.map = map;
     if (cift) m.side = U.DoubleSide;
@@ -127,9 +127,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       m.normalScale = ad === "kumas" ? new U.Vector2(0.42, 0.42) : new U.Vector2(0.9, 0.9);
     }
     const u = isik(k), puruz = PURUZ[ad] || 0;
-    m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}), ...(temas ? { TEMAS: "" } : {}), ...(puruz ? { PURUZ: puruz.toFixed(3) } : {}) };
+    m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}), ...(dolu ? { DOLU: "" } : {}), ...(temas ? { TEMAS: "" } : {}), ...(puruz ? { PURUZ: puruz.toFixed(3) } : {}) };
     m.onBeforeCompile = (s) => {
-      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli; s.uniforms.uTemas = temasi; s.uniforms.uUzak = uzaklik; s.uniforms.uAc = acilis;
+      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli; s.uniforms.uTemas = temasi; s.uniforms.uUzak = uzaklik; s.uniforms.uAc = acilis; s.uniforms.uUc = ucDolu;
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
         attribute float aGolge; varying float vGolge; varying vec3 vYer;
         #ifdef SOLMA
@@ -147,7 +147,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
         #ifdef SOLMA
           varying float vSol;
         #endif
-        uniform float uTemas, uUzak, uAc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        uniform float uTemas, uUzak, uAc; uniform vec2 uUc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         #ifdef PURUZ
           { vec3 q = vYer * 7.5; float ayak = length(fwidth(q)), g = PURUZ * (1. - smoothstep(.35, 1.1, ayak));   // kalıp dokusu, uzaktan kaybolur
             if (g > .001) { float n = gur(q), a = dFdx(n), b = dFdy(n); vec3 X = dFdx(-vViewPosition), Y = dFdy(-vViewPosition), R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
@@ -175,12 +175,15 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
           vec3 a = x * (t / l), b = x * (1. + x / 6.) / (1. + x); a = mix(a, b, clamp(max(max(a.r, a.g), a.b), 0., 1.) * .8);
           a = pow(clamp(a, 0., 1.), vec3(1.12)) * 1.06; gl_FragColor.rgb = clamp(a, 0., 1.); }`).replace("#include <dithering_fragment>", `#include <dithering_fragment>
         float solar = uIsik;
-        #ifdef SOLMA
-          solar *= vSol;
+        #ifdef DOLU
+          { float dolu = vYer.x < 90. ? uUc.x : uUc.y;   // kolun ucu yandan karanlığa karışır; bize dönünce dolu ve kapalı görünür
+            gl_FragColor.rgb *= mix(mix(.55, 1., vSol), 1., dolu * .6); solar *= mix(vSol, 1., dolu); if (solar < .004) discard; }
+        #elif defined(SOLMA)
+          solar *= vSol; if (solar < .004) discard;   // silinen uç arkasındakini örtmez
         #endif
         gl_FragColor *= solar;`);
     };
-    m.customProgramCacheKey = () => `myola${sol ? "s" : ""}${temas ? "t" : ""}${puruz}`;
+    m.customProgramCacheKey = () => `myola${sol ? "s" : ""}${dolu ? "d" : ""}${temas ? "t" : ""}${puruz}`;
     return m;
   }
   const nitelik = (g, ad, a, n, norm) => g.setAttribute(ad, new U.BufferAttribute(a, n, norm));
@@ -207,21 +210,20 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   // kayışlar kolun ekseni çevresinde gevşer: ortası parçanın merkezinin eksendeki izdüşümü
   for (const n in TAKIM) if (TAKIM[n][3]) { const g = parca[n], m = new U.Vector3(); let k = 0; for (const e of g.children) { const p = e.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { m.x += p[i]; m.y += p[i + 1]; m.z += p[i + 2]; k++; } } g.userData.orta = m.divideScalar(k); }
 
-  /* Gösterim kolu: beş açının arası doğrusal, uçları karanlığa karışır */
+  /* Gösterim kolu: beş açının arası doğrusal, iki ucu yuvarlak ve kapalı, karanlığa yaklaşır */
   const K = H.kol, kolG = new U.BufferGeometry(), kp = K.p.map((o) => sutun(Int16Array, O.b, O.o + o, K.n, 3)), kn = K.nn.map((o) => sutun(Int8Array, O.b, O.o + o, K.n, 3));
   {
     const A = sutun(Uint8Array, O.b, O.o + K.o[1], K.n, 2), S = new Float32Array(K.n * 2), a0 = new Float32Array(K.n), p90 = kp[2], q90 = kp[3];
     for (let i = 0; i < K.n; i++) {
       a0[i] = A[i * 2] / 255; S[i * 2 + 1] = A[i * 2 + 1] / 255;
       const y = ((p90[i * 3 + 1] + q90[i * 3 + 1]) / 2) * H.olcek, x = ((p90[i * 3] + q90[i * 3]) / 2) * H.olcek;
-      const z = ((p90[i * 3 + 2] + q90[i * 3 + 2]) / 2) * H.olcek, t = clamp((x * H.ust[0] + y * H.ust[1] + z * H.ust[2]) / (H.ust[0] ** 2 + H.ust[1] ** 2 + H.ust[2] ** 2), 0, 1);
-      const uzak = y > 60 ? Math.hypot(x - t * H.ust[0], y - t * H.ust[1], z - t * H.ust[2]) : 0;   // gövdeye bağlanan kısım da silinir
-      S[i * 2] = (1 - yumusa(150, 222, y)) * (1 - yumusa(205, 300, x)) * (1 - yumusa(39, 50, uzak));
+      S[i * 2] = (1 - yumusa(150, 236, y)) * (1 - yumusa(205, 306, x));
     }
     nitelik(kolG, "position", new Float32Array(K.n * 3), 3); nitelik(kolG, "normal", new Float32Array(K.n * 3), 3); nitelik(kolG, "aGolge", a0, 1); nitelik(kolG, "aSol", S, 2);
     kolG.setIndex(new U.BufferAttribute(new Uint16Array(sutun(Int16Array, O.b, O.o + K.o[0], K.i / 3, 3)), 1));
   }
-  const kol = new U.Mesh(kolG, malzeme("kol", "kol", { sol: true })); kol.receiveShadow = true; kol.castShadow = true; kol.frustumCulled = false; kok.add(kol);
+  const ucOn = new U.Vector3();
+  const kol = new U.Mesh(kolG, malzeme("kol", "kol", { sol: true, dolu: true })); kol.receiveShadow = true; kol.castShadow = true; kol.frustumCulled = false; kok.add(kol);
 
   /* Kordon: solenoidden iner, makaranın altından dolanır, ön koldaki mandala bağlanır */
   const KN = 64, KR = 8, kordon = new U.Mesh(new U.BufferGeometry(), malzeme("kordon", "kordon")), yuksuk = new U.Mesh(new U.BufferGeometry(), malzeme("steel", "kordon"));
@@ -330,7 +332,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       } else if (n === "teker") { mt.makeRotationZ(g.userData.don || 0); g.matrix.makeTranslation(mk[0] + yon[0] * (1 - k), mk[1] + yon[1] * (1 - k), mk[2] + yon[2] * (1 - k)).multiply(mt).multiply(mt.clone().makeTranslation(-mk[0], -mk[1], -mk[2]));
       } else g.matrix.makeTranslation(yon[0] * (1 - k), yon[1] * (1 - k), yon[2] * (1 - k));
       g.matrixWorldNeedsUpdate = true;
-      gor(n, yumusa(0.02, 0.55, h) * s.B);
+      gor(n, yumusa(0.02, 0.55, h) * s.B, n !== "aski");   // askının silinen ucu kola gölge düşürmez
     }
     { const h = clamp((s.b - 0.84) / 0.16, 0, 1); isik("kordon").value = s.B * yumusa(0, 0.2, h); kordon.visible = yuksuk.visible = h > 0 && s.B > 0.004; kordon.geometry.setDrawRange(0, Math.floor(h * (KN - 1)) * KR * 6); yuksuk.visible &&= h > 0.98; }
     // Myola Dot
@@ -367,6 +369,8 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     const R = k.d * 0.3, s = gunes.shadow; s.camera.left = s.camera.bottom = -R; s.camera.right = s.camera.top = R; s.camera.near = 1; s.camera.far = R * 7; s.normalBias = R * 0.004; s.camera.updateProjectionMatrix();
     yon.set(-0.62, 0.86, 0.62).applyQuaternion(k.q).normalize(); gunes.target.position.copy(k.T); gunes.position.copy(k.T).addScaledVector(yon, R * 3.5);
     ters.setFromQuaternion(qe.copy(k.q).invert()); sahne.environmentRotation.set(-ters.x, -ters.y, -ters.z);   // three açıları eksiyle okur: sonuç kameranın dönüşü
+    yon.set(0, 0, 1).applyQuaternion(k.q); ucOn.copy(eksen.on).applyQuaternion(onkol.quaternion);
+    ucDolu.value.set(yumusa(0.3, 0.55, yon.dot(eksen.ust)), yumusa(0.6, 0.85, yon.dot(ucOn)));
     r.render(sahne, cam);
   }
   // aynı dünyayı başka bir küçük tuvale çizer: ikinci bir ekran kartı bağlamı ve derleme gerekmez
