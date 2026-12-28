@@ -139,13 +139,26 @@
     const isik = document.querySelector("main .aydin");
     let eskiKim = null, son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
     const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
+    // en üstte tek satırlık menü tam menüye sıçramadan açılır: bağlantılar eski yerinden kayar, logo ve dil belirir
+    const ac = () => {
+      if (!menu.classList.contains("kisa")) return;
+      const nav = menu.querySelector("nav"), a = nav.firstElementChild, gorunur = +getComputedStyle(menu).opacity > 0.05, once = a.getBoundingClientRect().top;
+      menu.classList.remove("kisa");
+      const fark = once - a.getBoundingClientRect().top;
+      if (!gorunur || Math.abs(fark) < 1 || !nav.animate) return;
+      const nasil = { duration: 550, easing: "cubic-bezier(.4,0,.15,1)" };
+      if (!still.matches) nav.animate([{ transform: `translateY(${fark}px)` }, { transform: "none" }], nasil);
+      for (const e of menu.querySelectorAll(".brand,.dil")) e.animate([{ opacity: 0 }, { opacity: 1 }], nasil);
+    };
     const bak = () => {
       if (performance.now() - (Myola.sessiz ?? -1e9) < 120) son = scrollY;   // sahnenin kendi hizalaması yön sayılmaz
       const y = scrollY, d = y - son, ustte = y < 60;
-      if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
+      if (ustte) { sakli = false; son = y; }
+      else if (sakli ? d > 0 : d < 0) son = y;   // aynı yönde sürüyor, dönüş noktası onunla gider
+      else if (Math.abs(d) > (sakli ? 24 : 12)) { sakli = !sakli; son = y; }   // parmağın küçük titremesi menüyü açıp kapatmaz
       menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
       menu.classList.toggle("yuzen", !ustte);
-      if (ustte) menu.classList.remove("kisa"); else if (!sakli) menu.classList.add("kisa");   // telefonda geri gelen menü tek satırdır
+      if (ustte) ac(); else if (!sakli) menu.classList.add("kisa");   // telefonda geri gelen menü tek satırdır
       if (!sahneli && Myola.durakY) { sahneli = true; yerler(); } // sahne sonradan hazır olur
       if (isikta !== y > isikUst) { isikta = !isikta; document.body.classList.toggle("aydinda", isikta); }   // beyaz bölümlerde menü koyu yazılır
       let kim = null; if (!ustte) for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
