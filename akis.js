@@ -1,6 +1,5 @@
 "use strict";
-/* Sayfanın akışı: yumuşak kaydırma, sabit sahnelerin eriyerek geçişi, zemin renginin karışması,
-   içeriğin yavaşça belirmesi. Hareketi azaltılmış ekranda kayma ve yaklaşma olmaz, yalnızca saydamlık değişir. */
+/* Sayfanın akışı: yumuşak kaydırma, sabit sahnelerin eriyerek geçişi, içeriğin yavaşça belirmesi. Hareketi azaltılmış ekranda kayma ve yaklaşma olmaz, yalnızca saydamlık değişir. */
 {
   const { clamp, still, glide } = Myola;
   const yum = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -10,6 +9,7 @@
   const lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95 }) : null;
   Myola.lenis = lenis;
   const git = (y, hemen) => { if (lenis) lenis.scrollTo(y, { immediate: hemen, force: true, lerp: 0.075 }); else scrollTo({ top: y, behavior: "instant" }); };
+  Myola.git = git;
 
   const ust = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };   // dönüşümlerden etkilenmeyen konum
 
@@ -42,12 +42,10 @@
   });
   Myola.sahne = (el) => sahneler.find((s) => s.el === el);
 
-  /* Akan bölümler: içerik ekrana girerken belirir, zemin rengi iki bölüm arasında karışır */
-  const zemin = document.querySelector(".zemin"), bolumler = [];
-  if (zemin) for (const el of document.querySelectorAll("main>section[data-zemin]")) {
-    const parca = [...el.querySelectorAll("h2,.intro,.uclu>div,.ikili,.kumanda,.note,.yol>div>h3,.yol>div>ul,.yol figure,.yol li,.limits,.kisiler>div,.contact>div>p,form")];
-    bolumler.push({ el, renk: +el.dataset.zemin, ic: el.querySelector(".wrap") || el, parca });
-  }
+  /* Akan bölümler: içerik ekrana girerken belirir */
+  const bolumler = [...document.querySelectorAll("main>section[data-akan]")].map((el) => ({
+    el, parca: [...el.querySelectorAll("h2,.intro,.uclu>div,.ikili,.kumanda,.note,.yol>div>h3,.yol>div>ul,.yol figure,.yol li,.limits,.kisiler>div,.contact>div>p,form")],
+  }));
   const eski = new WeakMap();
   const yaz = (e, k, v) => { let m = eski.get(e); if (!m) eski.set(e, (m = {})); if (m[k] !== v) { m[k] = v; e.style[k] = v; } };
   let vh = innerHeight, enson = 0;
@@ -57,23 +55,14 @@
     for (const b of bolumler) { b.ust = ust(b.el); b.boy = b.el.offsetHeight; b.yer = b.parca.map((e) => ust(e)); }
   }
   function akan(y) {
-    bolumler.forEach((b, i) => {
-      const once = bolumler[i - 1], sonra = bolumler[i + 1];
-      // bölüm sınırı ekranın ortasından geçerken renk değişir
-      const giris = once && once.renk !== b.renk ? yum(0.8 * vh, 0.36 * vh, b.ust - y) : 1;
-      const cikis = sonra && sonra.renk !== b.renk ? 1 - yum(0.8 * vh, 0.36 * vh, sonra.ust - y) : 1;
-      if (b.ust - y > vh * 1.1 || b.ust + b.boy < y - 0.1 * vh) return;
-      yaz(b.ic, "opacity", Math.min(yum(0.35, 1, giris), yum(0.35, 1, cikis)).toFixed(3));
+    for (const b of bolumler) {
+      if (b.ust - y > vh * 1.1 || b.ust + b.boy < y - 0.1 * vh) continue;
       b.parca.forEach((e, j) => {
-        const o = enson - y < 2 ? 1 : yum(0.99 * vh, 0.82 * vh, b.yer[j] - y);
+        const o = enson - y < 2 ? 1 : yum(0.99 * vh, 0.78 * vh, b.yer[j] - y);
         yaz(e, "opacity", o === 1 ? "" : o.toFixed(3));
         yaz(e, "transform", o === 1 || still.matches ? "" : `translate3d(0,${((1 - o) * 44).toFixed(1)}px,0)`);
       });
-    });
-    if (!zemin) return;
-    let renk = bolumler[0].renk;   // sırayla her sınırda bir renkten ötekine
-    for (let i = 1; i < bolumler.length; i++) renk += (bolumler[i].renk - renk) * yum(0.8 * vh, 0.36 * vh, bolumler[i].ust - y);
-    yaz(zemin, "opacity", renk.toFixed(3));
+    }
   }
 
   const kay = { x: scrollY, v: 0 };
@@ -96,7 +85,7 @@
   /* Sayfa içi bağlantılar: yakına akarak, uzağa kısa bir kararmayla gider. Aradaki sahneler hızla sarılmaz. */
   const perde = document.createElement("div");
   perde.className = "perde"; document.body.append(perde);
-  const hedefi = (el) => { const s = Myola.sahne(el); return clamp(s ? s.durak(0) : el.id === "ust" ? 0 : ust(el.querySelector("h2") || el) - 0.14 * vh, 0, enson); };
+  const hedefi = (el) => { const s = Myola.sahne(el), d = Myola.durakY?.(el) ?? null; return clamp(d !== null ? d : s ? s.durak(0) : el.id === "ust" ? 0 : ust(el.querySelector("h2") || el) - 0.14 * vh, 0, enson); };
   let gecis = 0;
   function gotur(el) {
     olc();

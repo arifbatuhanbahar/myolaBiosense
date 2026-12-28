@@ -53,13 +53,24 @@ const Myola = (() => {
         if (res.ok) { this.blobs[i] = await res.blob(); this.onload?.(i); if (Math.abs(i - this.pos) < 9) this.onready(); }
       } catch { /* ağ hatası: komşu kareler kullanılır */ }
     }
-    // önce seyrek, sonra sık kareler
-    async load(first, lead = []) {
+    // önce seyrek, sonra sık kareler; sıklar bulunulan yere yakın olandan başlar ve menzil dışındakiler oraya gelinince iner
+    async load(first, lead = [], menzil = 1e9) {
       const order = [...new Set([first, ...lead])];
-      const seen = new Set(order);
+      const seen = new Set(order), sik = new Set();
       for (const gap of lite ? [12, 6, 3] : [12, 6, 3, 1])
-        for (let i = 0; i < this.count; i += gap) if (!seen.has(i)) { seen.add(i); order.push(i); }
-      const worker = async () => { while (order.length) await this.fetchOne(order.shift()); };
+        for (let i = 0; i < this.count; i += gap) if (!seen.has(i)) { seen.add(i); if (gap > 3) order.push(i); else sik.add(i); }
+      const siradaki = () => {
+        if (order.length) return order.shift();
+        let en = -1, d = menzil;
+        for (const i of sik) if (Math.abs(i - this.pos) < d) { d = Math.abs(i - this.pos); en = i; }
+        sik.delete(en); return en;
+      };
+      const worker = async () => {
+        while (order.length || sik.size) {
+          const i = siradaki();
+          if (i < 0) await new Promise((r) => setTimeout(r, 300)); else await this.fetchOne(i);
+        }
+      };
       await this.fetchOne(order.shift());
       await Promise.all(Array.from({ length: 8 }, worker));
     }

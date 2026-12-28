@@ -11,10 +11,9 @@
 | `404.html` | Bulunamayan sayfa |
 | `style.css` | Bütün sayfaların ortak stili, renkler `:root` içinde |
 | `ortak.js` | Kare oynatıcı, EMG benzetimi, iz çizimi, iletişim formu |
-| `akis.js` | Sayfanın akışı: yumuşak kaydırma ([Lenis](https://github.com/darkroomengineering/lenis), MIT, `vendor/lenis.js`), eriyen sahne ve renk geçişleri, sayfa içi bağlantılar |
-| `giris.js` | Giriş sahnesi: sürüklenen kol, akan sinyaller, kaydırınca cihaza inen kamera |
-| `tur.js` | Ortez turu: kaydırdıkça ilerleyen kamera (ana sayfa ve ortez sayfası) |
-| `sahne.js` | Gerçek zamanlı 3B Myola Dot |
+| `akis.js` | Sayfanın akışı: yumuşak kaydırma ([Lenis](https://github.com/darkroomengineering/lenis), MIT, `vendor/lenis.js`), eriyen sahne geçişleri, sayfa içi bağlantılar |
+| `film.js` | Ana sayfanın filmi: sürüklenen kol, akan sinyaller, ortez, cihaza iniş ve cihazın içi; yazılar ve kamera aynı zaman çizelgesini izler |
+| `tur.js` | Ortez turu: kaydırdıkça ilerleyen kamera (ortez sayfası) |
 | `myola.js` | Ana sayfa: üç ölçüm, iki sinyal benzetimi, kaydırma hareketleri |
 | `ortez.js` | Ortez sayfası: sürüklenen kol, EMG monitörü |
 
@@ -24,7 +23,16 @@ GitHub Pages `main` dalının kökünü yayınlar. `main`'e giden her değişikl
 
 ## Görseller
 
-Ana sayfadaki cihaz gerçek zamanlı 3B'dir: `sahne.js` çizer, `model/dot.bin` modeldir (gzip ile sıkışık, yama yalnız dış görünümüyle), `vendor/uc.js` [three.js](https://threejs.org) 0.180'in kullandığımız kısmıdır (MIT). `img/gece/` giriş sahnesinde sürüklenen kolun kareleridir (45° ile 117° arası, 3° adım), `img/dal/` kola yaklaşan kameradır (48 kare). Sonunda `k` olan klasörler telefon içindir. Ara konumlar ekran kartında, `yol.json` içindeki izdüşümle doldurulur.
+Ana sayfa tek bir kesintisiz çekim gibi ilerler. Kareler `img/film/` altındadır, saydam arka planlıdır ve aynı kamera, aynı stüdyo ışığıyla render alınmıştır:
+
+| Klasör | Kare | Sahne |
+|---|---|---|
+| `kol` | 25 | Sürüklenen kol, 45° ile 117° arası, 3° adım |
+| `ortez` | 144 | Aynı kolda ortez; kamera elektrotlara, üniteye, makaraya uğrar ve başladığı yere döner |
+| `inis` | 56 | Koldan Myola Dot'a iniş |
+| `ic` | 176 | Cihaz koldan ayrılır, açılır, yeniden kapanır |
+
+Bir setin son karesi sonrakinin ilk karesiyle aynı kameradadır, geçişler bu yüzden erimedir. Sonunda `-dik` olan klasörler telefon içindir. Ara konumlar ekran kartında, `yol.json` içindeki izdüşümle doldurulur.
 
 `img/` içindeki görseller 3B modelden üretilmiş temsili görsellerdir, gerçek prototip fotoğrafı değildir. `img/kol/` sürüklenen kolun 45° ile 126° arasındaki kareleridir (`f` geniş ekran, `m` telefon). `img/tur/` ve `img/tur-mobil/` kaydırdıkça ilerleyen kamera sahnesidir; aradaki konumları `tur.js`, `yol.json` içindeki kamera yoluna göre ekran kartında doldurur. `img/emg/` elektrotların yakın planıdır. Vücut modeli [MakeHuman](https://github.com/makehumancommunity/makehuman) projesinden, CC0 lisanslıdır. Model ve sahne betikleri `kaynak/3b/` klasöründedir.
 

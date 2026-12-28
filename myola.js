@@ -92,7 +92,7 @@
       if (cut > 4) { g.setLineDash([1, 8 * r]); curve(cut, 0); g.setLineDash([]); }
       g.strokeStyle = "#ffffff66"; g.lineWidth = r;
       for (const y of [mid, low]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      const tag = (s, y, c) => { const w = g.measureText(s).width; g.fillStyle = "#120d14"; g.fillRect(0, y - fs * 1.1, w + 10 * r, fs * 1.5); g.fillStyle = c; g.fillText(s, 0, y); };
+      const tag = (s, y, c) => { const w = g.measureText(s).width; g.fillStyle = "#0c0b0d"; g.fillRect(0, y - fs * 1.1, w + 10 * r, fs * 1.5); g.fillStyle = c; g.fillText(s, 0, y); };
       tag(yaz("Kasın çabası (EMG)", "Muscle effort (EMG)"), top + fs * 0.3, PINK);
       tag(shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured"), mid + fs * 1.6, BLUE);
       if (cut > 60 && shift > 0.98) { g.textAlign = "right"; g.fillStyle = "#ffffffd0"; g.fillText(yaz("öngörü", "forecast"), R, mid + fs * 1.6); g.textAlign = "left"; }

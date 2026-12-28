@@ -19,6 +19,18 @@ def load():
     tgt('caucasian-male-young',1)
     tgt('universal-male-young-averagemuscle-averageweight',.62)
     tgt('universal-male-young-maxmuscle-averageweight',.38)
+    kas=float(os.environ.get('KAS','0'))   # koldaki kas belirginliği (gövde ve giysi değişmez)
+    if kas:
+        d=np.zeros_like(V)
+        for n,w in(('universal-male-young-maxmuscle-averageweight',1),('universal-male-young-averagemuscle-averageweight',-1)):
+            for l in open(D+'targets/macrodetails/'+n+'.target'):
+                if l[0]=='#' or not l.strip():continue
+                a=l.split();d[int(a[0])]+=w*np.array([float(x) for x in a[1:4]])
+        W=json.load(open(D+'rigs/default_weights.mhw'))['weights'];m=np.zeros(len(V))
+        for b,q in W.items():
+            k=1 if 'lowerarm' in b else .85 if 'upperarm02' in b else .45 if 'upperarm01' in b else .5 if 'wrist' in b else 0
+            for i,x in q:m[i]+=k*x
+        V+=d*(np.clip(m,0,1)*kas)[:,None]
     return V,F,FU,np.array(UV),G
 def rot(ax,a):
     ax=np.array(ax,float);ax/=np.linalg.norm(ax);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]])
