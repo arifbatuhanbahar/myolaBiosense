@@ -121,15 +121,14 @@
   const YOL = 0.5;      // bir yazılık parmak yolu, ekran boyunun oranı
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   const YAY = 11;       // yayın sertliği (1/sn)
-  const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, savruluyor: false, bas: null, gecti: false, ilk: 0, tuttu: false };
+  const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, bas: null, gecti: false, ilk: 0, tuttu: false, serbest: true, dokunus: -1e9 };
   const yeri = () => (scrollY - M.ust) / M.adim, iceride = () => { const x = yeri(); return (x > -0.01 || !M.ust) && x < SONK + 0.04; };   // en üstte sayfa esnerken de dokunuş sayılır
   const ilerle = (yon) => { kilit.k = clamp(kilit.k + yon, 0, SONK); };
   const suruyor = () => kilit.el?.eksen === 1;
   const otur = () => { Myola.sessiz = performance.now(); const y = Math.round(M.ust + kilit.k * M.adim); if (Myola.git) Myola.git(y, true); else scrollTo({ top: y, behavior: "instant" }); kilit.bas = null; };
-  const cek = (i) => { Myola.sessiz = performance.now(); const y = Math.round(M.ust + i * M.adim); if (Myola.git) Myola.git(y, true); else scrollTo({ top: y, behavior: "instant" }); };   // savrulmaya yer açar; sayfa durunca yine yazının durağına oturur
-  addEventListener("click", () => { kilit.savruluyor = false; }, true);   // dokunup bir bağlantıya gidiş savrulma değildir
+  addEventListener("click", () => { kilit.serbest = true; }, true);   // dokunup bir bağlantıya gidiş savrulma değildir
   addEventListener("touchstart", (e) => {
-    kilit.parmak = true; kilit.an = performance.now(); kilit.savruluyor = false; kilit.ilk = kilit.k; if (!M) olc();
+    kilit.parmak = true; kilit.an = kilit.dokunus = performance.now(); kilit.serbest = false; kilit.ilk = kilit.k; if (!M) olc();
     const d = e.touches[0], uc = kilit.k === 0 || kilit.k === SONK, dugme = !!e.target.closest?.("a,button"); kilit.tuttu = false; kilit.el = M.kilit && e.touches.length === 1 && iceride() ? { x: d.clientX, y: d.clientY, eksen: 0, iz: [[e.timeStamp, d.clientY]], q: kilit.q.x, son: d.clientY, sayfa: scrollY, an: kilit.an, ara: 0, hedef: kilit.q.x, bas: e.timeStamp, ilkY: d.clientY, dugme, sahnede: bolum.contains(e.target) } : null;
     if (!kilit.el) return;
     kilit.q.v = 0;
@@ -138,8 +137,8 @@
   addEventListener("touchmove", (e) => {
     const q = kilit.el, d = e.touches[0]; kilit.an = performance.now();
     if (!q || e.touches.length > 1) return;
-    if (q.tut === undefined) {   // ilk oynayışta karar verilir, hareketin sonuna kadar değişmez
-      const yol = d.clientY - q.ilkY, disari = (kilit.k === 0 && yol > 0) || (kilit.k === SONK && yol <= 0);
+    if (q.tut === undefined) {   // ilk oynayışta karar verilir, hareketin sonuna kadar değişmez. Yan tutulan telefonda ilk kaydırış sayfanındır: tarayıcı üst çubuğunu ancak öyle toplar
+      const yol = d.clientY - q.ilkY, disari = (kilit.k === 0 && (yol > 0 || (M.boy < 500 && !M.dar && yol < 0))) || (kilit.k === SONK && yol <= 0);
       q.tut = e.cancelable && q.sahnede && !disari && !(q.dugme && Math.hypot(yol, d.clientX - q.x) < 8);   // düğmede ufak titreme dokunuşu bozmasın
     }
     if (q.tut && e.cancelable) { e.preventDefault(); kilit.tuttu = true; }
@@ -155,7 +154,8 @@
     q.hedef = x > ust ? ust + lastik(x - ust, ust) : x < alt ? alt - lastik(alt - x, alt) : x; kilit.q.v = 0; uyan();   // sahne buraya karede yaklaşır (aşağıda)
   }
   for (const n of ["touchend", "touchcancel"]) addEventListener(n, (e) => {
-    kilit.parmak = e.touches.length > 0; kilit.an = performance.now(); const q = kilit.el; kilit.el = null; kilit.savruluyor = !kilit.tuttu;
+    kilit.parmak = e.touches.length > 0; kilit.an = performance.now(); const q = kilit.el; kilit.el = null; kilit.dokunus = kilit.an; akin.yeni = false; akin.en = 0; akin.adim = akin.bas = kilit.an;
+    if (e.type === "touchcancel" && q && q.eksen !== 2 && !kilit.tuttu) { akin.yeni = akin.kes = true; akin.say = false; akin.yol = 0; akin.en = 1e-3; akin.adim = -1e9; uyan(); return; }   // tarayıcı kaydırmayı üstlendi: karar sayfanın hareketinden verilir
     if (q?.eksen === 1) {
       const son = e.changedTouches[0]; if (son && Math.abs(son.clientY - q.iz.at(-1)[1]) > 1) q.iz.push([e.timeStamp, son.clientY]);
       const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL;   // v: yazı/ms
@@ -165,20 +165,32 @@
     }
     uyan();
   }, { passive: true });
+  /* Tarayıcılar, savrulan sayfayı durduran dokunuşu farklı işler: Safari siteye hiç bildirmez, Chrome bildirir ama kaydırmayı durdurtmaz, kimisi yarıda keser. Üçünde de sayfa parmakla kayar. Bölümün içindeyken böyle bir kayma sayfayı yürütmez:
+     her olayda durağa geri alınır, savrulma söner. Kısa bir duruştan sonra hızın yükselmesi yeni bir kaydırıştır ve bir yazı ilerletir. Beyaz bölümden savrularak gelen, son yazıda durur. */
+  const kaba = matchMedia("(pointer:coarse)"), safari = CSS.supports("-webkit-touch-callout", "none"), akin = { t: 0, ara: 16, bas: 0, en: 0, yol: 0, yeni: false, adim: -1e9, say: true, kes: false, y: 0, yt: 0, hizi: 0 };
+  // Beyaz bölümde hızla kayarken dokunuş geldiyse bu tarayıcı dokunuşları bildiriyordur: kaydırışı sayfanın hareketinden saymaya gerek yok
+  addEventListener("touchstart", (e) => { if (!safari && e.touches.length === 1 && performance.now() - akin.yt < 50 && akin.hizi > 0.5) akin.say = false; }, { capture: true, passive: true });
+  function yakala(simdi) {
+    const d = scrollY - (M.ust + kilit.k * M.adim), yon = Math.sign(d);
+    if (Math.abs(d) < 1) return;   // kendi hizalamamız
+    if (kilit.k === SONK && d > 0 && kilit.ilk === SONK) return;   // aşağı çıkış serbest
+    const ara = simdi - akin.t, hiz = Math.abs(d) / clamp(ara, 8, 250), durdu = ara > 30 && ara > akin.ara * 1.9; akin.t = simdi; akin.ara += (Math.min(ara, 60) - akin.ara) * 0.3;
+    if (akin.en && (ara > 120 || (durdu && hiz > akin.en * 1.25) || (simdi - akin.bas > 300 && hiz > akin.en * 2.4 + 0.3))) { akin.yeni = true; akin.yol = 0; akin.en = hiz; akin.bas = simdi; }
+    else akin.en = !akin.en ? hiz : simdi - akin.bas < 300 ? Math.max(akin.en, hiz) : Math.min(akin.en, hiz);   // parmak hızlanırken tepe hız, sonra sönen hız tutulur: bırakılan sayfa ikinci kaydırış sayılmaz
+    akin.yol += d;
+    if ((akin.say || akin.kes) && akin.yeni && Math.abs(akin.yol) > 36 && simdi - akin.adim > 350) { akin.yeni = akin.kes = false; akin.adim = simdi; kilit.ilk = kilit.k; ilerle(Math.sign(akin.yol)); Myola.menuYon?.(yon); }
+    otur(); uyan();
+  }
   // parmak dışında kaydırma: tekerlek, klavye, menüden geliş. Bir hamle bir durak ilerletir.
   function kaydi() {
     const simdi = performance.now(), bos = simdi - kilit.an, el = kilit.el; kilit.an = simdi; if (!M) olc();
     // Android kaydırma sürerken dokunuşu seyrek bildirir (saniyede 15'e kadar iner): arada parmağın yeri sayfanın gittiği yoldan okunur, sahne basamaklanmaz
     if (el?.eksen === 1 && Math.max(simdi - el.an, el.ara) > 24 && Math.abs(scrollY - el.sayfa) < 0.3 * M.boy) sur(el, el.son - (scrollY - el.sayfa));
-    if (M.kilit && yeri() > SONK + 0.04) { kilit.k = SONK; return; }   // bölümden çıkıldı: geri dönüş son yazıdan başlar
+    if (M.kilit && yeri() > SONK + 0.04) { if (kilit.k < SONK && !kilit.serbest && kaba.matches && yeri() < SONK + 0.5) { yakala(simdi); return; } kilit.k = SONK; akin.yeni = false; akin.en = 0; akin.adim = akin.bas = simdi; akin.hizi = kilit.parmak ? 0 : Math.abs(scrollY - akin.y) / clamp(simdi - akin.yt, 8, 250); akin.y = scrollY; akin.yt = simdi; return; }   // bölümden çıkıldı: geri dönüş son yazıdan başlar
     if (!M.kilit || kilit.parmak) return;
+    if (bos > 250 && simdi - kilit.dokunus > 250) kilit.serbest = true;   // durağan sayfada dokunmadan başlayan kaydırma: tekerlek, klavye, durum çubuğu, menü
+    if (kaba.matches && !kilit.serbest) { yakala(simdi); return; }
     const x = yeri();
-    if (kilit.savruluyor && bos > 250) kilit.savruluyor = false;   // savrulma çoktan bitmiş: bu başka bir kaydırma
-    if (kilit.savruluyor) {   // bölüme savrularak giren ya da bir düğmeden savrulan sayfa hemen durdurulur, yoksa sıradaki dokunuş kaçar
-      if (kilit.k === SONK && kilit.ilk < SONK) { if (x > SONK - 0.4) cek(SONK - 2); }   // son yazıya yeni gelindi: aynı savrulma bölümden dışarı taşmaz
-      else if (Math.abs(x - kilit.k) * M.adim > 1 && !(kilit.k === SONK && x > SONK)) otur();
-      return;
-    }
     if (performance.now() - (Myola.sessiz ?? -1e9) < 120) return;
     if (kilit.bas === null) { kilit.bas = x; kilit.gecti = false; }
     const d = (x - kilit.bas) * M.adim;
@@ -189,7 +201,7 @@
     if (kilit.tuttu && Math.abs(kilit.q.x - kilit.k) > 0.004) return;   // sahne yerine otururken sayfa oynatılmaz
     const x = yeri(), yakin = clamp(Math.round(x), 0, SONK);
     if (kilit.bas !== null && Math.abs(x - yakin) * M.adim < 3) kilit.k = yakin;   // menüden tam durağa gelindi
-    kilit.savruluyor = false; kilit.bas = null;
+    kilit.bas = null;
     if (Math.abs(x - kilit.k) * M.adim > 2 && x < SONK + 0.02 && x > -0.01) otur();
   }
   /* Bilgisayarda tekerlek durduğunda iki yazının arasında kalınmaz: sayfa gidilen yöndeki yazıya yumuşakça tamamlanır */
