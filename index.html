@@ -22,9 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
-<link rel="preload" href="./img/film/kol/011.webp" as="image" type="image/webp" media="(min-aspect-ratio:9/10)" fetchpriority="high">
+<link rel="modulepreload" href="./vendor/uc.js?v=2">
+<link rel="preload" href="./model/dot.bin?v=2" as="fetch" crossorigin>
+<link rel="preload" href="./model/ortez.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=13">
+<link rel="stylesheet" href="./style.css?v=14">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -45,35 +47,33 @@
 <main id="icerik">
 <section class="giris" id="ust">
   <div class="sahne" id="sahneGiris">
-    <canvas id="iz" role="img" aria-label="Kas sinyali ve ter laktatı izleri. Kol çalışınca kas sinyali hemen, ter laktatı sonradan yükselir."></canvas>
-    <div class="kadraj" id="kadraj">
-      <picture><source media="(max-aspect-ratio:9/10)" srcset="./img/film/kol-dik/011.webp"><img src="./img/film/kol/011.webp" width="1920" height="1080" alt="Üst kolunda Myola Dot takılı bir kişi. Ön kolunu bükünce kas sinyali anında, ter laktatı sonradan yükseliyor." fetchpriority="high"></picture>
-      <canvas id="kol" width="1920" height="1080" aria-hidden="true"></canvas>
-      <canvas id="film" width="1920" height="1080" aria-hidden="true"></canvas>
-    </div>
-    <span class="atim" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="isilti" id="isilti" aria-hidden="true"></div>
+    <canvas id="iz" role="img" aria-label="Kas sinyali ve ter laktatı izleri. Kas çalışınca kas sinyali hemen, ter laktatı sonradan yükselir."></canvas>
+    <picture id="ilk"><source media="(max-aspect-ratio:9/10)" srcset="./img/dot/ilk-dik.webp"><img src="./img/dot/ilk.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture>
+    <canvas id="uzay" tabindex="0" role="img" aria-label="Myola Dot’un 3B modeli: yamanın üstünde beyaz bir modül. Sol ve sağ ok tuşlarıyla çevirebilirsiniz."></canvas>
     <div class="g-yazi" id="gYazi">
       <h1>Kas yorgunluğunu <br>tenden okuyacak <br>sensör</h1>
       <div><p class="lead">Myola Dot, kasın elektrik sinyalini (EMG) ve terdeki laktatı aynı yamadan okumak için tasarlandı.</p>
       <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#calisma">Ödüllü ortezimiz</a></p></div>
     </div>
-    <div class="g-alt" id="gAlt"><label for="kolAci">Ön kolu sürükleyin</label><input id="kolAci" type="range" min="45" max="117" value="78"><small>3B tasarım görseli ve benzetim sinyali. Laktatın gecikmesi kısaltılmıştır.</small></div>
-    <div class="beat" id="calisma" data-t="1"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
+    <div class="g-alt" id="gAlt"><small>3B tasarım görseli ve benzetim sinyali. Laktatın gecikmesi kısaltılmıştır.</small></div>
+    <p class="ipucu" aria-hidden="true">Sürükleyerek çevirin</p>
+    <div class="beat" id="calisma" data-t="2.05"><div><h2>Ortezimiz 2026’da iki ödül aldı</h2>
       <ul class="odul">
         <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" target="_blank" rel="noopener">Haber</a></span></li>
         <li><b>3.</b><span>EBAT Proje Şenliği, Ege Üniversitesi, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" target="_blank" rel="noopener">Haber</a></span></li>
       </ul></div></div>
-    <div class="beat" data-t="2"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
-    <div class="beat" data-t="3"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
-    <div class="beat" data-t="4"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
-    <div class="beat" data-t="5.05"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez.html">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
-    <div class="beat" id="dot" data-t="6.87"><div><h2>Kas ve ter, tek noktadan</h2><p>Yama kola yapışır, modül üstüne takılır. Hedefimiz iki ölçümü kişiye özel tek bir yorgunluk göstergesinde birleştirmek.</p><p class="durum"><b>Tasarım aşaması.</b> EMG kartının üretim dosyaları hazır. Kart henüz üretilmedi, hiçbir parça insanda denenmedi.</p></div></div>
-    <div class="beat" data-t="8.25"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
-    <div class="beat" data-t="9.2"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p></div></div>
-    <div class="beat" data-t="10.15"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
-    <div class="beat" data-t="11.1"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
-    <div class="beat" data-t="12.1"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
-    <div class="beat" data-t="13.1"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+    <div class="beat" data-t="3"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
+    <div class="beat" data-t="3.95"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
+    <div class="beat" data-t="4.95"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
+    <div class="beat" data-t="6.1"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez.html">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
+    <div class="beat" id="dot" data-t="7.15"><div><h2>Kas ve ter, tek noktadan</h2><p>Yama kola yapışır, modül üstüne takılır. Hedefimiz iki ölçümü kişiye özel tek bir yorgunluk göstergesinde birleştirmek.</p><p class="durum"><b>Tasarım aşaması.</b> EMG kartının üretim dosyaları hazır. Kart henüz üretilmedi, hiçbir parça insanda denenmedi.</p></div></div>
+    <div class="beat" data-t="8.2"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
+    <div class="beat" data-t="9.15"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p></div></div>
+    <div class="beat" data-t="10.1"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
+    <div class="beat" data-t="11.05"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
+    <div class="beat" data-t="12.05"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
+    <div class="beat" data-t="13.05"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
   </div>
 </section>
 
@@ -95,8 +95,7 @@
     <p class="intro">Kasın çabası anında görünür. Laktat ise tere geçip yamada yeterince ter birikince ölçülür. Hesaplarımıza göre bu süre yoğun terlemede birkaç dakika sürer, az terlemede on beş dakikayı aşabilir. Henüz denemedik. Yazılımımızın ilk işi bu gecikmeyi düzeltmek olacak.</p>
     <div class="ikili">
       <div class="pazi" id="pazi">
-        <img src="./img/film/kol/011.webp" width="1920" height="1080" loading="lazy" alt="Pazı kasında Myola Dot takılı bir kol">
-        <canvas id="kivir" width="1920" height="1080" aria-hidden="true"></canvas>
+        <canvas id="kivir" role="img" aria-label="Myola Dot takılı bir gösterim kolu, kas çalışırken bükülür"></canvas>
       </div>
       <figure class="monitor">
         <canvas id="saat" role="img" aria-label="Üstte kasın çabası, altta ter laktatı. Ter laktatı eğrisi dakikalar sonra yükselir."></canvas>
@@ -190,7 +189,7 @@
 <script src="./vendor/lenis.js?v=1"></script>
 <script src="./ortak.js?v=5"></script>
 <script src="./akis.js?v=2"></script>
-<script src="./film.js?v=1"></script>
-<script src="./myola.js?v=11"></script>
+<script src="./sahne.js?v=1"></script>
+<script src="./myola.js?v=12"></script>
 </body>
 </html>

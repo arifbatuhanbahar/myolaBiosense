@@ -22,9 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
-<link rel="preload" href="./img/film/kol/011.webp" as="image" type="image/webp" media="(min-aspect-ratio:9/10)" fetchpriority="high">
+<link rel="modulepreload" href="./vendor/uc.js?v=2">
+<link rel="preload" href="./model/dot.bin?v=2" as="fetch" crossorigin>
+<link rel="preload" href="./model/ortez.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=13">
+<link rel="stylesheet" href="./style.css?v=14">
 </head>
 <body class="ana">
 <a class="skip" href="#icerik">Skip to content</a>
@@ -45,35 +47,33 @@
 <main id="icerik">
 <section class="giris" id="ust">
   <div class="sahne" id="sahneGiris">
-    <canvas id="iz" role="img" aria-label="Traces of the muscle signal and sweat lactate. When the arm works, the muscle signal rises at once and sweat lactate follows."></canvas>
-    <div class="kadraj" id="kadraj">
-      <picture><source media="(max-aspect-ratio:9/10)" srcset="./img/film/kol-dik/011.webp"><img src="./img/film/kol/011.webp" width="1920" height="1080" alt="A person wearing Myola Dot on the upper arm. When the forearm bends, the muscle signal rises at once and sweat lactate rises later." fetchpriority="high"></picture>
-      <canvas id="kol" width="1920" height="1080" aria-hidden="true"></canvas>
-      <canvas id="film" width="1920" height="1080" aria-hidden="true"></canvas>
-    </div>
-    <span class="atim" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="isilti" id="isilti" aria-hidden="true"></div>
+    <canvas id="iz" role="img" aria-label="Traces of the muscle signal and sweat lactate. When the muscle works, its signal rises at once and sweat lactate follows."></canvas>
+    <picture id="ilk"><source media="(max-aspect-ratio:9/10)" srcset="./img/dot/ilk-dik.webp"><img src="./img/dot/ilk.webp" width="1920" height="1080" alt="" fetchpriority="high"></picture>
+    <canvas id="uzay" tabindex="0" role="img" aria-label="3D model of Myola Dot: a white module on a skin patch. Use the left and right arrow keys to turn it."></canvas>
     <div class="g-yazi" id="gYazi">
       <h1>A sensor to read <br>muscle fatigue <br>from the skin</h1>
       <div><p class="lead">Myola Dot is designed to read the muscle’s electrical signal (EMG) and the lactate in sweat from a single patch.</p>
       <p class="act"><a class="btn" href="#iletisim">Write to us</a><a href="#calisma">Our award-winning orthosis</a></p></div>
     </div>
-    <div class="g-alt" id="gAlt"><label for="kolAci">Drag the forearm</label><input id="kolAci" type="range" min="45" max="117" value="78"><small>3D design image and simulated signals. The lactate delay is shortened here.</small></div>
-    <div class="beat" id="calisma" data-t="1"><div><h2>Our orthosis won two awards in 2026</h2>
+    <div class="g-alt" id="gAlt"><small>3D design image and simulated signals. The lactate delay is shortened here.</small></div>
+    <p class="ipucu" aria-hidden="true">Drag to turn</p>
+    <div class="beat" id="calisma" data-t="2.05"><div><h2>Our orthosis won two awards in 2026</h2>
       <ul class="odul">
         <li><b>2nd</b><span>KUTSO R&amp;D Project Market, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" hreflang="tr" target="_blank" rel="noopener">News (Turkish)</a></span></li>
         <li><b>3rd</b><span>EBAT Project Festival, Ege University, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" hreflang="tr" target="_blank" rel="noopener">News (Turkish)</a></span></li>
       </ul></div></div>
-    <div class="beat" data-t="2"><div><h2>It listens to the muscle</h2><p>Two EMG electrodes are designed to read the biceps 1,000 times per second. The pink wires carry the signal to the unit.</p></div></div>
-    <div class="beat" data-t="3"><div><h2>It works out what is missing</h2><p>How far is the arm behind its target angle, and how hard is the muscle trying? The processor compares the two.</p></div></div>
-    <div class="beat" data-t="4"><div><h2>It gives the arm strength</h2><p>A solenoid pulls the cord and a pulley carries the force to the forearm. As the muscle grows stronger, the support drops.</p></div></div>
-    <div class="beat" data-t="5.05"><div><h2>Myola Dot grew out of it</h2><p>The orthosis is on hold for now. We are moving the signal chain we designed for it into Myola Dot, and were selected for the third 2026 pre-incubation term of the TEKNOFEST Startup Program.</p><p class="act"><a class="btn" href="./ortez.html" hreflang="tr">See the orthosis (Turkish)</a></p><p class="not">Images are 3D designs, not photographs of a prototype.</p></div></div>
-    <div class="beat" id="dot" data-t="6.87"><div><h2>Muscle and sweat, from one spot</h2><p>The patch sticks to the arm and the module snaps on top. Our goal is to combine both measurements into one fatigue indicator tuned to each person.</p><p class="durum"><b>Design stage.</b> The EMG board’s production files are ready. The board has not been made yet, and nothing has been tested on people.</p></div></div>
-    <div class="beat" data-t="8.25"><div><h2>One module, one patch</h2><p>Myola Dot measures 46 × 30 × 12.6 mm. It will be wireless and carry its own battery. Scroll to open it.</p></div></div>
-    <div class="beat" data-t="9.2"><div><h2>The module stays, the patch changes</h2><p>The electronics are reused every session. The patch that touches the skin is disposable and attaches with three snaps.</p></div></div>
-    <div class="beat" data-t="10.15"><div><h2>Reads the muscle signal</h2><p>Gel electrodes under the patch pick up the muscle’s electrical signal from the skin, and the snaps pass it to the module. The EMG board is designed to take 2,000 samples per second.</p></div></div>
-    <div class="beat" data-t="11.1"><div><h2>Collects sweat separately</h2><p>Sweat is collected in its own section, away from the muscle electrodes, where an enzyme sensor detects lactate. Keeping them apart is meant to stop one measurement from disturbing the other.</p></div></div>
-    <div class="beat" data-t="12.1"><div><h2>Sends to your phone</h2><p>A Bluetooth processor and a 180 mAh battery sit inside the case. Today’s board is drawn for EMG only. The lactate circuit comes in the next version.</p></div></div>
-    <div class="beat" data-t="13.1"><div><h2>Comes down to one indicator</h2><p>The software will combine both signals into one fatigue indicator. If a measurement cannot be trusted, it will show no result instead of making up a number.</p></div></div>
+    <div class="beat" data-t="3"><div><h2>It listens to the muscle</h2><p>Two EMG electrodes are designed to read the biceps 1,000 times per second. The pink wires carry the signal to the unit.</p></div></div>
+    <div class="beat" data-t="3.95"><div><h2>It works out what is missing</h2><p>How far is the arm behind its target angle, and how hard is the muscle trying? The processor compares the two.</p></div></div>
+    <div class="beat" data-t="4.95"><div><h2>It gives the arm strength</h2><p>A solenoid pulls the cord and a pulley carries the force to the forearm. As the muscle grows stronger, the support drops.</p></div></div>
+    <div class="beat" data-t="6.1"><div><h2>Myola Dot grew out of it</h2><p>The orthosis is on hold for now. We are moving the signal chain we designed for it into Myola Dot, and were selected for the third 2026 pre-incubation term of the TEKNOFEST Startup Program.</p><p class="act"><a class="btn" href="./ortez.html" hreflang="tr">See the orthosis (Turkish)</a></p><p class="not">Images are 3D designs, not photographs of a prototype.</p></div></div>
+    <div class="beat" id="dot" data-t="7.15"><div><h2>Muscle and sweat, from one spot</h2><p>The patch sticks to the arm and the module snaps on top. Our goal is to combine both measurements into one fatigue indicator tuned to each person.</p><p class="durum"><b>Design stage.</b> The EMG board’s production files are ready. The board has not been made yet, and nothing has been tested on people.</p></div></div>
+    <div class="beat" data-t="8.2"><div><h2>One module, one patch</h2><p>Myola Dot measures 46 × 30 × 12.6 mm. It will be wireless and carry its own battery. Scroll to open it.</p></div></div>
+    <div class="beat" data-t="9.15"><div><h2>The module stays, the patch changes</h2><p>The electronics are reused every session. The patch that touches the skin is disposable and attaches with three snaps.</p></div></div>
+    <div class="beat" data-t="10.1"><div><h2>Reads the muscle signal</h2><p>Gel electrodes under the patch pick up the muscle’s electrical signal from the skin, and the snaps pass it to the module. The EMG board is designed to take 2,000 samples per second.</p></div></div>
+    <div class="beat" data-t="11.05"><div><h2>Collects sweat separately</h2><p>Sweat is collected in its own section, away from the muscle electrodes, where an enzyme sensor detects lactate. Keeping them apart is meant to stop one measurement from disturbing the other.</p></div></div>
+    <div class="beat" data-t="12.05"><div><h2>Sends to your phone</h2><p>A Bluetooth processor and a 180 mAh battery sit inside the case. Today’s board is drawn for EMG only. The lactate circuit comes in the next version.</p></div></div>
+    <div class="beat" data-t="13.05"><div><h2>Comes down to one indicator</h2><p>The software will combine both signals into one fatigue indicator. If a measurement cannot be trusted, it will show no result instead of making up a number.</p></div></div>
   </div>
 </section>
 
@@ -95,8 +95,7 @@
     <p class="intro">Muscle effort shows up at once. Lactate can be measured only after it reaches the sweat and enough sweat has collected in the patch. By our calculations this takes a few minutes in heavy sweating and can pass fifteen minutes in light sweating. We have not tested this yet. The first job of our software will be to correct for this delay.</p>
     <div class="ikili">
       <div class="pazi" id="pazi">
-        <img src="./img/film/kol/011.webp" width="1920" height="1080" loading="lazy" alt="An arm wearing Myola Dot on the biceps">
-        <canvas id="kivir" width="1920" height="1080" aria-hidden="true"></canvas>
+        <canvas id="kivir" role="img" aria-label="A display arm wearing Myola Dot, bending while the muscle works"></canvas>
       </div>
       <figure class="monitor">
         <canvas id="saat" role="img" aria-label="Muscle effort on top, sweat lactate below. The sweat lactate curve rises minutes later."></canvas>
@@ -190,7 +189,7 @@
 <script src="./vendor/lenis.js?v=1"></script>
 <script src="./ortak.js?v=5"></script>
 <script src="./akis.js?v=2"></script>
-<script src="./film.js?v=1"></script>
-<script src="./myola.js?v=11"></script>
+<script src="./sahne.js?v=1"></script>
+<script src="./myola.js?v=12"></script>
 </body>
 </html>

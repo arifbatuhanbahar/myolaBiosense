@@ -158,7 +158,9 @@ def band(lb,s0,s1,off,th,m,par=None,phi=None,ns=10,nph=120,corner=0,name='band',
             q=(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j);F.append(q)
     c=lb.P0+lb.d*lb.L*s0;v=[np.array(V[x]) for x in F[0]];nn=np.cross(v[1]-v[0],v[2]-v[0])
     if nn@(v[0]-c)<0:F=[f[::-1] for f in F]
-    return add(name,V,F,m,parent=par,solid=th,bevel=bv)
+    o=add(name,V,F,m,parent=par,solid=th,bevel=bv);R_=float(np.mean(lb.prof((s0+s1)/2)));duz(o,[((2*math.pi*(k%n)/nph if full else phi[0]+(phi[1]-phi[0])*(k%n)/nph)*R_*1000,(s0+(s1-s0)*(k//n)/ns)*lb.L*1000,2*math.pi*R_*1000 if full else 0) for k in range(len(V))]);return o
+def duz(o,P):   # dokuma yönündeki düz koordinat (mm); z: kapalı halkanın çevresi
+    a=o.data.attributes.new('duz','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',np.array(P,float).ravel())
 def frame(o,origin,x,y,z):o.matrix_world=Matrix([[x[i],y[i],z[i],origin[i]] for i in range(3)]+[[0,0,0,1]])
 def rbox(w,h,d,r,m,name='box',bev=.003,par=None):
     # yuvarlatılmış köşeli kutu: xy düzleminde w*h, z yönünde d
@@ -407,7 +409,7 @@ def anchor(w,off,th,m,nm='ankraj'):
         for j in range(4):F.append((i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j))
     a_=np.array(V);f=F[len(F)//3]
     if np.cross(a_[f[1]]-a_[f[0]],a_[f[2]]-a_[f[0]])@lat<0:F=[f[::-1] for f in F]
-    add(nm,V,F,m,solid=th,bevel=.0005,sub=1);return a_.reshape(n,5,3)
+    o=add(nm,V,F,m,solid=th,bevel=.0005,sub=1);duz(o,[((i%5-2)/4*w*1000,i//5*8.,0) for i in range(len(V))]);return a_.reshape(n,5,3)
 anchor(.025,.0010,.0016,webM);AP=anchor(.0075,.0027,.0005,blueM)
 i_=22;P=AP[i_,2];y=AP[i_+2,2]-AP[i_-2,2];y/=np.linalg.norm(y);x=np.array([0,-1.,0]);x-=y*(x@y);x/=np.linalg.norm(x);nn=np.cross(x,y);nn=nn if nn@lat>0 else -nn
 h=rbox(.0340,.0200,.0042,.0040,shellM,'toka',.0012);frame(h,P-nn*.0008,x,y,nn)

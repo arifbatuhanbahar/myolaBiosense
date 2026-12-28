@@ -117,20 +117,21 @@
     fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); touched = performance.now(); kos(2500); });
     delay.addEventListener("input", () => { wait = delay.value * 60; $("gDeger").textContent = `${delay.value} ${yaz("dk", "min")}`; touched = performance.now(); kos(2500); });
 
-    /* Pazı bükme: kas çalışırken kol iner kalkar. Kareler giriş sahnesiyle ortaktır. */
+    /* Pazı bükme: kas çalışırken gösterim kolu kalkar. Aynı 3B dünya, küçük tuvalde. */
     const joint = { x: 75, v: 0 };
-    let film = null, faz = 0, now = 0;
-    new IntersectionObserver((q, io) => {
-      if (!q.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      Myola.kolFilmi($("kivir")).then((f) => {
-        f.show = () => { if (f.aci(joint.x, joint.v)) $("pazi").classList.add("ready"); };
-        f.onready = f.show; f.load(11); film = f;
-      }).catch(() => {});
-    }, { rootMargin: "80% 0px" }).observe($("pazi"));
+    let kam = null, eski = -1, faz = 0, now = 0;
+    const KOL = { b: 0, B: 0, K: 1, D: 1, u: 0, c: 1, m: 0, t: 0, a: 0, y0: 0, k: 0, l: 0 };
+    const kolCiz = () => {
+      const D = Myola.dunya;
+      if (!D || Math.abs(joint.x - eski) < 0.02) return;
+      kam ||= D.kamera({ f: "K", x: 66, y: 92, z: 20, az: 24, el: 7 }, D.w); eski = joint.x;
+      const c = $("kivir");
+      D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 760 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.9, 1.7), x: 0, y: 0 }, c);
+    };
+    addEventListener("resize", () => { eski = -1; });
 
     kos = whileSeen(canvas, (dt, t, once) => {
-      if (once) { draw(); return; }
+      if (once) { draw(); kolCiz(); return; }
       const sim = dt * HIZ, own = !still.matches && (!touched || (t - touched > 16000 && !down)), kasili = down || t < bitis;
       if (own) idle += sim;
       rest += sim; simdi += sim;
@@ -147,14 +148,14 @@
       shown += (wait - shown) * (1 - Math.exp(-dt * 6));
       if (Math.abs((fixed ? 1 : 0) - shift) < 0.002) shift = fixed ? 1 : 0;
       draw();
-      if (film && film.show) {
+      {
         if (kasili) glide(joint, 112 + 2.2 * Math.sin(t / 90) * now, dt, 7);   // ziyaretçi kası kasınca kol kalkar ve orada titrer
         else {
           faz += dt * now * 2.5;
           if (now < 0.04) faz = 0;
           glide(joint, own && now > 0.04 ? 80 - 24 * Math.cos(faz) * Math.min(1, now * 1.6) : 60, dt, own && now > 0.04 ? 9 : 3.8);
         }
-        film.show();
+        kolCiz();
       }
     });
     addEventListener("resize", draw);
