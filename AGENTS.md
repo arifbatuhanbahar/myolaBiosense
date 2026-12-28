@@ -2,7 +2,7 @@
 
 Kas yorgunluğunu EMG ve ter laktatıyla izleyen giyilebilir sistem (Myola Dot) geliştiren girişimin tanıtım sitesi. Dil Türkçe.
 
-- GitHub Pages, `main` dalı. Derleme yok, yollar göreli (`./style.css`).
+- GitHub Pages, `main` dalı. Derleme yok, yollar göreli (`./style.css`). Bağlantılarda dosya adı yazılmaz: `./`, `./en`, `./ortez`, `./teknik` (GitHub Pages `.html` ekini kendisi bulur). `adres.js` eski `.html` adreslerini adres çubuğunda sadeleştirir.
 - `index.html` güncel projeyi herkese anlatır. `ortez.html` ve `teknik.html` 2026'da iki ödül alan, geliştirmesine ara verilen ortezi anlatır.
 - Myola Dot tasarım aşamasındadır: kart üretilmedi, hiçbir parça insanda denenmedi. "Ölçüyor" yerine "ölçmeyi hedefliyor" yazılır. EMG ile laktatı birlikte ölçmek yenilik diye sunulmaz, önceki yayınlar var. Bütçe ve danışman adı yazılmaz. Yöntemin ayrıntısı (gecikme ve ağırlık hesabı, yama geometrisi) patent incelemesinden önce ne siteye ne bu herkese açık depoya yazılır. Klinik sonuç, referans, ortak ya da sertifika bilgisi doğrulanmadan eklenmez; hedef değerler hedef olarak yazılır.
 - Metin sade ve somut olur: slogan, kısaltma yığını, süs amaçlı ikon ve sayaç kullanılmaz.

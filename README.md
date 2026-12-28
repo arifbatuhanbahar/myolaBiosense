@@ -11,6 +11,7 @@
 | `404.html` | Bulunamayan sayfa |
 | `style.css` | Bütün sayfaların ortak stili, renkler `:root` içinde |
 | `ortak.js` | EMG benzetimi, iz çizimi, iletişim formu |
+| `adres.js` | Eski `.html` adresleriyle gelenlerin adres çubuğunu sadeleştirir (`/ortez.html` → `/ortez`) |
 | `akis.js` | Sayfanın akışı: yumuşak kaydırma ([Lenis](https://github.com/darkroomengineering/lenis), MIT, `vendor/lenis.js`), eriyen sahne geçişleri, sayfa içi bağlantılar |
 | `uzay.js` | Canlı 3B dünya: modeller, malzemeler, stüdyo ışığı, ortezin takılması, kamera |
 | `sahne.js` | Ana sayfanın sabit sahnesi: duraklar, yazılar, sinyal izleri, elle çevirme |
