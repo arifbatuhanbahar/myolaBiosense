@@ -355,7 +355,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   }
 
   /* ---------- kamera: hedef, yön (quaternion), uzaklık. Işık kamerayla gelir. */
-  let kalite = 1, durgun = false, w = 1, h = 1;
+  let kalite = 1, durgun = false, boyBekler = false, kucukte = false, w = 1, h = 1;
   const yon = new U.Vector3(), qe = new U.Quaternion(), ters = new U.Euler();
   // hareketliyken ekranın kendi çözünürlüğü; ekran kartı yetişemezse kalite düşer, görüntü durunca tam çözünürlüğe döner
   const oran = (dur) => Math.min(Math.max(Math.min(devicePixelRatio || 1, 2), 1.5), Math.sqrt(enCok / (w * h))) * (dur ? 1 : kalite);
@@ -364,6 +364,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     r.setPixelRatio(oran(durgun)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
   }
   function ciz(k) {   // k: { T, q, d, x, y } x, y: görüntünün kayması (ekran oranı)
+    if (boyBekler && !kucukte) { boyBekler = false; boyut(); }
     cam.quaternion.copy(k.q); cam.position.set(0, 0, k.d).applyQuaternion(k.q).add(k.T); uzaklik.value = k.d; cam.near = Math.max(4, k.d * 0.25); cam.far = k.d + 900;
     cam.setViewOffset(w, h, -w * k.x, h * k.y, w, h);
     const R = k.d * 0.3, s = gunes.shadow; s.camera.left = s.camera.bottom = -R; s.camera.right = s.camera.top = R; s.camera.near = 1; s.camera.far = R * 7; s.normalBias = R * 0.004; s.camera.updateProjectionMatrix();
@@ -379,14 +380,14 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     if (!en || !boy) return;
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
-    ciz(k);
+    kucukte = true; ciz(k); kucukte = false;
     const g = hedef.getContext("2d"); g.clearRect(0, 0, en, boy); g.drawImage(canvas, 0, canvas.height - boy, en, boy, 0, 0, en, boy);
     w = a; h = b; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setViewport(0, 0, canvas.width / pr, canvas.height / pr); r.clear(); dunyaNesnesi.kirli = true;
   }
   const nokta = new U.Vector3();
   const dunyaNesnesi = {
     ayarla, ciz, kucuk, boyut, r, cam, dot, parca, U,
-    azalt(alt = 0.72) { if (kalite > alt) { kalite *= 0.9; boyut(); return true; } return false; },
+    azalt(alt = 0.72) { if (kalite > alt) { kalite *= 0.9; boyBekler = true; return true; } return false; },   // boy değişimi tuvali siler: sıradaki çizimin hemen öncesinde yapılır, boş kare görünmez
     dur(v) { if (v === durgun) return false; durgun = v; if (Math.abs(oran(v) / r.getPixelRatio() - 1) < 0.02) return false; boyut(); return true; },
     ekranda(ad, at) { nokta.set(...at); parca[ad].localToWorld(nokta).project(cam); return [(nokta.x * 0.5 + 0.5) * w, (0.5 - nokta.y * 0.5) * h]; },
     acil(v) { acilis.value = v; },   // 0 karanlık, 1 bütün ışıklar açık

@@ -172,6 +172,8 @@
       if (kim !== eskiKim) { eskiKim = kim; if (kim) { const n = kim.parentElement; n.scrollTo({ left: kim.offsetLeft - (n.clientWidth - kim.offsetWidth) / 2, behavior: "smooth" }); } }
       for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
     };
+    // 3B bölümünde sayfa kaymadan yazı değişir: menü yönü sahneden öğrenir
+    Myola.menuYon = (yon) => { sakli = yon > 0; son = scrollY; menu.classList.toggle("sakli", sakli); if (!sakli && scrollY >= 60) menu.classList.add("kisa"); };
     addEventListener("scroll", bak, { passive: true }); menu.addEventListener("focusin", bak);
     const kur = () => { yerler(); bak(); }; new ResizeObserver(kur).observe(document.body); setTimeout(kur, 0);
   }

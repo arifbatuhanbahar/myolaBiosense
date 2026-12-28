@@ -82,7 +82,7 @@
     // geniş ekranda izler, üst menüyle başlık arasındaki boşluğa sığar
     const bas = 74, yuk0 = M.yazi - 14 - bas; if (!S.dar && yuk0 < 80) return;   // yan çevrilmiş telefonda izlere yer yok
     const uc = (S.dar ? S.w : S.cx) * r, egim = (S.dar ? 0 : S.w * 0.2) * r;
-    const y0 = (S.dar ? S.h * 0.8 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.085 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.985 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.06 * S.h : yuk0 * 0.17) * r;
+    const y0 = (S.dar ? S.h * 0.84 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.056 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.985 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.034 * S.h : yuk0 * 0.17) * r;
     const off = (n / ((SPAN * 1000) / sutun)) * 1.5 * r, x = (i, len) => uc - (len - 1 - i) * 1.5 * r - off;
     // izler cihazın hizasından çıkar, sola giderken yerine oturur
     const in_ = (q, y) => { if (!egim) return 0; const f = clamp(1 - (uc - q) / egim, 0, 1); return f * f * (3 - 2 * f) * (S.cy * r - y); }, dar = (q) => (egim ? 1 - 0.75 * clamp(1 - (uc - q) / egim, 0, 1) : 1);
@@ -113,13 +113,14 @@
   const SONAN = 13.45, duraklar = [0, ...beats.map((b) => b.t)];
   /* Dokunmatikte sahne, iPhone'un alttan kaydırma hareketi gibi davranır. Yer (q) parmağı birebir izler. Parmak kalkınca varılacak yazı, yer ile parmağın hızından kestirilir;
      yay o hızı devralıp oraya oturur. Hareket sürerken yeniden dokunulursa sahne olduğu yerde tutulur ve oradan sürer. Bir hareket en çok bir yazı ilerletir.
-     Yer parmağın kendisinden okunur, tarayıcının kaydırmasına karışılmaz: sahne ekranda sabit durduğu için, sayfa durunca kaydırma yeri görünmeden yazının durağına alınır.
-     Duraklar arası bu yüzden uzundur (style.css), savrulan sayfa sıradakini aşamaz. */
+     3B bölümünün içinde parmak sayfayı değil sahneyi sürer (touchmove'da preventDefault). Sayfa da savrulsaydı, savrulma bitmeden gelen dokunuşu iPhone siteye hiç bildirmez,
+     Android seyrek bildirir: kaydırış boşa düşerdi. Son yazıdan aşağı ve ilk yazıdan yukarı çekişte sayfa kendi kaydırmasıyla gider, bölümden çıkış serbesttir.
+     Sahne ekranda sabit durduğu için, yazı oturunca sayfanın yeri görünmeden o yazının durağına alınır. */
   const ESIK = 0.6;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
   const YOL = 0.5;      // bir yazılık parmak yolu, ekran boyunun oranı
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   const YAY = 11;       // yayın sertliği (1/sn)
-  const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, savruluyor: false, bas: null, gecti: false, ilk: 0 };
+  const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, savruluyor: false, bas: null, gecti: false, ilk: 0, tuttu: false };
   const yeri = () => (scrollY - M.ust) / M.adim, iceride = () => { const x = yeri(); return (x > -0.01 || !M.ust) && x < SONK + 0.04; };   // en üstte sayfa esnerken de dokunuş sayılır
   const ilerle = (yon) => { kilit.k = clamp(kilit.k + yon, 0, SONK); };
   const suruyor = () => kilit.el?.eksen === 1;
@@ -128,32 +129,38 @@
   addEventListener("click", () => { kilit.savruluyor = false; }, true);   // dokunup bir bağlantıya gidiş savrulma değildir
   addEventListener("touchstart", (e) => {
     kilit.parmak = true; kilit.an = performance.now(); kilit.savruluyor = false; kilit.ilk = kilit.k; if (!M) olc();
-    const d = e.touches[0]; kilit.el = M.kilit && e.touches.length === 1 && iceride() ? { x: d.clientX, y: d.clientY, eksen: 0, iz: [[e.timeStamp, d.clientY]], q: kilit.q.x, son: d.clientY, sayfa: scrollY, an: kilit.an, ara: 0, hedef: kilit.q.x } : null;
+    const d = e.touches[0], uc = kilit.k === 0 || kilit.k === SONK, dugme = !!e.target.closest?.("a,button"); kilit.tuttu = false; kilit.el = M.kilit && e.touches.length === 1 && iceride() ? { x: d.clientX, y: d.clientY, eksen: 0, iz: [[e.timeStamp, d.clientY]], q: kilit.q.x, son: d.clientY, sayfa: scrollY, an: kilit.an, ara: 0, hedef: kilit.q.x, bas: e.timeStamp, ilkY: d.clientY, dugme, sahnede: bolum.contains(e.target) } : null;
     if (!kilit.el) return;
     kilit.q.v = 0;
-    if (Math.abs(yeri() - kilit.k) > 0.12) { otur(); kilit.el.sayfa = scrollY; }   // art arda savurmalarda sayfa yazıdan uzaklaşıp birikmesin
+    if ((uc || dugme || !kilit.el.sahnede) && scrollY > 0 && Math.abs(yeri() - kilit.k) * M.adim > 2) { otur(); kilit.el.sayfa = scrollY; }   // sayfa kendi kaydırmasıyla gidebilir: önce yazının durağına alınır
   }, { passive: true });
   addEventListener("touchmove", (e) => {
     const q = kilit.el, d = e.touches[0]; kilit.an = performance.now();
     if (!q || e.touches.length > 1) return;
+    if (q.tut === undefined) {   // ilk oynayışta karar verilir, hareketin sonuna kadar değişmez
+      const yol = d.clientY - q.ilkY, disari = (kilit.k === 0 && yol > 0) || (kilit.k === SONK && yol <= 0);
+      q.tut = e.cancelable && q.sahnede && !disari && !(q.dugme && Math.hypot(yol, d.clientX - q.x) < 8);   // düğmede ufak titreme dokunuşu bozmasın
+    }
+    if (q.tut && e.cancelable) { e.preventDefault(); kilit.tuttu = true; }
     const dx = d.clientX - q.x, dy = q.y - d.clientY;
-    if (!q.eksen) { if (Math.hypot(dx, dy) < 6) return; q.eksen = Math.abs(dy) >= Math.abs(dx) ? 1 : 2; q.y -= Math.sign(dy) * 6; }   // sıçramasın diye yol buradan sayılır
+    if (!q.eksen) { if (Math.hypot(dx, dy) < 6) return; q.eksen = Math.abs(dy) >= Math.abs(dx) ? 1 : 2; q.y -= Math.sign(dy) * 6; if (q.eksen === 1) modeliBirak(); }   // sıçramasın diye yol buradan sayılır
     if (q.eksen === 2) return;   // yana sürükleme modeli çevirir
     q.iz.push([e.timeStamp, d.clientY]); while (q.iz.length > 2 && e.timeStamp - q.iz[0][0] > 90) q.iz.shift();
     q.ara = kilit.an - q.an; q.an = kilit.an; q.son = d.clientY; q.sayfa = scrollY; sur(q, d.clientY);
-  }, { passive: true });
+  }, { passive: false });
   function sur(q, y) {
     const x = q.q + (q.y - y) / (YOL * M.boy), alt = Math.max(0, kilit.k - 1), ust = Math.min(SONK, kilit.k + 1);
     const lastik = (v, uc) => (uc % SONK ? 0.12 * (1 - Math.exp(-v / 0.3)) : 0);   // bir yazıdan öteye çekilince direnir
     q.hedef = x > ust ? ust + lastik(x - ust, ust) : x < alt ? alt - lastik(alt - x, alt) : x; kilit.q.v = 0; uyan();   // sahne buraya karede yaklaşır (aşağıda)
   }
   for (const n of ["touchend", "touchcancel"]) addEventListener(n, (e) => {
-    kilit.parmak = e.touches.length > 0; kilit.an = performance.now(); const q = kilit.el; kilit.el = null; kilit.savruluyor = true;
+    kilit.parmak = e.touches.length > 0; kilit.an = performance.now(); const q = kilit.el; kilit.el = null; kilit.savruluyor = !kilit.tuttu;
     if (q?.eksen === 1) {
       const son = e.changedTouches[0]; if (son && Math.abs(son.clientY - q.iz.at(-1)[1]) > 1) q.iz.push([e.timeStamp, son.clientY]);
       const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL;   // v: yazı/ms
-      const uzak = q.hedef + at - kilit.k, yon = Math.abs(at) >= ESIK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
-      ilerle(yon); kilit.q.v = clamp(v * 1000, -7, 7); if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
+      const uzak = q.hedef + at - kilit.k, boyu = q.hedef - q.q, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * boyu >= 0;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
+      const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= ESIK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
+      ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon); kilit.q.v = clamp(v * 1000, -7, 7); if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
     }
     uyan();
   }, { passive: true });
@@ -166,7 +173,11 @@
     if (!M.kilit || kilit.parmak) return;
     const x = yeri();
     if (kilit.savruluyor && bos > 250) kilit.savruluyor = false;   // savrulma çoktan bitmiş: bu başka bir kaydırma
-    if (kilit.savruluyor) { if (kilit.ilk < SONK && x > SONK - 0.4 && x < SONK + 0.5) cek(SONK - 2); else if (kilit.k > 0 && x < 0.4) cek(2); return; }   // savrulan sayfa bölümün sonunu ya da başını geçmez
+    if (kilit.savruluyor) {   // bölüme savrularak giren ya da bir düğmeden savrulan sayfa hemen durdurulur, yoksa sıradaki dokunuş kaçar
+      if (kilit.k === SONK && kilit.ilk < SONK) { if (x > SONK - 0.4) cek(SONK - 2); }   // son yazıya yeni gelindi: aynı savrulma bölümden dışarı taşmaz
+      else if (Math.abs(x - kilit.k) * M.adim > 1 && !(kilit.k === SONK && x > SONK)) otur();
+      return;
+    }
     if (performance.now() - (Myola.sessiz ?? -1e9) < 120) return;
     if (kilit.bas === null) { kilit.bas = x; kilit.gecti = false; }
     const d = (x - kilit.bas) * M.adim;
@@ -174,6 +185,7 @@
   }
   function hizala() {
     if (!M?.kilit || kilit.parmak || performance.now() - kilit.an < 170) return;
+    if (kilit.tuttu && Math.abs(kilit.q.x - kilit.k) > 0.004) return;   // sahne yerine otururken sayfa oynatılmaz
     const x = yeri(), yakin = clamp(Math.round(x), 0, SONK);
     if (kilit.bas !== null && Math.abs(x - yakin) * M.adim < 3) kilit.k = yakin;   // menüden tam durağa gelindi
     kilit.savruluyor = false; kilit.bas = null;
@@ -244,6 +256,7 @@
   /* Elle çevirme: parmakla ya da fareyle sürükleyin, ok tuşlarını kullanın. Bırakınca hızıyla döner, kaydırınca kendi yönüne gelir. */
   const don = { x: 0, v: 0 }, egim = { x: 0, v: 0 };
   let tut = null, birakAn = 0;
+  const modeliBirak = () => { if (tut?.dokun) { tut = null; don.v = egim.v = 0; sahne.classList.remove("tutuyor"); } };   // yukarı aşağı kaydırış modeli çevirmez
   const cevir = (dx, dy) => { don.x += dx; egim.x = clamp(egim.x + dy, -70, 70); };
   sahne.addEventListener("pointerdown", (e) => {
     if (!W || e.button || e.target.closest("a,button,input,nav") || (tall.matches && !gor.contains(e.target))) return;
@@ -292,8 +305,9 @@
       if (still.matches || t > 0.4) acilis = 1; else acilis = Math.min(1, acilis + dt / 2.4);
       const isikla = 1 - Math.pow(1 - acilis, 2.2);
       W.acil(isikla); d *= 1 + 0.16 * Math.pow(1 - acilis, 3);
-      // telefonda cihaz, üst menüyle sinyal izlerinin arasına yerleşir
-      const bosluk = 0.78 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
+      // telefonda cihaz, üst menüyle sinyal izlerinin arasına yerleşir: hangi yöne çevrilirse çevrilsin yazıların üstüne gelmez
+      const bosluk = 0.71 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
+      if (M.dar && y > 0) d *= 1 + y * 0.34 * Math.max(0, Math.abs(Math.sin(((28 - don.x) * Math.PI) / 180)) - 0.47) / 0.53;   // uzun kenarı bize dönünce boyu büyür, biraz uzaklaşır
       G.b = clamp(G.b, 0, 1);
       W.ayarla(G, still.matches ? 1.4 : zaman);
       W.ciz({ q: Q.q, T: Q.T, d, x: M.dar ? 0 : 0.17, y: M.dar ? -y * clamp((98 + bosluk / 2) / M.h - 0.5, 0, 0.12) : 0.01 });
@@ -320,7 +334,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=4");
+      const uzay = await import("./uzay.js?v=5");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
