@@ -7,6 +7,7 @@ Kas yorgunluğunu EMG ve ter laktatıyla izleyen giyilebilir sistem (Myola Dot) 
 - Myola Dot tasarım aşamasındadır: kart üretilmedi, hiçbir parça insanda denenmedi. "Ölçüyor" yerine "ölçmeyi hedefliyor" yazılır. EMG ile laktatı birlikte ölçmek yenilik diye sunulmaz, önceki yayınlar var. Bütçe ve danışman adı yazılmaz. Yöntemin ayrıntısı (gecikme ve ağırlık hesabı, yama geometrisi) patent incelemesinden önce ne siteye ne bu herkese açık depoya yazılır. Klinik sonuç, referans, ortak ya da sertifika bilgisi doğrulanmadan eklenmez; hedef değerler hedef olarak yazılır.
 - Metin sade ve somut olur: slogan, kısaltma yığını, süs amaçlı ikon ve sayaç kullanılmaz.
 - Form Web3Forms üzerinden AJAX ile e-posta gönderir. `index.html` içindeki `access_key` herkese açık bir anahtardır.
+- Görünüm: 3B sahne koyu, anlatım bölümleri (`.aydin`) beyaz zeminde marka pembesi ve mavisiyle, hareketsiz ve sade. Koyudan beyaza geçiş `.aydin` üstündeki geçiş zeminiyle yapılır, sert kenar bırakılmaz.
 - Renk ve yazı tipi: `brand-assets/README.md`.
 - `img/` altındaki kol ve ortez görselleri 3B render'dır; prototip fotoğrafı gibi sunulmaz. Kaynağı `kaynak/3b/`.
 - `style.css` ya da betikler değişince HTML'deki `?v=` sayısı artırılır.

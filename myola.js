@@ -1,25 +1,25 @@
 "use strict";
 {
   const { $, clamp, still, glide, ratio, fit, whileSeen, PINK } = Myola;
-  const BLUE = "#7f9cff";
+  const BLUE = "#1746d1";
   const en = document.documentElement.lang === "en", yaz = (tr, eng) => (en ? eng : tr);
 
   /* Üç ölçüm aynı anda, aynı egzersizde: hangisi neyi, ne zaman gösteriyor. Temsili eğriler. */
   {
-    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#fff", KIRMIZI = "#f5b5be", MAVI = "#7f9cff";
+    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#221a24", KIRMIZI = "#ee8c9d", MAVI = "#1746d1";
     const L = (t) => t < BAS ? 0.08 : t < SON ? 0.08 + 0.86 * (1 - Math.exp(-(t - BAS) / 1.7)) : 0.08 + (0.86 * (1 - Math.exp(-(SON - BAS) / 1.7))) * Math.exp(-(t - SON) / 2.6);
     const gur = Array.from({ length: 900 }, (_, i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)) * (0.65 + 0.35 * Math.sin(i * 0.37)); });
     const cs = [...document.querySelectorAll("[data-dert]")];
-    let t = 4.6;
+    let t = 0;
     function draw() {
-      const now = Math.min(t, TUR), sol = clamp((TUR + 1.4 - t) / 0.5, 0, 1);
+      const now = Math.min(t, TUR), sol = 1;
       for (const c of cs) {
         fit(c);
         const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, x = (s) => (s / TUR) * W, y = (v) => H * 0.94 - v * H * 0.8;
         g.clearRect(0, 0, W, H); g.globalAlpha = sol;
-        g.fillStyle = "#ffffff10"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
-        if (c.dataset.dert === "emg" && now > BAS + 0.4) { const fs = Math.max(13, Math.min(16, W / r / 40)) * r; g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = "#ffffffb8"; g.globalAlpha = sol * clamp((now - BAS - 0.4) * 2, 0, 1); g.fillText(yaz("egzersiz", "exercise"), x(BAS) + 10 * r, fs * 1.5); g.globalAlpha = sol; }
-        if (now < TUR) { const s = g.createLinearGradient(x(now) - 90 * r, 0, x(now), 0); s.addColorStop(0, "#ffffff00"); s.addColorStop(1, "#ffffff14"); g.fillStyle = s; g.fillRect(x(now) - 90 * r, 0, 90 * r, H); g.fillStyle = "#ffffff70"; g.fillRect(x(now) - r / 2, 0, r, H); }
+        g.fillStyle = "#f5b5be3d"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
+        if (c.dataset.dert === "emg" && now > BAS + 0.4) { const fs = Math.max(13, Math.min(16, W / r / 40)) * r; g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = "#221a24b8"; g.globalAlpha = sol * clamp((now - BAS - 0.4) * 2, 0, 1); g.fillText(yaz("egzersiz", "exercise"), x(BAS) + 10 * r, fs * 1.5); g.globalAlpha = sol; }
+        if (now < TUR) { const s = g.createLinearGradient(x(now) - 90 * r, 0, x(now), 0); s.addColorStop(0, "#221a2400"); s.addColorStop(1, "#221a240f"); g.fillStyle = s; g.fillRect(x(now) - 90 * r, 0, 90 * r, H); g.fillStyle = "#221a2470"; g.fillRect(x(now) - r / 2, 0, r, H); }
         g.lineWidth = 3 * r; g.lineJoin = g.lineCap = "round";
         const cizgi = (f, to) => { g.beginPath(); for (let s = 0; s <= to; s += 0.05) g.lineTo(x(s), y(f(s))); g.stroke(); };
         if (c.dataset.dert === "emg") {
@@ -33,17 +33,17 @@
           for (const s of [0.8, 4.1, 7.4, 10.4]) {
             const k = clamp((now - s) * 4, 0, 1); if (!k) continue;
             const b = 1 + 1.7 * Math.sin(Math.min(1, k) * Math.PI);
-            g.strokeStyle = "#ffffff70"; g.lineWidth = 1.5 * r; g.beginPath(); g.moveTo(x(s), y(0)); g.lineTo(x(s), y(L(s))); g.stroke();
+            g.strokeStyle = "#221a2470"; g.lineWidth = 1.5 * r; g.beginPath(); g.moveTo(x(s), y(0)); g.lineTo(x(s), y(L(s))); g.stroke();
             g.fillStyle = INK; g.beginPath(); g.arc(x(s), y(L(s)), 7 * r * b * Math.min(1, k * 2), 0, 7); g.fill();
           }
         } else {
-          g.strokeStyle = "#ffffff90"; g.lineWidth = 2 * r; g.setLineDash([1, 7 * r]); cizgi(L, now); g.setLineDash([]);
+          g.strokeStyle = "#221a2490"; g.lineWidth = 2 * r; g.setLineDash([1, 7 * r]); cizgi(L, now); g.setLineDash([]);
           g.strokeStyle = MAVI; g.lineWidth = 3.4 * r; cizgi((s) => L(s - LAG) * (0.82 + 0.1 * Math.sin(s * 1.9)), now);
         }
         g.globalAlpha = 1;
       }
     }
-    whileSeen($("zaman"), (dt, _, once) => { if (once) t = TUR; else { t += dt; if (t > TUR + 1.8) t = 0; } draw(); });
+    whileSeen($("zaman"), (dt, _, once) => { if (once) t = TUR; else if (t < TUR) t += dt; else return; draw(); });   // bir kez çizilir, sonra durur: okurken dikkat dağıtmaz
     addEventListener("resize", draw);
   }
 
@@ -91,7 +91,7 @@
       g.clearRect(0, 0, W, H);
       g.font = `500 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.textBaseline = "alphabetic";
       // dakika çizgileri
-      g.strokeStyle = "#ffffff2e"; g.fillStyle = "#ffffffb8"; g.lineWidth = r; g.textAlign = "center";
+      g.strokeStyle = "#221a2424"; g.fillStyle = "#221a24b8"; g.lineWidth = r; g.textAlign = "center";
       for (let m = 10; m < 40; m += 10) { const q = Math.round(x(m * 60)) + 0.5; g.beginPath(); g.moveTo(q, top); g.lineTo(q, low); g.stroke(); g.fillText(`−${m} ${yaz("dk", "min")}`, q, H - fs * 0.5); }
       g.textAlign = "right"; g.fillText(yaz("şimdi", "now"), R, H - fs * 0.5); g.textAlign = "left";
       // çaba
@@ -103,12 +103,12 @@
       g.strokeStyle = BLUE; g.lineWidth = 3.2 * r; g.lineJoin = g.lineCap = "round";
       curve(SPAN, cut);
       if (cut > 4) { g.setLineDash([1, 8 * r]); curve(cut, 0); g.setLineDash([]); }
-      g.strokeStyle = "#ffffff66"; g.lineWidth = r;
+      g.strokeStyle = "#221a2466"; g.lineWidth = r;
       for (const y of [mid, low]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      const tag = (s, y, c) => { const w = g.measureText(s).width; g.fillStyle = "#0c0b0d"; g.fillRect(0, y - fs * 1.1, w + 10 * r, fs * 1.5); g.fillStyle = c; g.fillText(s, 0, y); };
-      tag(yaz("Kasın çabası (EMG)", "Muscle effort (EMG)"), top + fs * 0.3, PINK);
+      const tag = (s, y, c) => { const w = g.measureText(s).width; g.fillStyle = "#fff"; g.fillRect(0, y - fs * 1.1, w + 10 * r, fs * 1.5); g.fillStyle = c; g.fillText(s, 0, y); };
+      tag(yaz("Kasın çabası (EMG)", "Muscle effort (EMG)"), top + fs * 0.3, "#b8375a");
       tag(shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured"), mid + fs * 1.6, BLUE);
-      if (cut > 60 && shift > 0.98) { g.textAlign = "right"; g.fillStyle = "#ffffffd0"; g.fillText(yaz("öngörü", "forecast"), R, mid + fs * 1.6); g.textAlign = "left"; }
+      if (cut > 60 && shift > 0.98) { g.textAlign = "right"; g.fillStyle = "#221a24d0"; g.fillText(yaz("öngörü", "forecast"), R, mid + fs * 1.6); g.textAlign = "left"; }
     }
     // Basılı tutunca kas kasılır, bırakınca gevşer. Kısa bir tıklama da görünür bir kasılma yapar.
     const soyle = (m) => { if (durum.textContent !== m) durum.textContent = m; };
@@ -139,13 +139,13 @@
       if (!D || Math.abs(joint.x - eski) < 0.02) return;
       kam ||= D.kamera({ f: "K", x: 88, y: 92, z: 20, az: 24, el: 7 }, D.w); eski = joint.x;
       const c = $("kivir");
-      D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 830 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.9, 1.7), x: 0, y: 0 }, c);
+      D.w.acil(1); D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 830 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.78, 1.7), x: 0, y: 0 }, c);
     };
     addEventListener("resize", () => { eski = -1; });
 
     kos = whileSeen(canvas, (dt, t, once) => {
       if (once) { draw(); kolCiz(); return; }
-      const sim = dt * HIZ, own = !still.matches && (!touched || (t - touched > 16000 && !down)), kasili = down || t < bitis;
+      const kasili = down || t < bitis, bekle = !kasili && (!touched || t - touched > 16000), sim = bekle ? 0 : dt * HIZ, own = false;
       if (own) idle += sim;
       rest += sim; simdi += sim;
       const want = kasili ? 1 : own ? program(idle) : 0;

@@ -37,14 +37,14 @@
     { ...ORTEZ, th: 98, x: 62, y: 48, z: 40, az: 6, el: 5, en: 220, boy: 190 },
     { ...ORTEZ, th: 80, x: 80, y: 92, z: 24, az: -30, el: 10, en: 330, boy: 300 },
   ]);
-  Myola.vitrin($("vDot"), (p, z) => ({ x: -4, y: 4, z: 0, az: -10 + p * 70 + 4 * Math.sin(z * 0.4), el: 32, en: 92, boy: 64 }), { dongu: true });
+  Myola.vitrin($("vDot"), (p) => ({ x: -4, y: 4, z: 0, az: -10 + p * 70, el: 32, en: 92, boy: 64 }));
 
   /* EMG bölümü: kası kasan düğme, ham sinyal ve zarfı */
   {
     const emg = new Emg(23), screen = $("emgScreen"), press = $("press"), tired = $("tired");
     const trace = new Sweep(screen, [
-      { key: "clean", y: 0.33, gain: 0.165, color: PINK },
-      { key: "env", y: 0.965, gain: 0.55, color: "#fff", area: true },
+      { key: "clean", y: 0.33, gain: 0.165, color: "#e0708a" },
+      { key: "env", y: 0.965, gain: 0.55, color: "#1746d1", area: true },
     ], 4);
     let down = false, touched = 0, power = 0, idle = 0;
     let kos = () => {};
@@ -83,7 +83,7 @@
     const plot = () => plots.forEach((c) => {
       if (!fit(c)) return;
       const g = c.getContext("2d"), k = c.dataset.emg, [y0, gain] = shape[k], d = data[k];
-      g.strokeStyle = g.fillStyle = PINK; g.lineWidth = 1.4 * ratio(); g.lineJoin = "round";
+      g.strokeStyle = g.fillStyle = k === "env" ? "#1746d1" : "#e0708a"; g.lineWidth = 1.4 * ratio(); g.lineJoin = "round";
       g.beginPath();
       d.forEach((v, i) => g.lineTo((i / (d.length - 1)) * c.width, (y0 - v * gain) * c.height));
       if (k === "env") { g.lineTo(c.width, y0 * c.height); g.lineTo(0, y0 * c.height); g.fill(); } else g.stroke();

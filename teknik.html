@@ -8,7 +8,7 @@
 <script src="./adres.js?v=1"></script>
 <title>Ortez teknik dosyası · Myola BioSense</title>
 <meta name="description" content="Myola BioSense prototipinin veri akışı, kontrol kanunu, donanımı ve kullanım sınırları.">
-<meta name="theme-color" content="#0c0b0d">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://myolabiosense.com/teknik">
 <meta property="og:site_name" content="Myola BioSense">
 <meta property="og:title" content="Myola BioSense teknik dosya">
@@ -18,13 +18,13 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./img/simge-180.png">
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=15">
+<link rel="stylesheet" href="./style.css?v=16">
 </head>
-<body class="ana koyu">
+<body class="ana koyu aydin">
 <a class="skip" href="#icerik">İçeriğe geç</a>
 
 <header class="wrap top">
-  <a class="brand" href="./"><img src="./img/logo-acik.svg" width="248" height="32" alt="Myola BioSense"></a>
+  <a class="brand" href="./"><img src="./img/logo.svg" width="248" height="32" alt="Myola BioSense"></a>
   <nav aria-label="Bölümler">
     <a href="#akis">Veri akışı</a>
     <a href="#donanim">Donanım</a>
@@ -41,18 +41,18 @@
   <h2 class="big" id="akis">Veri akışı</h2>
   <div class="scroll" tabindex="0" role="region" aria-label="Veri akışı diyagramı">
   <svg class="flow" viewBox="0 0 1120 400" role="img" aria-label="Hastadan gelen sinyal ölçüm, filtre, PID ve sürücü adımlarından geçip solenoide ulaşır. Solenoid kolu hareket ettirir. Ölçümler seans tamponunda birikir, Bluetooth ile mobil uygulamaya gider. Uygulama PID ayarlarını geri gönderir.">
-    <defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffffffb0"/></marker></defs>
-    <g fill="none" stroke="#ffffff80" stroke-width="2" marker-end="url(#ok)">
+    <defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#221a24b0"/></marker></defs>
+    <g fill="none" stroke="#221a2480" stroke-width="2" marker-end="url(#ok)">
       <path d="M130 130h58"/><path d="M330 130h58"/><path d="M530 130h58"/><path d="M730 130h58"/><path d="M930 130h58"/>
       <path d="M1055 92V34H65v56"/><path d="M460 168v112"/><path d="M530 320h58"/><path d="M730 320h258"/>
       <path d="M1055 282v-52H660v-60"/>
     </g>
     <g fill="#f5b5be"><rect x="0" y="92" width="130" height="76"/><rect x="990" y="92" width="130" height="76"/><rect x="990" y="282" width="130" height="76"/></g>
     <g fill="#1746d1"><rect x="190" y="92" width="140" height="76"/><rect x="390" y="92" width="140" height="76"/><rect x="590" y="92" width="140" height="76"/><rect x="790" y="92" width="140" height="76"/><rect x="590" y="282" width="140" height="76"/></g>
-    <rect x="390" y="282" width="140" height="76" fill="none" stroke="#ffffffb0" stroke-width="2"/>
-    <g font-size="17" font-weight="700" text-anchor="middle" fill="#221a24"><text x="65" y="136">Hasta</text><text x="1055" y="136">Solenoid</text><text x="1055" y="316">Mobil</text><text x="1055" y="337">uygulama</text><text x="460" y="316" fill="#fff">Seans</text><text x="460" y="337" fill="#fff">tamponu</text></g>
+    <rect x="390" y="282" width="140" height="76" fill="none" stroke="#221a24b0" stroke-width="2"/>
+    <g font-size="17" font-weight="700" text-anchor="middle" fill="#221a24"><text x="65" y="136">Hasta</text><text x="1055" y="136">Solenoid</text><text x="1055" y="316">Mobil</text><text x="1055" y="337">uygulama</text><text x="460" y="316">Seans</text><text x="460" y="337">tamponu</text></g>
     <g font-size="17" font-weight="700" text-anchor="middle" fill="#fff"><text x="260" y="136">Ölçüm</text><text x="460" y="126">Filtre ve</text><text x="460" y="147">füzyon</text><text x="660" y="136">PID</text><text x="860" y="126">PWM</text><text x="860" y="147">sürücü</text><text x="660" y="326">Bluetooth</text></g>
-    <g font-size="15" fill="#ffffffc2"><text x="560" y="24" text-anchor="middle">kola uygulanan kuvvet</text><text x="860" y="222" text-anchor="middle">PID katsayıları, hedef açı</text><text x="472" y="230">seans kaydı</text><text x="860" y="310" text-anchor="middle">seans sonunda paket</text></g>
+    <g font-size="15" fill="#221a24c7"><text x="560" y="24" text-anchor="middle">kola uygulanan kuvvet</text><text x="860" y="222" text-anchor="middle">PID katsayıları, hedef açı</text><text x="472" y="230">seans kaydı</text><text x="860" y="310" text-anchor="middle">seans sonunda paket</text></g>
   </svg>
   </div>
 

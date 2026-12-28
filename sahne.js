@@ -112,12 +112,12 @@
   const SONAN = 13.45, duraklar = [0, ...beats.map((b) => b.t)];
   const st = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
   function yazilar(t) {
-    const y = 1 - yum(0.06, 0.5, t), cik = 1 - yum(SONAN, SONAN + 0.75, t);
+    const y = 1 - yum(0.06, 0.5, t), cik = 1 - yum(SONAN, SONAN + 0.6, t);
     st(yazi, "opacity", y.toFixed(3)); st(yazi, "transform", still.matches ? "" : `translate3d(0,${(-(1 - y) * 60).toFixed(1)}px,0)`);
     st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3)); st(alt, "visibility", y > 0.01 ? "visible" : "hidden");
     beats.forEach((b, i) => {
-      const d = t - b.t, son = i === beats.length - 1, o = (1 - yum(0.2, 0.46, son && d > 0 ? 0 : Math.abs(d))) * (son ? cik : 1);
-      st(b.ic, "opacity", o.toFixed(3)); st(b.ic, "transform", still.matches || !o ? "" : `translate3d(0,${(-clamp(d, -1, 1) * 80).toFixed(1)}px,0)`);
+      const d = t - b.t, son = i === beats.length - 1, uzak = Math.abs(d), o = (1 - yum(0.31, 0.48, son && d > 0 ? 0 : uzak)) * (son ? cik : 1);   // okunurken yazı yerinde durur
+      st(b.ic, "opacity", o.toFixed(3)); st(b.ic, "transform", still.matches || !o ? "" : `translate3d(0,${(-Math.sign(d) * Math.max(0, uzak - 0.31) * 170).toFixed(1)}px,0)`);
       b.ic.classList.toggle("acik", o > 0.5);
     });
     st(isilti, "opacity", cik.toFixed(3)); st(ipucu, "visibility", t < 2.7 ? "visible" : "hidden");
@@ -125,6 +125,26 @@
   }
   Myola.durakY = (el) => { const b = beats.find((q) => q.el === el); if (!b) return null; olc(); return M.ust + b.t * M.adim; };
   beats.forEach((b) => b.el.addEventListener("focusin", () => { if (Math.abs(an() - b.t) > 0.35) (Myola.git || scrollTo)(Myola.durakY(b.el), true); }));
+
+  /* Dokunmatikte her kaydırış bir sonraki yazıda durur. Hızlı kaydırmayı tarayıcının durakları (.konak) keser, yarıda kalanı "yerles" tamamlar. */
+  const konak = [0, ...beats.map((b) => b.t)].map((t) => { const e = document.createElement("i"); e.className = "konak"; e.style.setProperty("--t", t); bolum.append(e); return { e, t }; });
+  if (matchMedia("(pointer:coarse)").matches && !still.matches) {
+    let bas = null, parmak = false, bekle = 0; const son = konak.at(-1);
+    const birakKonak = (q) => { for (const k of konak) k.e.style.scrollSnapAlign = k === q ? "none" : ""; };
+    const yerles = () => {
+      if (parmak || bas === null) return;
+      const t = an(), yon = Math.sign(t - bas), ilk = bas; bas = null;
+      if (t > son.t + 0.03) return;   // son yazıdan sonra sayfa serbestçe akar
+      if (Math.abs(t - ilk) < 0.03) { birakKonak(null); return; }
+      const yakin = konak.find((k) => Math.abs(k.t - t) < 0.03); if (yakin) { birakKonak(null); return; }
+      const sonraki = yon > 0 ? konak.find((k) => k.t > t) : konak.findLast((k) => k.t < t), hedef = Math.abs(t - ilk) < 0.09 ? ilk : sonraki.t;
+      birakKonak(null); scrollTo({ top: M.ust + hedef * M.adim, behavior: "smooth" });
+    };
+    const dinlen = () => { clearTimeout(bekle); bekle = setTimeout(yerles, 130); };
+    addEventListener("touchstart", (e) => { if (e.touches.length > 1) return; parmak = true; bas = an(); clearTimeout(bekle); birakKonak(konak.find((k) => Math.abs(k.t - bas) < 0.05) || (bas > son.t && bas < son.t + 0.9 ? son : null)); }, { passive: true });
+    for (const n of ["touchend", "touchcancel"]) addEventListener(n, (e) => { if (e.touches.length) return; parmak = false; dinlen(); }, { passive: true });
+    addEventListener("scroll", () => { if (!parmak) dinlen(); }, { passive: true });
+  }
 
   /* Sahnedeki yerini gösteren çizgiler: her biri bir yazıya götürür */
   const gosterge = document.createElement("nav");

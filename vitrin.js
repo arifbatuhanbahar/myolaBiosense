@@ -28,7 +28,7 @@
       const D = Myola.dunya; if (!D) return false;
       const s = { ...TEMEL, x: 0, y: 0, z: 0, az: 0, el: 20, en: 90, boy: 60, f: "D", ...poz(yer.x, zaman) };
       const oran = (c.clientWidth || 1) / (c.clientHeight || 1), k = D.kamera({ ...s, az: s.az - don.x, el: clamp(s.el + egim.x, -80, 86) }, D.w);
-      D.w.ayarla(s, zaman); D.w.kucuk({ ...k, d: Math.max(s.en / (ACI * oran), s.boy / ACI), x: 0, y: 0 }, c);
+      D.w.acil(1); D.w.ayarla(s, zaman); D.w.kucuk({ ...k, d: Math.max(s.en / (ACI * oran), s.boy / ACI), x: 0, y: 0 }, c);
       c.classList.add("hazir"); return true;
     };
     const kos = whileSeen(c, (dt, t, once) => {
@@ -39,7 +39,7 @@
       glide(yer, p, dt, 7);
       if (!tut) { const f = Math.exp(-dt * 2.4); don.x += don.v * dt; egim.x = clamp(egim.x + egim.v * dt, -dikey, dikey); don.v *= f; egim.v *= f; }
       const imza = `${yer.x.toFixed(4)}|${don.x.toFixed(2)}|${egim.x.toFixed(2)}|${c.clientWidth}|${c.clientHeight}`;
-      if ((dongu || kirli || imza !== son) && ciz()) { son = imza; kirli = false; }
+      if (((typeof dongu === "function" ? dongu() : dongu) || kirli || imza !== son) && ciz()) { son = imza; kirli = false; }
     });
     addEventListener("resize", uyan); addEventListener("scroll", () => { if (still.matches) kos(300); }, { passive: true });
     addEventListener("myola:dunya", uyan);
@@ -55,8 +55,8 @@
       oku(); if (still.matches) yer.x = kac; else glide(yer, kac, clamp(z - once, 0, 0.05), 4); once = z;
       const u = clamp(yer.x, 0, son), i = Math.min(son - 1, Math.floor(u)), k = u - i, a = pozlar[i], b = pozlar[i + 1], o = {};
       for (const n in a) o[n] = typeof a[n] === "number" ? a[n] + (b[n] - a[n]) * k : a[n];
-      o.az += 5 * Math.sin(z * 0.4); return o;
-    }, { dongu: true });
+      return o;
+    }, { dongu: () => Math.abs(yer.x - kac) > 0.002 || Math.abs(yer.v) > 0.002 });   // yazı okunurken görüntü durur
   };
 
   /* Sahnesi olmayan sayfalar dünyayı görünmeyen bir tuvalde açar */

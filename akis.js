@@ -8,7 +8,8 @@
   /* Fare tekerleği basamak basamak değil, akarak kaydırır. Dokunmatik ekran kendi kaydırmasını kullanır. */
   const lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95 }) : null;
   Myola.lenis = lenis;
-  const git = (y, hemen) => { if (lenis) lenis.scrollTo(y, { immediate: hemen, force: true, lerp: 0.075 }); else scrollTo({ top: y, behavior: "instant" }); };
+  const parmak = matchMedia("(pointer:coarse)");   // dokunmatikte yazılarda durulur (style.css), kaydırmayı tarayıcı yürütür
+  const git = (y, hemen) => { if (lenis && parmak.matches && !hemen) scrollTo({ top: y, behavior: "smooth" }); else if (lenis) lenis.scrollTo(y, { immediate: hemen, force: true, lerp: 0.075 }); else scrollTo({ top: y, behavior: "instant" }); };
   Myola.git = git;
 
   const ust = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };   // dönüşümlerden etkilenmeyen konum
@@ -43,7 +44,7 @@
   Myola.sahne = (el) => sahneler.find((s) => s.el === el);
 
   /* Akan bölümler: içerik ekrana girerken belirir */
-  const bolumler = [...document.querySelectorAll("main>section[data-akan]")].map((el) => ({
+  const bolumler = [...document.querySelectorAll("main section[data-akan]")].map((el) => ({
     el, parca: [...el.querySelectorAll("h2,.intro,.zaman>div,.ikili,.kumanda,.note,.satirlar>div,.hazirlar>h3,.hazirlar li,.yol li,.limits,.kisiler>div,.lab,.chain li,.sub,.cols>div,.phases,.inj>div,.safe li,.trl,.steps>div,.oduller li,.act,.contact>div>p,form")],
   }));
   const eski = new WeakMap();
@@ -60,7 +61,7 @@
       b.parca.forEach((e, j) => {
         const o = enson - y < 2 ? 1 : yum(0.99 * vh, 0.78 * vh, b.yer[j] - y);
         yaz(e, "opacity", o === 1 ? "" : o.toFixed(3));
-        yaz(e, "transform", o === 1 || still.matches ? "" : `translate3d(0,${((1 - o) * 44).toFixed(1)}px,0)`);
+        yaz(e, "transform", o === 1 || still.matches ? "" : `translate3d(0,${((1 - o) * 24).toFixed(1)}px,0)`);
       });
     }
   }
@@ -91,7 +92,7 @@
     olc();
     const y = hedefi(el);
     if (Math.abs(y - scrollY) < 1.3 * vh && !still.matches) { git(y); return; }
-    clearTimeout(gecis); perde.classList.add("kapali");
+    clearTimeout(gecis); perde.classList.toggle("ak", !!el.closest(".aydin")); perde.classList.add("kapali");
     gecis = setTimeout(() => { olc(); git(hedefi(el), true); yenile(); gecis = setTimeout(() => perde.classList.remove("kapali"), 90); }, 340);
   }
   document.addEventListener("click", (e) => {
@@ -114,14 +115,16 @@
   const menu = document.querySelector(".ana .top.over");
   if (menu) {
     const bag = [...menu.querySelectorAll('nav a[href^="#"]')].map((e) => [e, document.querySelector(e.getAttribute("href"))]).filter((q) => q[1]);
-    let son = scrollY, sakli = false, sahneli = false;
-    const yerler = () => { for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
+    const isik = document.querySelector("main .aydin"), renk = document.querySelector('meta[name="theme-color"]');
+    let son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
+    const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
     const bak = () => {
       const y = scrollY, d = y - son, ustte = y < 60;
       if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
       menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
       menu.classList.toggle("yuzen", !ustte);
       if (!sahneli && Myola.durakY) { sahneli = true; yerler(); } // sahne sonradan hazır olur
+      if (isikta !== y > isikUst) { isikta = !isikta; document.body.classList.toggle("aydinda", isikta); if (renk) renk.content = isikta ? "#ffffff" : "#0c0b0d"; }   // beyaz bölümlerde menü koyu yazılır
       let kim = null; if (!ustte) for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
       for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
     };
