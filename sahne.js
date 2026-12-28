@@ -116,7 +116,8 @@
      3B bölümünün içinde parmak sayfayı değil sahneyi sürer (touchmove'da preventDefault). Sayfa da savrulsaydı, savrulma bitmeden gelen dokunuşu iPhone siteye hiç bildirmez,
      Android seyrek bildirir: kaydırış boşa düşerdi. Son yazıdan aşağı ve ilk yazıdan yukarı çekişte sayfa kendi kaydırmasıyla gider, bölümden çıkış serbesttir.
      Sahne ekranda sabit durduğu için, yazı oturunca sayfanın yeri görünmeden o yazının durağına alınır. */
-  const ESIK = 0.6;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
+  const ESIK = 0.7;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
+  const CABUK = 0.6;    // çabuk kaydırışta, bırakılan hızla gidilecek yolun geçiren payı (ESIK'ten bağımsız)
   const YOL = 0.5;      // bir yazılık parmak yolu, ekran boyunun oranı
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   const YAY = 11;       // yayın sertliği (1/sn)
@@ -159,7 +160,7 @@
       const son = e.changedTouches[0]; if (son && Math.abs(son.clientY - q.iz.at(-1)[1]) > 1) q.iz.push([e.timeStamp, son.clientY]);
       const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL;   // v: yazı/ms
       const uzak = q.hedef + at - kilit.k, boyu = q.hedef - q.q, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * boyu >= 0;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
-      const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= ESIK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
+      const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= CABUK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
       ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon); kilit.q.v = clamp(v * 1000, -7, 7); if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
     }
     uyan();
@@ -359,7 +360,7 @@
     hizala(); tamamla();
     if (M.kilit && !suruyor() && (!kilit.el || kilit.el.eksen === 2)) {
       const { q, k } = kilit, uzak = k - q.x; if (still.matches || Math.abs(uzak) > 2.5) { q.x = still.matches ? k : k - Math.sign(uzak) * 0.9; q.v = 0; }
-      glide(q, k, dt, YAY); if (Math.abs(k - q.x) < 0.0005 && Math.abs(q.v) < 0.004) { q.x = k; q.v = 0; }
+      glide(q, k, dt, k <= 1 && q.x < 1.02 ? YAY * 0.62 : YAY); if (Math.abs(k - q.x) < 0.0005 && Math.abs(q.v) < 0.004) { q.x = k; q.v = 0; }
     }
     // parmağın seyrek gelen yerleri arasını doldurur: yavaş kaydırmada sahne basamak basamak değil, akarak gider
     if (suruyor()) { const e = kilit.el, f = e.hedef - kilit.q.x; kilit.q.x += Math.abs(f) < 0.0004 || still.matches ? f : f * (1 - Math.exp(-dt * (e.ara > 24 ? 20 : 45))); }
