@@ -114,14 +114,15 @@
   const menu = document.querySelector(".ana .top.over");
   if (menu) {
     const bag = [...menu.querySelectorAll('nav a[href^="#"]')].map((e) => [e, document.querySelector(e.getAttribute("href"))]).filter((q) => q[1]);
-    let son = scrollY, sakli = false;
+    let son = scrollY, sakli = false, sahneli = false;
     const yerler = () => { for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
     const bak = () => {
       const y = scrollY, d = y - son, ustte = y < 60;
       if (Math.abs(d) > 6 || ustte) { sakli = !ustte && d > 0; son = y; }
       menu.classList.toggle("sakli", sakli && !menu.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null));
       menu.classList.toggle("yuzen", !ustte);
-      let kim = null; for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
+      if (!sahneli && Myola.durakY) { sahneli = true; yerler(); } // sahne sonradan hazır olur
+      let kim = null; if (!ustte) for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
       for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
     };
     addEventListener("scroll", bak, { passive: true }); menu.addEventListener("focusin", bak);
