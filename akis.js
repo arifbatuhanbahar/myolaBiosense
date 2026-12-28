@@ -89,6 +89,7 @@
   perde.className = "perde"; document.body.append(perde);
   const hedefi = (el) => { const s = Myola.sahne(el), d = Myola.durakY?.(el) ?? null; return clamp(d !== null ? d : s ? s.durak(0) : el.id === "ust" ? 0 : ust(el.querySelector("h2") || el) - 0.14 * vh, 0, enson); };
   let gecis = 0;
+  Myola.gotur = gotur;
   function gotur(el) {
     olc();
     const y = hedefi(el);
