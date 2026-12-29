@@ -359,10 +359,32 @@ footer{padding-block:28px;font-size:15px}
 .aydin.aydin .bar{border-color:var(--ink)}.aydin.aydin .bar i{background:var(--blue)}.aydin.aydin .bar.bas i{background:var(--pink)}.aydin.aydin .bar.ara i{background:#8ea6ec}
 .aydin.aydin .now{border-color:var(--blue)!important}.aydin.aydin .now h3{color:var(--blue)}.aydin.aydin .trl i{border-color:#221a2466}.aydin.aydin .trl .done{background:var(--ink);color:#fff}.aydin.aydin .trl .here{background:var(--blue);border-color:var(--blue);color:#fff}
 .aydin.aydin table,.aydin.aydin .list{border-top-color:var(--ink)}.aydin.aydin pre{background:#fdeef0;color:var(--ink)}.aydin.aydin.koyu .top nav a::after{background:var(--blue)}.aydin.aydin.koyu nav a:hover{color:inherit}
+/* Rengin anlamı var: kas sinyali pembe, ter laktatı mavi, kan koyu. Zeminler, eğriler ve etiketler aynı eşleşmeyi izler. */
+.aydin{--p1:#fdebee;--p2:#fbd9de;--p-yazi:#a92a4d;--m1:#eaefff;--m2:#cfdaff}
+.aydin .zaman{margin-inline:calc(-1*var(--pay,0px))}.aydin .zaman>div,.aydin .zaman>div:last-child{border:0;padding-left:clamp(20px,2.4vw,40px);background:var(--p1)}
+.aydin .zaman>div:nth-child(2){background:#f3f0f4}.aydin .zaman>div:nth-child(3){background:var(--m1)}
+.aydin .zaman>div:nth-child(1) dt{color:var(--p-yazi)}.aydin .zaman>div:nth-child(3) dt{color:var(--blue)}
+/* İki sinyal: açık mavi zemin yumuşakça gelir ve gider (renk durakları akis.js MAVI ile aynı). Kas çalışınca kolun zemini mavi yerine pembe olur. */
+.aydin.aydin>#sinyal{padding-block:clamp(110px,20svh,220px) clamp(130px,24svh,260px);margin-top:calc(-1*clamp(60px,10svh,120px));background:linear-gradient(#fff,var(--m1) 16%,var(--m1) 84%,#fff)}
+.aydin.aydin #sinyal .ikili{gap:0;background:#fff}.aydin.aydin .pazi{background:var(--m2)}.aydin.aydin .pazi::before{content:"";position:absolute;inset:0;background:var(--pink);opacity:0;transition:opacity .5s}.aydin.aydin .iki:has(#calis.on) .pazi::before{opacity:1}
+.aydin #sinyal .monitor{margin:0;padding:clamp(18px,2vw,32px) clamp(16px,2.4vw,40px)}.aydin.aydin #sinyal .ikincil[aria-pressed=false]:not(:hover){background:#fff}
+/* Ürün görselleri: beyaz gövde mavide, mavi kart pembede */
+.aydin.aydin #yenilik .vitrin canvas{background:radial-gradient(70% 62% at 50% 46%,#2f5fe6,#1b45bd 55%,#12339a)}
+.aydin.aydin #yol .vitrin canvas{background:radial-gradient(70% 62% at 50% 46%,#fcd3d9,#f8c2ca 58%,var(--pink))}
+.aydin .hazirlar{background:var(--blue);color:#fff;padding:clamp(26px,3vw,52px) clamp(20px,3vw,52px) clamp(30px,3.4vw,58px)}.aydin.aydin .hazirlar li{color:#fff;border-top:2px solid var(--pink)}
+.aydin.aydin .yol ol::before{background:linear-gradient(var(--blue),#7d8fe6 55%,var(--pink))}.aydin.aydin .yol ol li::before{border-color:var(--blue)}
+.aydin.aydin .yol .limits,.aydin.aydin #yol .limits{border:0;background:var(--p1);padding:clamp(22px,2.4vw,40px);max-width:86ch}
+.aydin.aydin #ekip dt{color:var(--blue)}.aydin #ekip .kisiler div:last-child{border-bottom:1px solid var(--cizgi)}
+@media(max-width:860px){
+  .aydin{--pay:max(16px,4vw)}.aydin .zaman>div,.aydin .zaman>div:last-child{padding:4px var(--pay) 20px}
+  .aydin #sinyal .ikili,.aydin #yenilik .vitrin,.aydin .hazirlar,.aydin #yol .vitrin{margin-inline:calc(-1*var(--pay))}.aydin .hazirlar{padding-inline:var(--pay)}
+  .aydin #yol .yol{margin-top:0}.aydin #yol figcaption{padding-inline:var(--pay)}.aydin.aydin #yol .limits{margin-inline:calc(-1*var(--pay));padding:26px var(--pay);max-width:none}
+  .aydin.aydin form button{width:100%}
+}
 /* Kapanış: beyazdan logonun pembesine */
 .aydin.aydin>.kapanis{padding-block:clamp(150px,34svh,320px) clamp(56px,9svh,110px);background:linear-gradient(#fff,#fef5f6 14%,#fbdde1 34%,#f7c3ca 50%,var(--pink) 64%)}
 .aydin.aydin .kapanis .vitrin canvas{background:none}
-.aydin.aydin form :is(input,textarea){color:var(--ink);border-color:#221a2480}.aydin.aydin form :is(input,textarea):focus{border-color:var(--blue);box-shadow:0 1px 0 var(--blue)}
+.aydin.aydin form :is(input,textarea){color:var(--ink);border-color:#221a2480;background:#ffffff8c;padding:12px 14px}.aydin.aydin form :is(input,textarea):focus{background:#fff}.aydin.aydin form label{margin-bottom:6px;color:var(--ink)}.aydin.aydin form :is(input,textarea):focus{border-color:var(--blue);box-shadow:0 1px 0 var(--blue)}
 .aydin.aydin form button{background:var(--blue);color:#fff}.aydin.aydin form button:hover{background:var(--ink)}.aydin.aydin .son a[href^=mailto]{color:var(--ink)}
 .ana footer.pembe{background:var(--pink);color:#221a24cc}.ana footer.pembe a:hover{color:var(--blue)}body.aydin footer.wrap{color:#221a24b3}
 /* Beyaz bölümlerde menü */

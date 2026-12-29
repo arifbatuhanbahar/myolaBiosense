@@ -6,18 +6,18 @@
 
   /* Üç ölçüm aynı anda, aynı egzersizde: hangisi neyi, ne zaman gösteriyor. Temsili eğriler. */
   {
-    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#221a24", KIRMIZI = "#ee8c9d", MAVI = "#1746d1";
+    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#221a24", KIRMIZI = "#e0607c", MAVI = "#1746d1";
     const L = (t) => t < BAS ? 0.08 : t < SON ? 0.08 + 0.86 * (1 - Math.exp(-(t - BAS) / 1.7)) : 0.08 + (0.86 * (1 - Math.exp(-(SON - BAS) / 1.7))) * Math.exp(-(t - SON) / 2.6);
     const gur = Array.from({ length: 900 }, (_, i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)) * (0.65 + 0.35 * Math.sin(i * 0.37)); });
     const cs = [...document.querySelectorAll("[data-dert]")];
-    let t = matchMedia("(pointer:coarse)").matches ? TUR : 0;   // telefonda üç eğri ayrı ayrı görünür, hazır bekler
+    let cizildi = false, t = matchMedia("(pointer:coarse)").matches ? TUR : 0;   // telefonda üç eğri ayrı ayrı görünür, hazır bekler
     function draw() {
       const now = Math.min(t, TUR), sol = 1;
       for (const c of cs) {
         fit(c);
         const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, x = (s) => (s / TUR) * W, y = (v) => H * 0.94 - v * H * 0.8;
         g.clearRect(0, 0, W, H); g.globalAlpha = sol;
-        g.fillStyle = "#f5b5be3d"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
+        g.fillStyle = "#ffffffa6"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
         if (c.dataset.dert === "emg" && now > BAS + 0.4) { const fs = Math.max(13, Math.min(16, W / r / 40)) * r; g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = "#221a24b8"; g.globalAlpha = sol * clamp((now - BAS - 0.4) * 2, 0, 1); g.fillText(yaz("egzersiz", "exercise"), x(BAS) + 10 * r, fs * 1.5); g.globalAlpha = sol; }
         if (now < TUR) { const s = g.createLinearGradient(x(now) - 90 * r, 0, x(now), 0); s.addColorStop(0, "#221a2400"); s.addColorStop(1, "#221a240f"); g.fillStyle = s; g.fillRect(x(now) - 90 * r, 0, 90 * r, H); g.fillStyle = "#221a2470"; g.fillRect(x(now) - r / 2, 0, r, H); }
         g.lineWidth = 3 * r; g.lineJoin = g.lineCap = "round";
@@ -43,7 +43,7 @@
         g.globalAlpha = 1;
       }
     }
-    whileSeen($("zaman"), (dt, _, once) => { if (once) t = TUR; else if (t < TUR) t += dt; else return; draw(); });   // bir kez çizilir, sonra durur: okurken dikkat dağıtmaz
+    whileSeen($("zaman"), (dt, _, once) => { if (once) t = TUR; else if (t < TUR) t += dt; else if (cizildi) return; draw(); cizildi = t >= TUR; });   // bir kez çizilir, sonra durur: okurken dikkat dağıtmaz
     addEventListener("resize", draw);
   }
 
@@ -106,7 +106,7 @@
       g.strokeStyle = "#221a2466"; g.lineWidth = r;
       for (const y of [mid, low]) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       const tag = (s, y, c) => { const w = g.measureText(s).width; g.fillStyle = "#fff"; g.fillRect(0, y - fs * 1.1, w + 10 * r, fs * 1.5); g.fillStyle = c; g.fillText(s, 0, y); };
-      tag(yaz("Kasın çabası (EMG)", "Muscle effort (EMG)"), top + fs * 0.3, "#b8375a");
+      tag(yaz("Kasın çabası (EMG)", "Muscle effort (EMG)"), top + fs * 0.3, "#a92a4d");
       tag(shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured"), mid + fs * 1.6, BLUE);
       if (cut > 60 && shift > 0.98) { g.textAlign = "right"; g.fillStyle = "#221a24d0"; g.fillText(yaz("öngörü", "forecast"), R, mid + fs * 1.6); g.textAlign = "left"; }
     }
