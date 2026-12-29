@@ -397,7 +397,7 @@
       W.cam.zoom = 1 + bas * (olcek - 1);
       // telefon: açılmış modülle birlikte alttan gelir, son iki durakta ekranda aynı yerde kalır
       const tf = clamp(t - 6, 0, 1), ust = M.dar ? 58 / M.h : 0; const ks = clamp(t - 4, 0, 1); if (M.dar) d *= 1 + tf * clamp(2.4 * ust - 0.24, 0, 0.5) + (ks - tf) * clamp(2 * ust - 0.28, 0, 0.4);   // telefonda menünün altındaki boşluğa sığar
-      W.telefon(tf > 0.02 ? { q: Q.q, T: Q.T, d, x: M.dar ? 0.458 * en_ : 0.45, y: (M.dar ? 0.02 - ust * (0.25 - 0.15 * tf) : 0) - 0.9 * (1 - tf), boy: M.dar ? Math.min(0.88 - ust, 0.8 * en_) : 0.72, o: yum(0.12, 0.45, tf), e: yum(0.25, 0.85, t - 7), zaman: still.matches ? 3 : zaman } : null);
+      W.telefon(tf > 0.02 ? { q: Q.q, T: Q.T, d, x: M.dar ? 0.468 * en_ : 0.45, y: (M.dar ? 0.02 - ust * (0.25 - 0.15 * tf) : 0) - 0.9 * (1 - tf), boy: M.dar ? Math.min(0.88 - ust, 0.72 * en_) : 0.72, o: yum(0.12, 0.45, tf), e: yum(0.25, 0.85, t - 7), zaman: still.matches ? 3 : zaman } : null);
       W.ciz({ q: Q.q, T: Q.T, d: d + bas * (kare.d - d), x: M.dar ? -0.235 * tf : 0.17 - 0.125 * tf, y: dy - ks * ust * (0.25 + 0.15 * tf) + bas * (kare.y * olcek - M.ilkPay / 2 - dy) });
       W.cam.zoom = 1;   // aynı kamera küçük tuvalleri de çizer
       st(tuval, "opacity", (cik * solma).toFixed(3));
@@ -424,7 +424,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=16");
+      const uzay = await import("./uzay.js?v=17");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {

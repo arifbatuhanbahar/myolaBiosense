@@ -13,6 +13,7 @@ const acik = async (yol) => {
   const n = new DataView(b).getUint32(0, true);
   return { b, h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o: 4 + n };
 };
+const soluk = () => new Promise((t) => setTimeout(t, 0));   // uzun iş parçalara bölünür, sayfa arada nefes alır
 let veri = null;
 const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/kol.bin?v=1")]));
 let ortezVeri = null;   // ortez açılışı bekletmez, ilk görüntüden sonra iner
@@ -121,7 +122,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   r.toneMapping = U.NoToneMapping; r.setClearColor(0, 0);
   r.shadowMap.enabled = true; r.shadowMap.type = U.PCFShadowMap;
   const sahne = new U.Scene(), kok = new U.Group(), dot = new U.Group(), modul = new U.Group(), onkol = new U.Group(), cam = new U.PerspectiveCamera(26, 1, 10, 4000);
-  const karanlik = studyo(r); let gunduz = null; sahne.environment = karanlik; sahne.environmentIntensity = 1; sahne.add(kok); kok.add(dot, onkol); dot.add(modul);
+  await soluk(); const karanlik = studyo(r); await soluk(); let gunduz = null; sahne.environment = karanlik; sahne.environmentIntensity = 1; sahne.add(kok); kok.add(dot, onkol); dot.add(modul);
   const gunes = new U.DirectionalLight("#fff2e8", 3.4); gunes.castShadow = true; gunes.shadow.mapSize.set(golge, golge); gunes.shadow.radius = 5; gunes.shadow.bias = -0.0008; gunes.shadow.intensity = 0.85;
   sahne.add(gunes, gunes.target);
 
@@ -214,7 +215,8 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     return m;
   }
   const nitelik = (g, ad, a, n, norm) => g.setAttribute(ad, new U.BufferAttribute(a, n, norm));
-  const logoResmi = new U.TextureLoader().load("./img/dot/logo.webp?v=2", () => { dunyaNesnesi.kirli = true; });
+  let logoGeldi = () => {};
+  const logoResmi = new U.TextureLoader().load("./img/dot/logo.webp?v=2", () => logoGeldi());
   logoResmi.colorSpace = U.SRGBColorSpace; logoResmi.anisotropy = 8;
   const logoMalzeme = (k) => { const m = malzeme("logo", k, { map: logoResmi }); m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.premultipliedAlpha = true; return m; };
 
@@ -225,7 +227,6 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   const V = (a) => new U.Vector3(...a), H = O.h, hx = V(H.hx).normalize(), eksen = { ust: V(H.ust).normalize(), on: V(H.bilek).normalize() };
 
   let ortezSoz = null;
-  const soluk = () => new Promise((t) => setTimeout(t, 0));
   const ortezKur = () => (ortezSoz ||= (async () => {
     const O = await ortezOku(), yeni = []; let say = 0;
     for (const q of O.h.parca) {
@@ -293,12 +294,13 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
 
   /* Myola Dot. Yama düz durur ya da kola uyar (c). */
   const mat = {}, egri = [];
-  const kartDoku = yap(kartResmi(), { colorSpace: U.SRGBColorSpace });
+  await soluk(); const kartDoku = yap(kartResmi(), { colorSpace: U.SRGBColorSpace });
   const [gx0, gxa, gxn] = H.dot.gx, [gy0, gya, gyn] = H.dot.gy, kk = H.dot.k;
   const izgara = (x, y) => {   // kola uyan yüzey, modülün düzleminde (x, y, yükseklik)
     const u = clamp((x - gx0) / gxa, 0, gxn - 1.001), v = clamp((y - gy0) / gya, 0, gyn - 1.001), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, at = (a, b, k) => kk[(a * gyn + b) * 3 + k];
     return [0, 1, 2].map((k) => (at(i, j, k) * (1 - f) + at(i + 1, j, k) * f) * (1 - g) + (at(i, j + 1, k) * (1 - f) + at(i + 1, j + 1, k) * f) * g);
   };
+  let parcaSay = 0;
   for (const q of D.h.parca) {
     const g = new U.BufferGeometry(), o = D.o, ham = new Int16Array(D.b, o + q.o[0], q.n * 3), hn = new Int8Array(D.b, o + q.o[1], q.n * 4), yer = new Float32Array(q.n * 3), nor = new Float32Array(q.n * 3), A = new Float32Array(q.n);
     for (let i = 0; i < q.n; i++) {
@@ -329,7 +331,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       }
       egri.push([g, Y, Y2, M, M2]); e.frustumCulled = false;
     }
-    (parca[q.p] ||= new U.Group()).add(e);
+    (parca[q.p] ||= new U.Group()).add(e); if (++parcaSay % 4 === 0) await soluk();
   }
   for (const n in AYRIK) modul.add(parca[n]);
   dot.add(parca.yama, parca.citcit);
@@ -365,9 +367,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     const en = document.documentElement.lang === "en", yaz = (m, x, y, k, r, ag = 600) => { g.font = `${ag} ${k}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = r; g.fillText(m, x, y); };
     g.textAlign = "left"; g.textBaseline = "alphabetic";
     const kart = (y, h, r) => { g.fillStyle = r; g.beginPath(); g.roundRect(24, y, W - 48, h, 30); g.fill(); };
-    const a = 1 - e;
+    const yumu = (a, b) => { const q = Math.min(1, Math.max(0, (e - a) / (b - a))); return q * q * (3 - 2 * q); }, a = 1 - yumu(0, 0.42); e = yumu(0.46, 1);   // önce sinyaller söner, sonra gösterge gelir
     if (a > 0.01) {   // iki sinyal
-      g.globalAlpha = a; g.save(); g.translate(0, -60 * e);
+      g.globalAlpha = a; g.save(); g.translate(0, -40 * (1 - a));
       kart(96, 340, "#fdebee"); yaz(en ? "Muscle" : "Kas", 52, 156, 44, "#a92a4d", 700);
       g.strokeStyle = "#d0506d"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath();
       for (let x = 52; x <= W - 52; x += 7) { const n = Math.floor(x / 7) + Math.floor(z * 14), u = (n * 0.0714 + 100) % 4.6, v = u > 0.9 && u < 3 ? 1 : 0.07, h = (0.25 + 0.75 * Math.abs(Math.sin(n * 12.9898) * 43758.5453 % 1)) * v * 100; g.moveTo(x, 300 - h); g.lineTo(x, 300 + h); }
@@ -377,8 +379,8 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       for (let x = 52; x <= W - 52; x += 6) { const q = x * 0.0102 + z * 1; g.lineTo(x, 680 - 62 * Math.sin(q * 1.37) * (0.8 + 0.2 * Math.sin(q * 0.6))); } g.stroke(); g.restore();
     }
     if (e > 0.01) {   // tek gösterge
-      g.globalAlpha = e; const cy = 440 + 50 * a, R = 138, b0 = Math.PI * 0.8, b1 = Math.PI * 2.2, d = 0.62 * e + 0.012 * Math.sin(z * 1.3);
-      yaz(en ? "Fatigue" : "Yorgunluk", W / 2 - (en ? 92 : 122), 190 + 50 * a, 50, "#221a24", 700);
+      g.globalAlpha = e; const as = 40 * (1 - e), cy = 440 + as, R = 138, b0 = Math.PI * 0.8, b1 = Math.PI * 2.2, d = 0.62 * e + 0.012 * Math.sin(z * 1.3);
+      yaz(en ? "Fatigue" : "Yorgunluk", W / 2 - (en ? 92 : 122), 190 + as, 50, "#221a24", 700);
       g.lineWidth = 34; g.lineCap = "round"; g.strokeStyle = "#e4e4ee"; g.beginPath(); g.arc(W / 2, cy, R, b0, b1); g.stroke();
       const q = g.createLinearGradient(W / 2 - R, 0, W / 2 + R, 0); q.addColorStop(0, "#1746d1"); q.addColorStop(1, "#f5738a"); g.strokeStyle = q; g.beginPath(); g.arc(W / 2, cy, R, b0, b0 + (b1 - b0) * d); g.stroke();
       const t = b0 + (b1 - b0) * d; g.fillStyle = "#fff"; g.beginPath(); g.arc(W / 2 + R * Math.cos(t), cy + R * Math.sin(t), 25, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = "#221a24"; g.stroke();
@@ -483,12 +485,19 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     // gölgelendiriciler ve modeller önceden yüklenir: ilk geçişte takılma olmaz
     derle: async () => {
       await r.compileAsync?.(sahne, cam);
-      const eski = []; sahne.traverse((o) => { eski.push([o, o.visible, o.frustumCulled]); if (!o.isLight) o.visible = true; o.frustumCulled = false; });
-      r.setViewport(0, 0, 2, 2); r.render(sahne, cam); r.clear();
-      for (const [o, v, f] of eski) { o.visible = v; o.frustumCulled = f; }
-      r.setViewport(0, 0, canvas.width / r.getPixelRatio(), canvas.height / r.getPixelRatio()); dunyaNesnesi.kirli = true;
+      // modeller ekran kartına beşer beşer gider
+      const hepsi = []; sahne.traverse((o) => { if (o.isMesh && !o.userData.gitti) hepsi.push(o); });
+      for (let i = 0; i < hepsi.length; i += 5) {
+        const dilim = new Set(hepsi.slice(i, i + 5)), eski = []; await soluk();
+        sahne.traverse((o) => { eski.push([o, o.visible, o.frustumCulled]); if (!o.isLight) o.visible = !o.isMesh || dilim.has(o); o.frustumCulled = false; });
+        r.setViewport(0, 0, 2, 2); r.render(sahne, cam); r.clear();
+        for (const [o, v, f] of eski) { o.visible = v; o.frustumCulled = f; }
+        for (const o of dilim) o.userData.gitti = true;
+        r.setViewport(0, 0, canvas.width / r.getPixelRatio(), canvas.height / r.getPixelRatio()); dunyaNesnesi.kirli = true;
+      }
     }, kirli: true,
   };
+  logoGeldi = () => { dunyaNesnesi.kirli = true; };
   boyut();
   return dunyaNesnesi;
 }

@@ -140,5 +140,14 @@ const Myola = (() => {
     }
   });
 
+  /* Kaydırıcının üstünden sayfayı kaydıran parmak ayarı değiştirmez: tarayıcı kaydırmaya geçince eski değer geri gelir */
+  for (const e of document.querySelectorAll("input[type=range]")) {
+    let ilk = null, x = 0, y = 0;
+    const geri = () => { if (ilk !== null && e.value !== ilk) { e.value = ilk; e.dispatchEvent(new Event("input", { bubbles: true })); } };
+    e.addEventListener("touchstart", (o) => { ilk = null; if (o.touches.length === 1) { ilk = e.value; x = o.touches[0].clientX; y = o.touches[0].clientY; } }, { passive: true, capture: true });
+    e.addEventListener("touchmove", (o) => { const t = o.touches[0]; if (ilk !== null && Math.abs(t.clientX - x) > 10 && Math.abs(t.clientX - x) > Math.abs(t.clientY - y)) ilk = null; }, { passive: true });
+    for (const n of ["touchcancel", "pointercancel"]) e.addEventListener(n, () => { geri(); setTimeout(geri, 0); setTimeout(() => { ilk = null; }, 50); });
+  }
+
   return { $, clamp, still, glide, Emg, ratio, fit, Sweep, whileSeen, PINK };
 })();
