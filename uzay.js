@@ -371,7 +371,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     yon.set(-0.62, 0.86, 0.62).applyQuaternion(k.q).normalize(); gunes.target.position.copy(k.T); gunes.position.copy(k.T).addScaledVector(yon, R * 3.5);
     ters.setFromQuaternion(qe.copy(k.q).invert()); sahne.environmentRotation.set(-ters.x, -ters.y, -ters.z);   // three açıları eksiyle okur: sonuç kameranın dönüşü
     yon.set(0, 0, 1).applyQuaternion(k.q); ucOn.copy(eksen.on).applyQuaternion(onkol.quaternion);
-    ucDolu.value.set(yumusa(0.3, 0.55, yon.dot(eksen.ust)), yumusa(0.6, 0.85, yon.dot(ucOn)));
+    ucDolu.value.set(yumusa(0.3, 0.55, yon.dot(eksen.ust)), yumusa(0.6, 0.85, yon.dot(ucOn))); if (k.kol) ucDolu.value.set(1, 1);   // açık zeminde kolun ucu silinmez, kadrajdan taşar
     r.render(sahne, cam);
   }
   // aynı dünyayı başka bir küçük tuvale çizer: ikinci bir ekran kartı bağlamı ve derleme gerekmez
@@ -380,7 +380,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     if (!en || !boy) return;
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
-    kucukte = true; ciz(k); kucukte = false;
+    const km = kol.material, eskiRenk = km.color.getHex(), eskiMat = km.roughness;
+    if (k.kol) { km.color.set(k.kol[0]); km.roughness = k.kol[1]; }   // koyu sahnedeki kol değişmez
+    kucukte = true; ciz(k); kucukte = false; km.color.setHex(eskiRenk); km.roughness = eskiMat;
     const g = hedef.getContext("2d"); g.clearRect(0, 0, en, boy); g.drawImage(canvas, 0, canvas.height - boy, en, boy, 0, 0, en, boy);
     w = a; h = b; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setViewport(0, 0, canvas.width / pr, canvas.height / pr); r.clear(); dunyaNesnesi.kirli = true;
   }

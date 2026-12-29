@@ -360,7 +360,7 @@ footer{padding-block:28px;font-size:15px}
 .aydin.aydin .now{border-color:var(--blue)!important}.aydin.aydin .now h3{color:var(--blue)}.aydin.aydin .trl i{border-color:#221a2466}.aydin.aydin .trl .done{background:var(--ink);color:#fff}.aydin.aydin .trl .here{background:var(--blue);border-color:var(--blue);color:#fff}
 .aydin.aydin table,.aydin.aydin .list{border-top-color:var(--ink)}.aydin.aydin pre{background:#fdeef0;color:var(--ink)}.aydin.aydin.koyu .top nav a::after{background:var(--blue)}.aydin.aydin.koyu nav a:hover{color:inherit}
 /* Rengin anlamı var: kas sinyali pembe, ter laktatı mavi, kan koyu. Zeminler, eğriler ve etiketler aynı eşleşmeyi izler. */
-.aydin{--p1:#fdebee;--p2:#fbd9de;--p-yazi:#a92a4d;--m1:#eaefff;--m2:#cfdaff}
+.aydin{--p1:#fdebee;--p-yazi:#a92a4d;--m1:#eaefff;--m2:#cfdaff}
 .aydin .zaman{margin-inline:calc(-1*var(--pay,0px))}.aydin .zaman>div,.aydin .zaman>div:last-child{border:0;padding-left:clamp(20px,2.4vw,40px);background:var(--p1)}
 .aydin .zaman>div:nth-child(2){background:#f3f0f4}.aydin .zaman>div:nth-child(3){background:var(--m1)}
 .aydin .zaman>div:nth-child(1) dt{color:var(--p-yazi)}.aydin .zaman>div:nth-child(3) dt{color:var(--blue)}
@@ -369,16 +369,21 @@ footer{padding-block:28px;font-size:15px}
 .aydin.aydin #sinyal .ikili{gap:0;background:#fff}.aydin.aydin .pazi{background:var(--m2)}.aydin.aydin .pazi::before{content:"";position:absolute;inset:0;background:var(--pink);opacity:0;transition:opacity .5s}.aydin.aydin .iki:has(#calis.on) .pazi::before{opacity:1}
 .aydin #sinyal .monitor{margin:0;padding:clamp(18px,2vw,32px) clamp(16px,2.4vw,40px)}.aydin.aydin #sinyal .ikincil[aria-pressed=false]:not(:hover){background:#fff}
 /* Ürün görselleri: beyaz gövde mavide, mavi kart pembede */
-.aydin.aydin #yenilik .vitrin canvas{background:radial-gradient(70% 62% at 50% 46%,#2f5fe6,#1b45bd 55%,#12339a)}
+/* Myola Dot çerçevesiz durur: arkasında kenarı olmayan açık mavi bir ışık. Sayfayla birlikte kayar, kaydırdıkça açılıp kapanır (myola.js) */
+.aydin.aydin #yenilik .yan{display:flex;flex-direction:column;gap:clamp(20px,3svh,40px);margin-top:clamp(8px,2svh,28px)}
+.aydin.aydin #yenilik .vitrin{order:-1;position:relative;top:0;align-self:stretch;height:clamp(420px,66svh,760px);background:radial-gradient(closest-side,#c4d1ff,#d9e2ff 38%,#eef2ff 68%,#fff0)}.aydin.aydin #yenilik .vitrin canvas{height:100%;background:none}
+.aydin.aydin #yenilik .satirlar{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,3.4vw,64px)}.aydin.aydin #yenilik .satirlar>div{min-height:0;justify-content:flex-start;border-top:2px solid var(--cizgi);padding-top:22px;transition:border-color .5s}.aydin.aydin #yenilik .satirlar>div.simdi{border-color:var(--blue)}
+.aydin.aydin #yenilik .satirlar dt{font-size:clamp(24px,2.1vw,34px);line-height:1.1;letter-spacing:-.02em}
 .aydin.aydin #yol .vitrin canvas{background:radial-gradient(70% 62% at 50% 46%,#fcd3d9,#f8c2ca 58%,var(--pink))}
 .aydin .hazirlar{background:var(--blue);color:#fff;padding:clamp(26px,3vw,52px) clamp(20px,3vw,52px) clamp(30px,3.4vw,58px)}.aydin.aydin .hazirlar li{color:#fff;border-top:2px solid var(--pink)}
 .aydin.aydin .yol ol::before{background:linear-gradient(var(--blue),#7d8fe6 55%,var(--pink))}.aydin.aydin .yol ol li::before{border-color:var(--blue)}
 .aydin.aydin .yol .limits,.aydin.aydin #yol .limits{border:0;background:var(--p1);padding:clamp(22px,2.4vw,40px);max-width:86ch}
-.aydin.aydin #ekip dt{color:var(--blue)}.aydin #ekip .kisiler div:last-child{border-bottom:1px solid var(--cizgi)}
+.aydin #ekip .kisiler div:last-child{border-bottom:1px solid var(--cizgi)}
 @media(max-width:860px){
   .aydin{--pay:max(16px,4vw)}.aydin .zaman>div,.aydin .zaman>div:last-child{padding:4px var(--pay) 20px}
-  .aydin #sinyal .ikili,.aydin #yenilik .vitrin,.aydin .hazirlar,.aydin #yol .vitrin{margin-inline:calc(-1*var(--pay))}.aydin .hazirlar{padding-inline:var(--pay)}
+  .aydin #sinyal .ikili,.aydin.aydin #yenilik .vitrin,.aydin .hazirlar,.aydin #yol .vitrin{margin-inline:calc(-1*var(--pay))}.aydin .hazirlar{padding-inline:var(--pay)}
   .aydin #yol .yol{margin-top:0}.aydin #yol figcaption{padding-inline:var(--pay)}.aydin.aydin #yol .limits{margin-inline:calc(-1*var(--pay));padding:26px var(--pay);max-width:none}
+  .aydin.aydin #yenilik .vitrin{height:46svh}.aydin.aydin #yenilik .satirlar{grid-template-columns:minmax(0,1fr)}.aydin.aydin #yenilik .satirlar>div{padding-block:22px 28px}
   .aydin.aydin form button{width:100%}
 }
 /* Kapanış: beyazdan logonun pembesine */
@@ -425,3 +430,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}a,button,canvas,input{-
 /* Dik tutulan tablet: model daha büyük, yazı daha iri */
 @media(max-aspect-ratio:9/10) and (min-width:700px){.gor{height:58%}.g-yazi,.sahne .beat{inset:60% 0 0;padding-inline:7vw}.g-yazi h1{font-size:min(7.6vw,5.4svh)}.sahne .beat>div{max-width:640px}.sahne .beat h2{font-size:min(6.4vw,4.4svh)}.g-yazi .lead,.sahne .beat p{font-size:20px;margin-top:16px}.sahne .odul b{font-size:52px}.sahne .odul li{font-size:18px}}
 @media(max-aspect-ratio:9/10) and (max-height:600px){.gor{height:45%}.g-yazi,.sahne .beat{inset:46% 0 0}.sahne .act .btn{padding-block:9px}.sahne .beat p,.g-yazi .lead{font-size:14.5px;line-height:1.36}.sahne .beat .durum{font-size:13px}}
+/* Yan tutulan telefon: kol grafiğin yanında durur, ince bir şeride sıkışmaz */
+@media(max-width:940px) and (max-height:500px) and (min-aspect-ratio:9/10){.aydin.aydin #sinyal .ikili{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}.ana .aydin.aydin .pazi{height:auto;align-self:stretch}.aydin.aydin #yenilik .vitrin{height:74svh}.aydin.aydin #yenilik .satirlar{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}.aydin.aydin #yenilik .satirlar dt{font-size:19px}.aydin.aydin #yenilik .satirlar dd{font-size:15px}}

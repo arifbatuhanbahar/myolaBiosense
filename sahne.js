@@ -156,12 +156,12 @@
   }
   for (const n of ["touchend", "touchcancel"]) addEventListener(n, (e) => {
     kilit.parmak = e.touches.length > 0; kilit.an = performance.now(); const q = kilit.el; kilit.el = null; kilit.dokunus = kilit.an; akin.yeni = false; akin.en = 0; akin.adim = akin.bas = kilit.an;
-    if (e.type === "touchcancel" && q && q.eksen !== 2 && !kilit.tuttu) { akin.yeni = akin.kes = true; akin.say = false; akin.yol = 0; akin.en = 1e-3; akin.adim = -1e9; uyan(); return; }   // tarayıcı kaydırmayı üstlendi: karar sayfanın hareketinden verilir
+    if (e.type === "touchcancel" && q && q.eksen !== 2 && !kilit.tuttu) { akin.yeni = akin.kes = true; akin.say = safari; akin.yol = 0; akin.en = 1e-3; akin.adim = -1e9; uyan(); return; }   // tarayıcı kaydırmayı üstlendi: karar sayfanın hareketinden verilir
     if (q?.eksen === 1) {
       const son = e.changedTouches[0]; if (son && Math.abs(son.clientY - q.iz.at(-1)[1]) > 1) q.iz.push([e.timeStamp, son.clientY]);
       const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL;   // v: yazı/ms
-      const uzak = q.hedef + at - kilit.k, boyu = q.hedef - q.q, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * boyu >= 0;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
-      const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= CABUK ? Math.sign(at) : Math.abs(uzak) >= ESIK ? Math.sign(uzak) : 0;
+      const uzak = q.hedef + at - kilit.k, boyu = q.hedef - q.q, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * Math.sign(boyu) > -0.15;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
+      const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= CABUK ? (at * boyu > 0 ? Math.sign(at) : 0) : Math.abs(uzak) >= ESIK && uzak * boyu > 0 ? Math.sign(uzak) : 0;   // yazı, parmağın gitmediği yöne değişmez
       ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon);
       const sinir = Math.min(5, YAY * 0.75 * Math.abs(kilit.k - kilit.q.x)); kilit.q.v = clamp(v * 1000, -sinir, sinir);   // yayın taşıyabileceğinden hızlı bırakılan sahne yazıyı aşıp geri dönerdi
       if ((kilit.k - kilit.q.x) * v < 0) kilit.q.v *= 0.3;
@@ -170,16 +170,17 @@
   }, { passive: true });
   /* Tarayıcılar, savrulan sayfayı durduran dokunuşu farklı işler: Safari siteye hiç bildirmez, Chrome bildirir ama kaydırmayı durdurtmaz, kimisi yarıda keser. Üçünde de sayfa parmakla kayar. Bölümün içindeyken böyle bir kayma sayfayı yürütmez:
      her olayda durağa geri alınır, savrulma söner. Kısa bir duruştan sonra hızın yükselmesi yeni bir kaydırıştır ve bir yazı ilerletir. Beyaz bölümden savrularak gelen, son yazıda durur. */
-  const kaba = matchMedia("(pointer:coarse)"), safari = CSS.supports("-webkit-touch-callout", "none"), akin = { t: 0, ara: 16, bas: 0, en: 0, yol: 0, yeni: false, adim: -1e9, say: true, kes: false, y: 0, yt: 0, hizi: 0 };
-  // Beyaz bölümde hızla kayarken dokunuş geldiyse bu tarayıcı dokunuşları bildiriyordur: kaydırışı sayfanın hareketinden saymaya gerek yok
-  addEventListener("touchstart", (e) => { if (!safari && e.touches.length === 1 && performance.now() - akin.yt < 50 && akin.hizi > 0.5) akin.say = false; }, { capture: true, passive: true });
+  const kaba = matchMedia("(pointer:coarse)"), safari = CSS.supports("-webkit-touch-callout", "none"), akin = { t: 0, ara: 16, bas: 0, en: 0, yol: 0, yeni: false, adim: -1e9, say: true, kes: false, kare: 0, y: 0, yt: 0, hizi: 0 };
+  // Sayfa kayarken dokunuş geldiyse tarayıcı bu dokunuşları bildiriyordur: kaydırışı sayfanın hareketinden saymaya gerek yok. Karar her dokunuşta yenilenir.
+  addEventListener("touchstart", (e) => { akin.kes = false; if (safari || e.touches.length !== 1) return; const n = performance.now(); akin.say = !((n - akin.yt < 50 && akin.hizi > 0.5) || n - akin.t < 50); }, { capture: true, passive: true });
   function yakala(simdi) {
     const d = scrollY - (M.ust + kilit.k * M.adim), yon = Math.sign(d);
     if (Math.abs(d) < 1) return;   // kendi hizalamamız
     if (kilit.k === SONK && d > 0 && kilit.ilk === SONK) return;   // aşağı çıkış serbest
-    const ara = simdi - akin.t, hiz = Math.abs(d) / clamp(ara, 8, 250), durdu = ara > 30 && ara > akin.ara * 1.9; akin.t = simdi; akin.ara += (Math.min(ara, 60) - akin.ara) * 0.3;
-    if (akin.en && (ara > 70 || (durdu && hiz > akin.en * 1.25) || (simdi - akin.bas > 300 && hiz > akin.en * 2.4 + 0.3))) { akin.yeni = true; akin.yol = 0; akin.en = hiz; akin.bas = simdi; }
-    else akin.en = !akin.en ? hiz : simdi - akin.bas < 300 ? Math.max(akin.en, hiz) : Math.min(akin.en, hiz);   // parmak hızlanırken tepe hız, sonra sönen hız tutulur: bırakılan sayfa ikinci kaydırış sayılmaz
+    const ara = simdi - akin.t, hiz = Math.abs(d) / clamp(ara, 8, 250), takildi = simdi - akin.kare > 45, durdu = ara > 30 && ara > akin.ara * 1.9;   // takildi: arada kare de çizilmediyse boşluk parmaktan değil, sayfanın takılmasındandır
+    akin.t = simdi; akin.ara += (Math.min(ara, 60) - akin.ara) * 0.3;
+    if (akin.en && !takildi && (ara > 70 || (durdu && hiz > akin.en * 1.25) || (simdi - akin.bas > 300 && hiz > akin.en * 2.4 + 0.3))) { akin.yeni = true; akin.yol = 0; akin.en = hiz; akin.bas = simdi; }
+    else if (!takildi || !akin.en) akin.en = !akin.en ? hiz : simdi - akin.bas < 300 ? Math.max(akin.en, hiz) : Math.min(akin.en, hiz);   // parmak hızlanırken tepe hız, sonra sönen hız tutulur: bırakılan sayfa ikinci kaydırış sayılmaz
     akin.yol += d;
     if ((akin.say || akin.kes) && akin.yeni && Math.abs(akin.yol) > 36 && simdi - akin.adim > 350) { akin.yeni = akin.kes = false; akin.adim = simdi; kilit.ilk = kilit.k; ilerle(Math.sign(akin.yol)); Myola.menuYon?.(yon); }
     otur(); uyan();
@@ -350,7 +351,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=5");
+      const uzay = await import("./uzay.js?v=6");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
@@ -372,7 +373,7 @@
   surdur = whileSeen(gor, (dt, t, once) => {
     if (!M) olc();
     if (!sutun) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; for (let s = 0; s < 32; s++) { effort = s % 12 < 6 ? 0.55 : 0.06; push(500); } }
-    hizala(); tamamla();
+    akin.kare = performance.now(); hizala(); tamamla();
     if (M.kilit && !suruyor() && (!kilit.el || kilit.el.eksen === 2)) {
       const { q, k } = kilit, uzak = k - q.x; if (still.matches || Math.abs(uzak) > 2.5) { q.x = still.matches ? k : k - Math.sign(uzak) * 0.9; q.v = 0; }
       glide(q, k, dt, k <= 1 && q.x < 1.02 ? YAY * 0.74 : YAY); if (Math.abs(k - q.x) < 0.0005 && Math.abs(q.v) < 0.004) { q.x = k; q.v = 0; }

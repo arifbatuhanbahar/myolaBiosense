@@ -18,6 +18,7 @@
         const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, x = (s) => (s / TUR) * W, y = (v) => H * 0.94 - v * H * 0.8;
         g.clearRect(0, 0, W, H); g.globalAlpha = sol;
         g.fillStyle = "#ffffffa6"; g.fillRect(x(BAS), 0, Math.max(0, x(Math.min(now, SON)) - x(BAS)), H);
+        g.fillStyle = "#221a2438"; for (const s of [BAS, SON]) if (now >= s) g.fillRect(x(s) - r / 2, 0, r, H);
         if (c.dataset.dert === "emg" && now > BAS + 0.4) { const fs = Math.max(13, Math.min(16, W / r / 40)) * r; g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = "#221a24b8"; g.globalAlpha = sol * clamp((now - BAS - 0.4) * 2, 0, 1); g.fillText(yaz("egzersiz", "exercise"), x(BAS) + 10 * r, fs * 1.5); g.globalAlpha = sol; }
         if (now < TUR) { const s = g.createLinearGradient(x(now) - 90 * r, 0, x(now), 0); s.addColorStop(0, "#221a2400"); s.addColorStop(1, "#221a240f"); g.fillStyle = s; g.fillRect(x(now) - 90 * r, 0, 90 * r, H); g.fillStyle = "#221a2470"; g.fillRect(x(now) - r / 2, 0, r, H); }
         g.lineWidth = 3 * r; g.lineJoin = g.lineCap = "round";
@@ -62,7 +63,7 @@
       { x: -7, y: 4, z: 0, az: 52, el: 42, en: 92, boy: 62, m: 0, t: 0, k: 1, l: 1 },
       { x: 0, y: 22, z: 0, az: -16, el: 16, en: 94, boy: 86, m: 33, t: 60, k: 1, l: 0 },
       { x: -4, y: 4, z: 0, az: -48, el: 30, en: 88, boy: 58, m: 0, t: 0, k: 0, l: 0 },
-    ]);
+    ], { yol: true });
     Myola.vitrin($("vKart"), (p) => ({ x: 0, y: 5, z: 0, az: -58 + p * 104, el: 50 - p * 20, en: 54, boy: 40, yalniz: "kart" }));
   }
 
@@ -139,7 +140,7 @@
       if (!D || Math.abs(joint.x - eski) < 0.02) return;
       kam ||= D.kamera({ f: "K", x: 88, y: 92, z: 20, az: 24, el: 7 }, D.w); eski = joint.x;
       const c = $("kivir");
-      D.w.acil(1); D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 830 * clamp((1.5 * c.clientHeight) / (c.clientWidth || 1), 0.78, 1.7), x: 0, y: 0 }, c);
+      D.w.acil(1); D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 520 * Math.min(1, (1.65 * c.clientHeight) / (c.clientWidth || 1)), x: 0, y: 0, kol: ["#7f9bff", 0.55] }, c);   // kolun iki ucu da kadrajdan taşar
     };
     addEventListener("resize", () => { eski = -1; });
 
