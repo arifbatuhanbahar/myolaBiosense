@@ -27,7 +27,7 @@
     { n: 8.2, f: "D", x: 0, y: 5, z: 0, az: 30, el: 29, d: 196, g: 86 },
     { n: 9.15, f: "D", x: 0, y: 23, z: 0, az: -14, el: 14, d: 232, g: 96, m: 33, t: 64 },
     { n: 10.1, f: "D", x: -4, y: 2, z: 0, az: 38, el: 29, d: 184, g: 82, m: 122, t: 20, k: 1 },
-    { n: 11.05, f: "D", x: -15, y: 1, z: 1, az: 70, el: 46, d: 150, g: 52, m: 132, l: 1 },
+    { n: 11.05, f: "D", x: -15, y: 1, z: 1, az: 70, el: 46, d: 150, g: 84, m: 132, l: 1 },
     { n: 12.05, f: "D", x: 0, y: 41, z: 0, az: -34, el: 24, d: 274, g: 80, m: 14, a: 1, y0: 130 },
     { n: 13.05, f: "D", x: 0, y: 5, z: 0, az: 28, el: 33, d: 206, g: 88 },
   ].filter((s) => !kisaAnlatim || s.n < 2 || beats.some((b) => Math.abs(b.t - s.n) < 0.01));
@@ -339,6 +339,12 @@
 
   let Q = null;
   const G = {};
+  /* Açılan Dot'ta işlemci ve pil: ince çizgi parçanın üstünde durur, model çevrilince onunla gider */
+  const imler = [["kart", [18.5, 5.4, 0], yaz("İşlemci", "Processor")], ["pil", [-18.5, 8.6, 0], yaz("180 mAh pil", "180 mAh battery")]].map(([p, at, ad]) => { const kap = document.createElement("div"), e = document.createElement("div"); kap.className = "im-yer"; e.className = "im"; e.textContent = ad; kap.setAttribute("aria-hidden", "true"); kap.append(e); gor.append(kap); return { p, at, kap, e }; });
+  function isaretle(o) {
+    const yer = o > 0.01 ? imler.map((q) => W.ekranda(q.p, q.at)) : null;
+    imler.forEach((q, i) => { st(q.e, "opacity", o > 0.01 ? o.toFixed(3) : "0"); if (!yer) return; st(q.kap, "transform", `translate3d(${yer[i][0].toFixed(1)}px,${yer[i][1].toFixed(1)}px,0)`); q.e.classList.toggle("sol", yer[i][0] < yer[1 - i][0]); });
+  }
   function sahnele(t, dt) {
     const [y, cik] = yazilar(t);
     if (W && cik > 0.002) {
@@ -372,6 +378,7 @@
       W.cam.zoom = 1;   // aynı kamera küçük tuvalleri de çizer
       st(tuval, "opacity", (cik * solma).toFixed(3));
       if (y > 0) [S.cx, S.cy] = W.ekranda("yama", [-34, 1, 0]);
+      isaretle(yum(0.86, 1, G.a) * cik * solma);
       sahne.classList.add("hazir");
     } else if (!W) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; }
     izler(W ? (M.kilit ? y : 1 - yum(0.06, 0.5, t)) * yum(0.35, 0.95, acilis) : 0);
