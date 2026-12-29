@@ -357,15 +357,15 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     }
     { const h = clamp((s.b - 0.84) / 0.16, 0, 1); isik("kordon").value = s.B * yumusa(0, 0.2, h); kordon.visible = yuksuk.visible = h > 0 && s.B > 0.004; kordon.castShadow = yuksuk.castShadow = s.B > 0.5; kordon.geometry.setDrawRange(0, Math.floor(h * (KN - 1)) * KR * 6); yuksuk.visible &&= h > 0.98; }
     // Myola Dot
-    dot.visible = s.D > 0.004; isik("dot").value = s.D * (1 - yumusa(40, 84, s.m)); isik("yama").value = s.D * (1 - yumusa(10, 66, s.y0));   // aşağı inen yama kadrajın kenarına varmadan söner
+    dot.visible = s.D > 0.004; isik("dot").value = s.D * (s.mo ?? 1) * (1 - yumusa(40, 84, s.m)); isik("yama").value = s.D * (1 - yumusa(10, 66, s.y0));   // aşağı inen yama kadrajın kenarına varmadan söner
    
     if (dot.visible) {
       dot.position.copy(dot.userData.yer).addScaledVector(dot.userData.n, s.u * 130); dot.position.x += s.u * 60; dot.position.y -= s.u * 40;
       if (eskiC === null || Math.abs(s.c - eskiC) > 0.0005) { eskiC = s.c; for (const [g, A, B, M, N] of egri) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.array.length; i++) { p.array[i] = A[i] + (B[i] - A[i]) * s.c; n.array[i] = M[i] + (N[i] - M[i]) * s.c; } p.needsUpdate = n.needsUpdate = true; } }
       const nefes = Math.sin(zaman * 1.1), sal = nefes * 0.5 * clamp(s.m / 12 + s.a, 0, 1), m = s.m > 14 ? 14 + (s.m - 14) ** 2 / 112 : s.m, y0 = s.y0 ** 2 / 130;
-      modul.position.set(0, m + sal, 0); modul.rotation.set(-s.t * RAD, 0, s.t * 0.12 * RAD); modul.visible = s.m < 80; temasi.value = 1 - yumusa(0, 16, m);
+      modul.position.set(0, m + sal, 0); modul.rotation.set(-s.t * RAD, 0, s.t * 0.12 * RAD); modul.visible = s.m < 80 && (s.mo ?? 1) > 0.004; temasi.value = 1 - yumusa(0, 16, m);
       for (const n in AYRIK) parca[n].position.y = s.a * AYRIK[n] * (1 + nefes * 0.02);
-      const ic = s.m > 0.05 || s.a > 0.005; for (const n of ["ayak", "kart", "pil"]) parca[n].visible = ic && (n === "ayak" || s.m < 40);   // yarı saydam kabuğun içinden kart görünmez
+      const ic = s.m > 0.05 || s.a > 0.005; for (const n of ["ayak", "kart", "pil"]) parca[n].visible = ic && (n === "ayak" || s.m < 40 || s.a > 0.5);   // yarı saydam kabuğun içinden kart görünmez
       for (const n of ["yama", "citcit"]) { parca[n].position.y = -y0; parca[n].visible = s.y0 < 125; }
       parca.citcit.visible &&= ic;
       const tek = s.yalniz || null; if (tek) for (const n of [...Object.keys(AYRIK), "yama", "citcit"]) parca[n].visible = n === tek;

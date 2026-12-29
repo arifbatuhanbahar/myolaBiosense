@@ -214,7 +214,7 @@ footer{padding-block:28px;font-size:15px}
 .ana .btn{background:#fff;color:#221a24;padding:16px 30px;border-radius:12px}@media(hover:hover){.ana .btn:hover{background:var(--pink);color:#221a24}}
 
 /* Film: tek sabit sahne. --adim iki yazı arası, ekran yüksekliğinin yüzdesi (sahne.js okur) */
-.giris{--adim:88;height:calc((100 + 13.95*var(--adim))*1vh);height:calc((100 + 13.95*var(--adim))*1svh);padding:0}
+.giris{--adim:88;height:calc((100 + 12.9*var(--adim))*1vh);height:calc((100 + 12.9*var(--adim))*1svh);padding:0}
 .sahne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .isilti{position:absolute;inset:0;pointer-events:none;background:radial-gradient(34% 60% at 44% 40%,#f5b5be12,#f5b5be00 70%),radial-gradient(34% 62% at 92% 44%,#5b82ff1c,#5b82ff00 72%),radial-gradient(46% 66% at 67% 47%,#26242b 0,#201e25 24%,#16151a 55%,#0c0b0d 100%)}
 #iz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -438,8 +438,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}a,button,canvas,input{-
   .ana .btn:active,.ana form button:active,#calis.on{transform:none}
 }
 /* Tek yazılı düzen: duraklar arası tekerlek hamlesinden uzundur; dokunmatikte parmak sahneyi sürdüğü için kısadır (sahne.js). Son yazıdan sonra kısa pay */
-@media(pointer:coarse),(max-aspect-ratio:9/10){.giris{--adim:400;height:calc(100vh + 12.03*var(--adim)*1vh);height:calc(100svh + 12.03*var(--adim)*1svh)}}
-@media(pointer:coarse){.giris{--adim:100;height:calc(100vh + 7.03*var(--adim)*1vh);height:calc(100svh + 7.03*var(--adim)*1svh)}}
+@media(pointer:coarse),(max-aspect-ratio:9/10){.giris{--adim:400;height:calc(100vh + 10.98*var(--adim)*1vh);height:calc(100svh + 10.98*var(--adim)*1svh)}}
+@media(pointer:coarse){.giris{--adim:100;height:calc(100vh + 8.03*var(--adim)*1vh);height:calc(100svh + 8.03*var(--adim)*1svh)}}
 /* Yan çevrilmiş telefon: yazı menünün altında kalmaz, her yazıya parmakla bir kaydırışlık yer düşer */
 @media(pointer:coarse) and (max-height:500px) and (min-aspect-ratio:9/10){.giris{--adim:200}}
 @media(max-height:500px) and (min-aspect-ratio:9/10){.gosterge{--ara:40px;right:4px}.sahne .beat{padding-top:56px}.g-yazi h1{font-size:min(4.6vw,9svh)}.g-yazi .lead{font-size:clamp(13px,4.2svh,16px);max-width:36vw}.g-yazi .btn{padding-block:10px}.sahne .beat>div{width:38vw}.sahne .beat h2{font-size:min(3.6vw,8.4svh)}.sahne .beat p{font-size:clamp(13px,4svh,16px);line-height:1.4;margin-top:2.6svh}.sahne .beat .durum{font-size:clamp(12px,3.5svh,14px);padding-top:2.4svh}.sahne .beat .not{font-size:12px;margin-top:2.4svh}.sahne .beat .btn{padding-block:10px}.sahne .odul{margin-top:3svh;gap:8px}.sahne .odul li{font-size:14px;padding-top:8px}.sahne .odul b{font-size:34px}}

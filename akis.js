@@ -9,7 +9,7 @@
   let lenis;
   const kaydirma = () => {
     lenis?.destroy();
-    Myola.lenis = lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95 }) : null;
+    Myola.lenis = lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95, virtualScroll: (v) => { if (v.event.type === "wheel" && !v.event.ctrlKey && Myola.hamle) v.deltaY = Myola.hamle(v.deltaY, lenis.targetScroll, v.event.timeStamp); } }) : null;
   };
   kaydirma(); still.addEventListener("change", kaydirma);
   const parmak = matchMedia("(pointer:coarse)");   // dokunmatikte yazılarda durulur (style.css), kaydırmayı tarayıcı yürütür
@@ -177,7 +177,7 @@
     const bag = [...menu.querySelectorAll('nav a[href^="#"]')].map((e) => [e, document.querySelector(e.getAttribute("href"))]).filter((q) => q[1]);
     const isik = document.querySelector("main .aydin");
     let eskiKim = null, son = scrollY, sakli = false, sahneli = false, isikta = false, isikUst = 1e9;
-    const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); bag.sort((p, q) => p[2] - q[2]); };
+    const yerler = () => { if (isik) isikUst = ust(isik) + 0.4 * vh; for (const q of bag) { q[1] = document.querySelector(q[0].getAttribute("href")) || q[1]; q[2] = Myola.durakY?.(q[1]) ?? ust(q[1].querySelector("h2") || q[1]); } bag.sort((p, q) => p[2] - q[2]); };
     // en üstte tek satırlık menü tam menüye sıçramadan açılır: bağlantılar eski yerinden kayar, logo ve dil belirir
     const ac = () => {
       if (!menu.classList.contains("kisa")) return;

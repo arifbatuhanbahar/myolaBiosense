@@ -7,7 +7,7 @@
   const tall = matchMedia("(max-aspect-ratio:9/10)"), dokunma = matchMedia("(pointer:coarse),(max-aspect-ratio:9/10)");   // style.css ile aynı koşullar
 
   const bolum = $("ust"), sahne = $("sahneGiris"), gor = $("gor"), tuval = $("uzay"), isilti = $("isilti"), iz = $("iz"), yazi = $("gYazi"), alt = $("gAlt"), ipucu = sahne.querySelector(".ipucu");
-  // telefonda kısa anlatım: ayrıntı yazıları (.uzun) ve kamera durakları atlanır
+  // telefonda kısa anlatım: ayrıntı yazıları (.uzun) ve kamera durakları atlanır. Sıra, bir kaydırış tek değişim olacak biçimdedir: Dot kola oturur, ortez takılır, ortez gider, Dot koldan ayrılır, modül kalkar ...
   const kisaAnlatim = matchMedia("(pointer:coarse)").matches; if (kisaAnlatim) sahne.querySelectorAll(".beat.uzun").forEach((e) => e.remove());
   const beats = [...sahne.querySelectorAll(".beat")].map((el) => ({ el, ic: el.firstElementChild, t: +el.dataset.t }));
 
@@ -17,22 +17,21 @@
   const TEMEL = { th: 78, b: 0, B: 1, K: 0, D: 1, u: 0, c: 0, m: 0, t: 0, a: 0, y0: 0, k: 0, l: 0 };
   const DURAK = [
     { n: 0, f: "D", x: -4, y: 4, z: 0, az: 28, el: 32, d: 196, g: 88 },
-    { n: 0.95, f: "K", x: 62, y: 104, z: 20, az: 24, el: 8, d: 860, g: 400, K: 1, c: 1 },
+    { n: 0.95, f: "K", x: 50, y: 112, z: 22, az: 30, el: 9, d: 620, g: 290, K: 1, c: 1, k: 0.6, l: 0.8 },
     { n: 2.05, f: "K", x: 66, y: 98, z: 24, az: -16, el: 7, d: 850, g: 400, K: 1, c: 1, b: 1, D: 0, u: 1 },
     { n: 3, f: "K", x: 34, y: 88, z: 4, az: 52, el: 7, d: 470, g: 210, K: 1, c: 1, b: 1, D: 0, u: 1, th: 64 },
     { n: 3.95, f: "K", x: 14, y: 82, z: 58, az: -24, el: 9, d: 460, g: 190, K: 1, c: 1, b: 1, D: 0, u: 1, th: 70 },
     { n: 4.95, f: "K", x: 58, y: 52, z: 40, az: 6, el: 5, d: 640, g: 270, K: 1, c: 1, b: 1, D: 0, u: 1, th: 100 },
     { n: 6.1, f: "K", x: 58, y: 100, z: 20, az: 30, el: 9, d: 780, g: 380, K: 1, c: 1 },
-    { n: 7.15, f: "K", x: 40, y: 122, z: 26, az: 46, el: 12, d: 400, g: 170, K: 0.85, c: 1, k: 0.6, l: 0.8 },
-    { n: 8.2, f: "D", x: 0, y: 5, z: 0, az: 30, el: 29, d: 196, g: 86 },
-    { n: 9.15, f: "D", x: 0, y: 23, z: 0, az: -14, el: 14, d: 232, g: 96, m: 33, t: 64 },
-    { n: 10.1, f: "D", x: -4, y: 2, z: 0, az: 38, el: 29, d: 184, g: 82, m: 122, t: 20, k: 1 },
-    { n: 11.05, f: "D", x: -15, y: 1, z: 1, az: 70, el: 46, d: 150, g: 98, m: 132, l: 1 },
-    { n: 12.05, f: "D", x: 0, y: 45, z: 0, az: -34, el: 24, d: 280, g: 80, m: 14, a: 1, y0: 130 },
-    { n: 13.05, f: "D", x: 0, y: 5, z: 0, az: 28, el: 33, d: 206, g: 88 },
-  ].filter((s) => !kisaAnlatim || s.n < 2 || beats.some((b) => Math.abs(b.t - s.n) < 0.01));
+    { n: 7.15, f: "D", x: 0, y: 5, z: 0, az: 30, el: 29, d: 196, g: 86 },
+    { n: 8.1, f: "D", x: 0, y: 23, z: 0, az: -14, el: 14, d: 232, g: 96, m: 33, t: 64 },
+    { n: 9.05, f: "D", x: -4, y: 2, z: 0, az: 38, el: 29, d: 184, g: 82, m: 122, t: 20, k: 1 },
+    { n: 10, f: "D", x: -15, y: 1, z: 1, az: 70, el: 46, d: 176, g: 98, m: 132, l: 1 },
+    { n: 11, f: "D", x: 0, y: 45, z: 0, az: -34, el: 24, d: 280, g: 80, m: 14, a: 1, y0: 130 },
+    { n: 12, f: "D", x: 0, y: 5, z: 0, az: 28, el: 33, d: 206, g: 88 },
+  ].filter((s) => !kisaAnlatim || !s.n || beats.some((b) => Math.abs(b.t - s.n) < 0.01));
   // telefonda kamera bir kaydırışta en çok 55 derece kadar döner: büyük dönüşler küçük ekranda sert duruyordu
-  if (kisaAnlatim) for (const s of DURAK) s.az = { 9.15: 0, 11.05: 38, 12.05: -14 }[s.n] ?? s.az;
+  if (kisaAnlatim) for (const s of DURAK) Object.assign(s, { 2.05: { az: -8 }, 8.1: { az: 0 }, 10: { az: 38 }, 11: { az: -14 } }[s.n]);
   // an -> durak sırası: kamera yazıların önünde yavaşlar
   const sira = (t) => {
     const s = DURAK, son = s.length - 1;
@@ -121,7 +120,7 @@
 
 
   /* Kaydırma */
-  const SONAN = 13.45, duraklar = [0, ...beats.map((b) => b.t)];
+  const SONAN = 12.4, duraklar = [0, ...beats.map((b) => b.t)];
   /* Dokunmatikte sahne, iPhone'un alttan kaydırma hareketi gibi davranır. Yer (q) parmağı birebir izler. Parmak kalkınca varılacak yazı, yer ile parmağın hızından kestirilir;
      yay o hızı devralıp oraya oturur. Hareket sürerken yeniden dokunulursa sahne olduğu yerde tutulur ve oradan sürer. Bir hareket en çok bir yazı ilerletir.
      3B bölümünün içinde parmak sayfayı değil sahneyi sürer (touchmove'da preventDefault). Sayfa da savrulsaydı, savrulma bitmeden gelen dokunuşu iPhone siteye hiç bildirmez,
@@ -242,6 +241,16 @@
     if (t - duraklar[i] < 0.33 || duraklar[i + 1] - t < 0.33) return;
     teker = -1e9; Myola.git?.(M.ust + duraklar[tekerYon > 0 ? i + 1 : i] * M.adim);
   }
+  /* Bir savuruş bir yazı ilerletir: dokunmatik yüzeyin uzun süren kayması sıradaki yazıda durur, üç sahne birden geçmez. Tekerlek çevrilmeye devam ederse kısa bir duruştan sonra sıradakine geçer. */
+  const hamle = { son: -1e9, yon: 0, boy: 0, sinir: null, varis: 0 };
+  Myola.hamle = (fark, yer, n) => {
+    if (!M || M.kilit || still.matches || !fark) return fark;
+    const yon = Math.sign(fark), t = (yer - M.ust) / M.adim, h = hamle, yeni = n - h.son > 180 || yon !== h.yon || (h.varis && Math.abs(fark) > 40 && (n - h.varis > 700 || (n - h.varis > 200 && Math.abs(fark) > h.boy * 1.7)));
+    if (yeni) { const s = t < -0.01 || t > duraklar[SONK] + 0.01 ? undefined : yon > 0 ? duraklar.find((d) => d > t + 0.12) : duraklar.findLast((d) => d < t - 0.12); h.sinir = s === undefined ? null : M.ust + s * M.adim; h.varis = 0; }
+    h.son = n; h.yon = yon; h.boy = Math.abs(fark);
+    if (h.sinir === null || (h.sinir - yer - fark) * yon > 0) return fark;
+    h.varis ||= n; return h.sinir - yer;
+  };
   const an = () => {
     if (!M) olc();
     if (!M.kilit) return Math.max(0, (scrollY - M.ust) / M.adim);
@@ -380,9 +389,9 @@
       const bosluk = 0.71 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
       if (M.dar && y > 0) d *= 1 + y * 0.34 * Math.max(0, Math.abs(Math.sin(((28 - don.x) * Math.PI) / 180)) - 0.47) / 0.53;   // uzun kenarı bize dönünce boyu büyür, biraz uzaklaşır
       if (M.kilit) d *= 1 + 0.09 * Math.sin(Math.PI * kilit.q.x) ** 2;   // geçişte cisim biraz geri çekilir, durakta öne gelip oturur
-      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) { G.D = kisaAnlatim ? yum(0.35, 0.85, G.D) : yum(0.78, 1, G.D); if (kisaAnlatim) G.u = 0; }   // telefonda Dot kolun üstündeyken söner, havada durmaz
-      if (kisaAnlatim) { G.B = yum(0, 0.7, G.b); G.b = 1; }   // telefonda ortez parça parça değil, tek cisim olarak gelir ve gider
-      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.36, 1, f); }   // yama inerken modül kadraja erken girer, sahne boş kalmaz
+      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) { G.D = yum(0.35, 0.85, G.D); G.u = 0; }   // Dot kolun üstündeyken söner, havada durmaz
+      G.B = yum(0, 0.7, G.b); G.b = 1;   // ortez parça parça değil, tek cisim olarak gelir ve gider
+      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.36, 1, f); G.mo = 1; if (t < 11) { G.a = 1; G.m = 14 - 45 * (1 - f); G.mo = yum(0.32, 0.8, f); } } else G.mo = 1;   // yama giderken modül açılmış hâliyle tek parça gelir
         // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
       W.ayarla(G, still.matches ? 1.4 : zaman);
       const olcek = Math.min(1 - M.ilkPay, en_ / kare.oran);
@@ -392,7 +401,7 @@
       W.cam.zoom = 1;   // aynı kamera küçük tuvalleri de çizer
       st(tuval, "opacity", (cik * solma).toFixed(3));
       if (y > 0) [S.cx, S.cy] = W.ekranda("yama", [-34, 1, 0]);
-      isaretle(yum(0.86, 1, G.a) * cik * solma);
+      isaretle(yum(0.86, 1, G.a) * yum(0.6, 1, G.mo) * cik * solma);
       sahne.classList.add("hazir");
     } else if (!W) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; }
     izler(W ? (M.kilit ? 1 - yum(0.03, 0.26, kilit.q.x) : 1 - yum(0.06, 0.5, t)) * yum(0.35, 0.95, acilis) : 0);
@@ -413,7 +422,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=12");
+      const uzay = await import("./uzay.js?v=13");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
