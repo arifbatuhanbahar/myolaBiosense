@@ -7,6 +7,8 @@
   const tall = matchMedia("(max-aspect-ratio:9/10)"), dokunma = matchMedia("(pointer:coarse),(max-aspect-ratio:9/10)");   // style.css ile aynı koşullar
 
   const bolum = $("ust"), sahne = $("sahneGiris"), gor = $("gor"), tuval = $("uzay"), isilti = $("isilti"), iz = $("iz"), yazi = $("gYazi"), alt = $("gAlt"), ipucu = sahne.querySelector(".ipucu");
+  // telefonda kısa anlatım: ayrıntı yazıları (.uzun) ve kamera durakları atlanır
+  const kisaAnlatim = matchMedia("(pointer:coarse)").matches; if (kisaAnlatim) sahne.querySelectorAll(".beat.uzun").forEach((e) => e.remove());
   const beats = [...sahne.querySelectorAll(".beat")].map((el) => ({ el, ic: el.firstElementChild, t: +el.dataset.t }));
 
   /* Duraklar. n: an; f: "D" cihazın, "K" kolun düzlemi; x y z: bakılan nokta (mm); az el: kameranın yönü (derece); d: uzaklık; g: dik ekranda sığacak genişlik (mm)
@@ -23,12 +25,12 @@
     { n: 6.1, f: "K", x: 58, y: 100, z: 20, az: 30, el: 9, d: 780, g: 380, K: 1, c: 1 },
     { n: 7.15, f: "K", x: 40, y: 122, z: 26, az: 46, el: 12, d: 400, g: 170, K: 0.85, c: 1, k: 0.6, l: 0.8 },
     { n: 8.2, f: "D", x: 0, y: 5, z: 0, az: 30, el: 29, d: 196, g: 86 },
-    { n: 9.15, f: "D", x: 0, y: 23, z: 0, az: -14, el: 14, d: 232, g: 84, m: 33, t: 64 },
+    { n: 9.15, f: "D", x: 0, y: 23, z: 0, az: -14, el: 14, d: 232, g: 96, m: 33, t: 64 },
     { n: 10.1, f: "D", x: -4, y: 2, z: 0, az: 38, el: 29, d: 184, g: 82, m: 122, t: 20, k: 1 },
     { n: 11.05, f: "D", x: -15, y: 1, z: 1, az: 70, el: 46, d: 150, g: 52, m: 132, l: 1 },
-    { n: 12.05, f: "D", x: 0, y: 38, z: 0, az: -34, el: 24, d: 256, g: 76, m: 14, a: 1, y0: 130 },
+    { n: 12.05, f: "D", x: 0, y: 41, z: 0, az: -34, el: 24, d: 274, g: 80, m: 14, a: 1, y0: 130 },
     { n: 13.05, f: "D", x: 0, y: 5, z: 0, az: 28, el: 33, d: 206, g: 88 },
-  ];
+  ].filter((s) => !kisaAnlatim || s.n < 2 || beats.some((b) => Math.abs(b.t - s.n) < 0.01));
   // an -> durak sırası: kamera yazıların önünde yavaşlar
   const sira = (t) => {
     const s = DURAK, son = s.length - 1;
@@ -87,7 +89,7 @@
     // geniş ekranda izler, üst menüyle başlık arasındaki boşluğa sığar
     const bas = 74, yuk0 = M.yazi - 14 - bas; if (!S.dar && yuk0 < 80) return;   // yan çevrilmiş telefonda izlere yer yok
     const uc = (S.dar ? S.w : S.cx) * r, egim = (S.dar ? 0 : S.w * 0.2) * r;
-    const y0 = (S.dar ? S.h * 0.84 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.056 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.985 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.034 * S.h : yuk0 * 0.17) * r;
+    const y0 = (S.dar ? S.h * 0.79 : bas + yuk0 * 0.4) * r, a = (S.dar ? 0.056 * S.h : Math.min(yuk0 * 0.27, S.h * 0.12)) * r, y1 = (S.dar ? S.h * 0.945 : bas + yuk0 * 0.97) * r, b = (S.dar ? 0.034 * S.h : yuk0 * 0.17) * r;
     const off = (n / ((SPAN * 1000) / sutun)) * 1.5 * r, x = (i, len) => uc - (len - 1 - i) * 1.5 * r - off;
     // izler cihazın hizasından çıkar, sola giderken yerine oturur
     const in_ = (q, y) => { if (!egim) return 0; const f = clamp(1 - (uc - q) / egim, 0, 1); return f * f * (3 - 2 * f) * (S.cy * r - y); }, dar = (q) => (egim ? 1 - 0.75 * clamp(1 - (uc - q) / egim, 0, 1) : 1);

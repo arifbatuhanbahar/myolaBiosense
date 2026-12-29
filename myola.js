@@ -166,7 +166,8 @@
       g.strokeStyle = BLUE; g.lineWidth = 2.6 * r; cizgi(SPAN, cut); g.stroke();
       if (cut > 4) { g.setLineDash([1, 7 * r]); cizgi(cut, 0); g.stroke(); g.setLineDash([]); }
       g.fillStyle = "#fff"; g.beginPath(); g.arc(x(cut), Y(cut), 6.5 * r, 0, 7); g.fill(); g.fillStyle = BLUE; g.beginPath(); g.arc(x(cut), Y(cut), 4.4 * r, 0, 7); g.fill();
-      yazi(shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured"), 0, y2, BLUE, "left", 600);
+      const ad = shift > 0.5 ? yaz("Ter laktatı, zamanı düzeltilmiş", "Sweat lactate, time corrected") : yaz("Ter laktatı, ölçüldüğü anda", "Sweat lactate, as measured");
+      yazi(ad, 0, y2, BLUE, "left", 600);
       if (cut > 60 && shift > 0.98 && !dar) yazi(yaz("öngörü", "forecast"), W, y2, "#221a24d0", "right");
       // gecikme ölçüsü: kasın durduğu an ile ter laktatının tepesi arası
       const olcu = setler.filter(([, b, acik]) => !acik && b >= kalan && b < SPAN * 0.94).at(-1);
@@ -174,7 +175,7 @@
         const a = x(olcu[1]), b = x(olcu[1] - kalan), y = tepe - fs * 0.35, m = `${Math.round(kalan / 60)} ${yaz("dk", "min")}`;
         g.globalAlpha = Math.min(1, (kalan - 45) / 60); g.strokeStyle = "#221a24"; g.lineWidth = 1.5 * r;
         g.beginPath(); g.moveTo(a, y - 5 * r); g.lineTo(a, y + 5 * r); g.moveTo(b, y - 5 * r); g.lineTo(b, y + 5 * r); g.moveTo(a, y); g.lineTo(b, y); g.stroke();
-        g.setLineDash([2 * r, 4 * r]); g.strokeStyle = "#221a2466"; g.beginPath(); g.moveTo(a, orta); g.lineTo(a, y - 7 * r); g.moveTo(b, y + 8 * r); g.lineTo(b, Y(olcu[1] - kalan) - 6 * r); g.stroke(); g.setLineDash([]);
+        g.setLineDash([2 * r, 4 * r]); g.strokeStyle = "#221a2466"; g.beginPath(); g.moveTo(a, orta); if (a < g.measureText(ad).width + 8 * r) { g.lineTo(a, y2 - fs * 1.1); g.moveTo(a, y2 + fs * 0.4); } g.lineTo(a, y - 7 * r); g.moveTo(b, y + 8 * r); g.lineTo(b, Y(olcu[1] - kalan) - 6 * r); g.stroke(); g.setLineDash([]);
         g.font = `600 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`;
         const en = g.measureText(m).width, c = (a + b) / 2;
         if (en + 14 * r < b - a) { g.fillStyle = "#fff"; g.fillRect(c - en / 2 - 6 * r, y - fs * 0.7, en + 12 * r, fs * 1.4); yazi(m, c, y + fs * 0.34, "#221a24", "center", 600); }
@@ -193,12 +194,12 @@
       else { bitis = Math.max(touched, basildi + 1500); birakti = simdi; }
       ayarla();
     };
-    hold.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); hold.focus({ preventScroll: true }); try { hold.setPointerCapture(e.pointerId); } catch { /* yakalama desteklenmiyorsa pencere olayları yeter */ } press(true); });
+    hold.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); hold.classList.toggle("dokunus", e.pointerType === "touch"); hold.focus({ preventScroll: true }); try { hold.setPointerCapture(e.pointerId); } catch { /* yakalama desteklenmiyorsa pencere olayları yeter */ } press(true); });
     for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => press(false));
     hold.addEventListener("lostpointercapture", () => press(false));
     hold.addEventListener("blur", () => press(false)); addEventListener("blur", () => press(false));
     hold.addEventListener("contextmenu", (e) => e.preventDefault());
-    hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(true); } });
+    hold.addEventListener("keydown", (e) => { hold.classList.remove("dokunus"); if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(true); } });
     hold.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") press(false); });
     let fixed = false;
     fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); ayarla(); });
