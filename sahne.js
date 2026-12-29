@@ -55,7 +55,7 @@
   const yatayKare = { az: 3.9, el: 1.52, d: 196.4, oran: 1920 / 1080, y: 0.01 };
   const dikKare = { az: 6.92, el: 1.74, d: 198.4, oran: 975 / 1015, y: -0.01 };
   const yayla = (s, to, dt, tepki) => { const w = (2 * Math.PI) / tepki, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; for (let i = 0; i < n; i++) { s.v += ((to - s.x) * w * w - 2 * SONUM * w * s.v) * h; s.x += s.v * h; } };
-  let acilis = 0, W = null, S = {}, durak = 0, solma = 1, effort = 0, zaman = 0, bakis = { x: 0, v: 0 }, bakisY = { x: 0, v: 0 }, faX = 0, faY = 0, sakin = 0, onceki = "";
+  let acilis = 0, izAc = 0, W = null, S = {}, durak = 0, solma = 1, effort = 0, zaman = 0, bakis = { x: 0, v: 0 }, bakisY = { x: 0, v: 0 }, faX = 0, faY = 0, sakin = 0, onceki = "";
 
   // Ölçüler yalnızca boyut değişince okunur
   let M = null;
@@ -83,6 +83,8 @@
     while (ter.length > room) ter.shift();
     sutun = need;
   }
+  // 3B yüklenmeden önce izler, hazır görseldeki cihazın ucuna bağlanır
+  function cihazYeri() { const o = Math.min(M.w / 1920, M.h / 1080); S.cx = 0.67 * (M.w - 1920 * o) + 1004.4 * o; S.cy = 0.5 * (M.h - 1080 * o) + 460 * o; }
   function izler(sol) {
     const r = Math.min(ratio(), 2), w = Math.round(S.w * r), h = Math.round(S.h * r), g = iz.getContext("2d");
     if (iz.width !== w || iz.height !== h) { iz.width = w; iz.height = h; }
@@ -129,7 +131,7 @@
   const ESIK = 0.6;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
   const esigiGecti = (d) => Math.abs(d) >= ESIK - 1e-9;
   const CABUK = 0.6;    // çabuk kaydırışta, bırakılan hızla gidilecek yolun geçiren payı (ESIK'ten bağımsız)
-  const YOL = 0.7;      // bir yazılık yol, ekran boyunun oranı: kısa bir savuruşta geçişin yarısından azı parmaktayken olur, gerisini yay taşır
+  const YOL = 0.58;      // bir yazılık yol, ekran boyunun oranı: kısa bir savuruşta geçişin yarısından azı parmaktayken olur, gerisini yay taşır
   const KARAR = YOL / 0.5;   // ESIK ve CABUK yarım ekranlık yola göre seçildi: gereken parmak yolu (piksel) YOL değişince aynı kalsın
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   // iPhone yayı: model ve yazı parmağa birebir bağlıdır. Bırakınca aynı hızla sürer, çok az taşıp yerine oturur.
@@ -229,25 +231,22 @@
   addEventListener("wheel", (e) => { if (e.ctrlKey || !e.deltaY) return; teker = performance.now(); tekerYon = Math.sign(e.deltaY); }, { passive: true });
   function tamamla() {
     const n = performance.now();
-    if (!M || M.kilit || still.matches || tut || n - kilit.an < 160 || n - teker < 260 || n - teker > 2500) return;
-    const t = (scrollY - M.ust) / M.adim; if (t <= 0 || t >= duraklar[SONK]) return;
+    if (!M || M.kilit || still.matches || tut || n - kilit.an < 160 || n - teker < 170 || n - teker > 2500) return;
+    const t = ((Myola.lenis?.targetScroll ?? scrollY) - M.ust) / M.adim; if (t <= 0 || t >= duraklar[SONK]) return;
     let i = 0; while (t >= duraklar[i + 1]) i++;
-    if (!i) {
-      const pay = t / duraklar[1];
-      if (pay <= ilkBas || pay >= ilkSon) return;
-      teker = -1e9; Myola.git?.(M.ust + (tekerYon > 0 ? ilkSon : ilkBas) * duraklar[1] * M.adim);
-      return;
-    }
-    if (t - duraklar[i] < 0.33 || duraklar[i + 1] - t < 0.33) return;
-    teker = -1e9; Myola.git?.(M.ust + duraklar[tekerYon > 0 ? i + 1 : i] * M.adim);
+    const ileri = t - duraklar[i], geri = duraklar[i + 1] - t; if (Math.min(ileri, geri) < 0.015) return;
+    teker = -1e9; Myola.git?.(M.ust + duraklar[tekerYon > 0 ? (ileri > 0.07 ? i + 1 : i) : geri > 0.07 ? i : i + 1] * M.adim);
   }
   /* Bir savuruş bir yazı ilerletir: dokunmatik yüzeyin uzun süren kayması sıradaki yazıda durur, üç sahne birden geçmez. Tekerlek çevrilmeye devam ederse kısa bir duruştan sonra sıradakine geçer. */
-  const hamle = { son: -1e9, yon: 0, boy: 0, sinir: null, varis: 0 };
+  const hamle = { son: -1e9, yon: 0, boy: 0, tepe: 0, dip: 0, sinir: null, varis: 0 };
   Myola.hamle = (fark, yer, n) => {
     if (!M || M.kilit || still.matches || !fark) return fark;
-    const yon = Math.sign(fark), t = (yer - M.ust) / M.adim, h = hamle, yeni = n - h.son > 180 || yon !== h.yon || (h.varis && Math.abs(fark) > 40 && (n - h.varis > 700 || (n - h.varis > 200 && Math.abs(fark) > h.boy * 1.7)));
-    if (yeni) { const s = t < -0.01 || t > duraklar[SONK] + 0.01 ? undefined : yon > 0 ? duraklar.find((d) => d > t + 0.12) : duraklar.findLast((d) => d < t - 0.12); h.sinir = s === undefined ? null : M.ust + s * M.adim; h.varis = 0; }
-    h.son = n; h.yon = yon; h.boy = Math.abs(fark);
+    const yon = Math.sign(fark), t = (yer - M.ust) / M.adim, h = hamle, b = Math.abs(fark),
+      ayni = yon === h.yon && h.sinir !== null && n - h.son < 450 && b > 40 && Math.abs(b - h.boy) < 0.2 * h.boy && Math.abs(yer - scrollY) > 0.12 * M.adim,   // seyrek çevrilen tekerleğin dişleri, sahne yoldayken aynı hamledir
+      // duraktan sonra: sönen kuyruk sayılmaz; belirgin yeni bir itiş ya da aynı hızla dönmeye devam eden tekerlek sıradakine geçirir
+      yeni = yon !== h.yon || (n - h.son > 180 && !ayni) || (h.varis && b > 40 && ((n - h.varis > 700 && b > 0.8 * h.tepe) || (n - h.varis > 200 && b > 2 * h.dip)));
+    if (yeni) { const s = t < -0.01 || t > duraklar[SONK] + 0.01 ? undefined : yon > 0 ? duraklar.find((d) => d > t + 0.12) : duraklar.findLast((d) => d < t - 0.12); h.sinir = s === undefined ? null : M.ust + s * M.adim; h.varis = 0; h.tepe = b; h.dip = b; }
+    h.son = n; h.yon = yon; h.boy = b; h.tepe = Math.max(h.tepe, b); h.dip = h.varis ? Math.min(h.dip, b) : b;
     if (h.sinir === null || (h.sinir - yer - fark) * yon > 0) return fark;
     h.varis ||= n; return h.sinir - yer;
   };
@@ -271,7 +270,7 @@
     if (M.kilit) {   // tek yazı: parmakla birlikte gider, sıradaki aynı yoldan gelir
       // Dik telefonda yazılar alt alta dizili bir sayfa gibidir: parmak ne kadar giderse yazı o kadar gider, giden yazı 3B alanın altına kayar. Yan tutulunca yazı modelin yanındadır, kısa yolda sönerek değişir.
       const aralik = M.dar ? YOL * M.boy : 90;
-      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.28, 0.92, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * aralik).toFixed(1)}px,0)`); return o; };
+      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.36, 1, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * aralik).toFixed(1)}px,0)`); return o; };
       const y = tek(yazi, 0); yazi.classList.toggle("gitti", y < 0.5); st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3));
       etkin(0, y > 0.5);
       beats.forEach((b, i) => etkin(i + 1, tek(b.ic, i + 1) > 0.5));
@@ -391,7 +390,7 @@
       if (M.kilit) d *= 1 + 0.09 * Math.sin(Math.PI * kilit.q.x) ** 2;   // geçişte cisim biraz geri çekilir, durakta öne gelip oturur
       G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) { G.D = yum(0.35, 0.85, G.D); G.u = 0; }   // Dot kolun üstündeyken söner, havada durmaz
       G.B = yum(0, 0.7, G.b); G.b = 1;   // ortez parça parça değil, tek cisim olarak gelir ve gider
-      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.36, 1, f); G.mo = 1; if (t < 11) { G.a = 1; G.m = 14 - 45 * (1 - f); G.mo = yum(0.32, 0.8, f); } } else G.mo = 1;   // yama giderken modül açılmış hâliyle tek parça gelir
+      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.36, 1, f); G.mo = 1; G.yp = G.yo = undefined; if (t < 11) { G.a = 1; G.m = 14 - 135 * (1 - f); G.mo = yum(0.12, 0.45, f); G.yp = 130 * f; G.yo = 1 - yum(0.4, 0.75, f); } } else { G.mo = 1; G.yp = G.yo = undefined; }   // yama yazıyla birlikte yukarı çıkar, modül açılmış hâliyle alttan gelir
         // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
       W.ayarla(G, still.matches ? 1.4 : zaman);
       const olcek = Math.min(1 - M.ilkPay, en_ / kare.oran);
@@ -401,10 +400,11 @@
       W.cam.zoom = 1;   // aynı kamera küçük tuvalleri de çizer
       st(tuval, "opacity", (cik * solma).toFixed(3));
       if (y > 0) [S.cx, S.cy] = W.ekranda("yama", [-34, 1, 0]);
-      isaretle(yum(0.86, 1, G.a) * yum(0.6, 1, G.mo) * cik * solma);
+      isaretle(yum(0.86, 1, G.a) * (G.yp === undefined ? 1 : yum(0.7, 1, G.yp / 130)) * cik * solma);
       sahne.classList.add("hazir");
-    } else if (!W) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; }
-    izler(W ? (M.kilit ? 1 - yum(0.03, 0.26, kilit.q.x) : 1 - yum(0.06, 0.5, t)) * yum(0.35, 0.95, acilis) : 0);
+    } else if (!W) { cihazYeri(); }
+    izAc = still.matches ? 1 : Math.min(1, izAc + dt / 0.5);   // sinyal modelin yüklenmesini beklemez
+    izler(sahne.classList.contains("yok") ? 0 : (M.kilit ? 1 - yum(0.03, 0.26, kilit.q.x) : 1 - yum(0.06, 0.5, t)) * yum(0, 1, izAc));
   }
 
   /* Ekran kartı yetişemiyorsa çözünürlük düşer, akıcılık korunur */
@@ -422,7 +422,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=13");
+      const uzay = await import("./uzay.js?v=14");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
@@ -447,7 +447,7 @@
   olc(); kilit.k = clamp(Math.round(yeri()), 0, SONK); kilit.q.x = kilit.k; durak = an();
   surdur = whileSeen(gor, (dt, t, once) => {
     if (!M) olc();
-    if (!sutun) { S.cx = M.w * 0.52; S.cy = M.h * 0.42; for (let s = 0; s < 32; s++) { effort = s % 12 < 6 ? 0.55 : 0.06; push(500); } }
+    if (!sutun) { cihazYeri(); for (let s = 0; s < 32; s++) { effort = s % 12 < 6 ? 0.55 : 0.06; push(500); } }
     akin.kare = performance.now(); hizala(); tamamla();
     if (M.kilit && !suruyor() && (!kilit.el || kilit.el.eksen === 2)) {
       const { q, k } = kilit, uzak = k - q.x; if (still.matches || Math.abs(uzak) > 2.5) { q.x = still.matches ? k : k - Math.sign(uzak) * 0.9; q.v = 0; }
