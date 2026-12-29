@@ -376,7 +376,8 @@ footer{padding-block:28px;font-size:15px}
 /* Myola Dot çerçevesiz durur: arkasında kenarı olmayan açık mavi bir ışık. Sayfayla birlikte kayar, kaydırdıkça açılıp kapanır (myola.js) */
 .aydin.aydin #yenilik .yan{display:flex;flex-direction:column;gap:clamp(20px,3svh,40px);margin-top:clamp(8px,2svh,28px)}
 .aydin.aydin #yenilik .vitrin{order:-1;position:relative;top:0;align-self:stretch;height:clamp(400px,60svh,680px);background:radial-gradient(closest-side,#d3ddff,#e2e9ff 38%,#f2f5ff 68%,#fff0)}.aydin.aydin #yenilik .vitrin canvas{height:100%;background:none}
-.aydin.aydin #yenilik .satirlar{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,3.4vw,64px)}.aydin.aydin #yenilik .satirlar>div{min-height:0;justify-content:flex-start;border-top:2px solid var(--cizgi);padding-top:22px;}
+.aydin.aydin #yenilik .satirlar{padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(28px,3.4vw,64px)}.aydin.aydin #yenilik .satirlar>div{min-height:0;justify-content:flex-start;border:0;padding-top:0}
+.aydin.aydin #yenilik .cizim{order:-1;margin:0 0 20px}.aydin.aydin #yenilik .cizim canvas{display:block;width:100%;height:clamp(96px,13svh,132px)}
 .aydin.aydin #yenilik .satirlar dt{font-size:clamp(24px,2.1vw,34px);line-height:1.1;letter-spacing:-.02em}
 .aydin.aydin #yol .vitrin canvas{background:radial-gradient(70% 62% at 50% 46%,#fcd3d9,#f8c2ca 58%,var(--pink))}
 .aydin .hazirlar{background:var(--blue);color:#fff;padding:clamp(26px,3vw,52px) clamp(20px,3vw,52px) clamp(30px,3.4vw,58px)}.aydin.aydin .hazirlar li{color:#fff;border-top:2px solid var(--pink)}

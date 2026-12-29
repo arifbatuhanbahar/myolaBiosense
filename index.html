@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action https://api.web3forms.com https://web3forms.com; base-uri 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./style.css?v=29">
+<link rel="stylesheet" href="./style.css?v=30">
 <script src="./adres.js?v=1"></script>
 <title>Myola BioSense: kas yorgunluğunu EMG ve ter laktatıyla izlemek</title>
 <meta name="description" content="Myola BioSense, kas yorgunluğunu kasın elektrik sinyali (EMG) ve terdeki laktatla izleyen giyilebilir bir sistem geliştiriyor. Tasarım aşamasında.">
@@ -129,13 +129,13 @@
   <p class="intro">EMG ve ter laktatı daha önce aynı cihazda ölçüldü. Bize en yakın yayın <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" target="_blank" rel="noopener">Wu ve arkadaşlarının 2026 çalışması</a>. O çalışma ve önceki yayınlar üç soruyu açık bırakıyor. Biz bunların üzerinde çalışıyoruz.</p>
   <div class="yan">
   <dl class="satirlar">
-    <div><dt>Doğru anı karşılaştırmak</dt><dd>EMG ile ter laktatını birleştiren incelediğimiz yayınlarda terin gecikmesi ya hiç ele alınmadı ya da herkes için aynı kabul edildi. Oysa kişiye ve ana göre değişir.</dd></div>
-    <div><dt>Bozuk sinyale güvenmemek</dt><dd>Hareket EMG’yi, az ter laktat ölçümünü bozar. Gösterge, elindeki ölçümün ne kadar sağlam olduğunu da bilmeli.</dd></div>
-    <div><dt>Yorgunluğu önceden görmek</dt><dd>Bugünkü sistemler o anı değerlendiriyor. Performans düşmeden tahmin edilip edilemeyeceğini araştıracağız.</dd></div>
+    <div><dt>Doğru anı karşılaştırmak</dt><dd class="cizim"><canvas data-soru="an" role="img" aria-label="Temsili çizim: aynı kasılmanın ardından ter laktatı üç farklı gecikmeyle yükselir"></canvas></dd><dd>EMG ile ter laktatını birleştiren incelediğimiz yayınlarda terin gecikmesi ya hiç ele alınmadı ya da herkes için aynı kabul edildi. Oysa kişiye ve ana göre değişir.</dd></div>
+    <div><dt>Bozuk sinyale güvenmemek</dt><dd class="cizim"><canvas data-soru="bozuk" role="img" aria-label="Temsili çizim: kas sinyalinin hareketle bozulan kısmı gri gösterilir"></canvas></dd><dd>Hareket EMG’yi, az ter laktat ölçümünü bozar. Gösterge, elindeki ölçümün ne kadar sağlam olduğunu da bilmeli.</dd></div>
+    <div><dt>Yorgunluğu önceden görmek</dt><dd class="cizim"><canvas data-soru="once" role="img" aria-label="Temsili çizim: bugüne kadarki eğri düz, sonrası belirsizliğiyle birlikte noktalı"></canvas></dd><dd>Bugünkü sistemler o anı değerlendiriyor. Performans düşmeden tahmin edilip edilemeyeceğini araştıracağız.</dd></div>
   </dl>
   <div class="vitrin"><canvas id="vDot" role="img" aria-label="Myola Dot’un 3B tasarımı. Sürükleyerek çevirebilirsiniz."></canvas></div>
   </div>
-  <p class="note">Bunlar hedeftir, henüz hazır değil. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
+  <p class="note">Bunlar hedeftir, henüz hazır değil. Çizimler temsilidir. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
 </div>
 </section>
 
@@ -207,6 +207,6 @@
 <script src="./akis.js?v=16"></script>
 <script src="./sahne.js?v=18"></script>
 <script src="./vitrin.js?v=9"></script>
-<script src="./myola.js?v=19"></script>
+<script src="./myola.js?v=20"></script>
 </body>
 </html>

@@ -72,6 +72,38 @@
     Myola.vitrin($("vKart"), (p) => ({ x: 0, y: 5, z: 0, az: -58 + p * 104, el: 50 - p * 20, en: 54, boy: 40, yalniz: "kart", gun: 1 }));
   }
 
+  /* Üç sorunun küçük çizimleri. Temsilidir, kaydırdıkça soldan sağa tamamlanır. */
+  {
+    const cs = [...document.querySelectorAll("[data-soru]")], ilk = cs.map(() => 0), son = cs.map(() => -1);
+    const rast = (n) => { const v = Math.sin(n * 12.9898 + 4.137) * 43758.5453; return v - Math.floor(v); }, yum = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    const tepe = (s, g) => yum(g, g + 0.2, s) * (1 - 0.8 * yum(g + 0.18, g + 0.62, s));
+    const ciz = (c, p) => {
+      fit(c);
+      const g = c.getContext("2d"), r = ratio(), W = c.width, H = c.height, e = p * W, alt = H - 2 * r;
+      g.clearRect(0, 0, W, H); g.lineJoin = g.lineCap = "round"; g.save(); g.beginPath(); g.rect(0, 0, e + 1, H); g.clip();
+      const egri = (f, renk, en, a = 0, b = 1) => { g.strokeStyle = renk; g.lineWidth = en * r; g.beginPath(); for (let s = a; s <= b + 0.001; s += 0.008) g.lineTo(s * W, alt - 3 * r - f(s) * (H - 16 * r)); g.stroke(); };
+      const emg = (a, b, orta, boy, renk, kaba) => { g.strokeStyle = renk; g.lineWidth = 1.3 * r; g.beginPath(); for (let q = a * W, i = Math.round(a * 400); q < b * W; q += 2.4 * r, i++) { const s = (q / W - a) / (b - a), z = Math.min(1, s * 12, (1 - s) * 12) * (kaba ? 1 : 0.5 + 0.5 * Math.abs(Math.sin(q / W * 24))), u = rast(i), v = rast(i + 700), k = kaba ? (rast(Math.floor(i / 5) + 40) - 0.5) * 0.7 * boy : 0; g.moveTo(q, orta + k - boy * z * (0.08 + 0.92 * u * u)); g.lineTo(q, orta + k + boy * z * (0.08 + 0.92 * v * v)); } g.stroke(); };
+      if (c.dataset.soru === "an") {
+        g.fillStyle = "#fdeef0"; g.fillRect(0.04 * W, 0, 0.2 * W, H);
+        emg(0.04, 0.24, H * 0.3, H * 0.26, "#d0506d");
+        egri((s) => 0.62 * tepe(s, 0.4), "#1746d140", 2.2, 0.24); egri((s) => 0.62 * tepe(s, 0.28), "#1746d173", 2.2, 0.24); egri((s) => 0.62 * tepe(s, 0.16), BLUE, 2.6, 0.1);
+      } else if (c.dataset.soru === "bozuk") {
+        g.fillStyle = "#221a240d"; g.fillRect(0.42 * W, 0, 0.24 * W, H);
+        emg(0, 0.42, H / 2, H * 0.27, "#d0506d"); emg(0.42, 0.66, H / 2, H * 0.46, "#221a2459", true); emg(0.66, 1, H / 2, H * 0.27, "#d0506d");
+      } else {
+        const f = (s) => 0.14 + 0.62 * s * s + 0.022 * Math.sin(s * 21) * (s < 0.56 ? 1 : 0.2), y = (s, k) => alt - 3 * r - (f(s) + k * (s - 0.56) * 0.62) * (H - 16 * r);
+        g.fillStyle = "#1746d11f"; g.beginPath(); g.moveTo(0.56 * W, y(0.56, 0)); for (let s = 0.56; s <= 1; s += 0.02) g.lineTo(s * W, y(s, 0.5)); for (let s = 1; s >= 0.56; s -= 0.02) g.lineTo(s * W, y(s, -0.8)); g.fill();
+        egri(f, BLUE, 2.6, 0, 0.56); g.setLineDash([1, 7 * r]); egri(f, BLUE, 2.6, 0.56, 1); g.setLineDash([]);
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(0.56 * W, y(0.56, 0), 6.5 * r, 0, 7); g.fill(); g.fillStyle = BLUE; g.beginPath(); g.arc(0.56 * W, y(0.56, 0), 4.4 * r, 0, 7); g.fill();
+      }
+      g.restore(); g.strokeStyle = "#221a2429"; g.lineWidth = r; g.beginPath(); g.moveTo(0, alt); g.lineTo(W, alt); g.stroke();
+    };
+    if (cs.length) {
+      const bak = () => cs.forEach((c, i) => { const b = c.getBoundingClientRect(); if (b.bottom < -innerHeight || b.top > innerHeight * 1.2) return; ilk[i] = still.matches ? 1 : Math.max(ilk[i], clamp((innerHeight * 0.96 - b.top) / (innerHeight * 0.4), 0, 1)); const im = ilk[i].toFixed(3) + c.clientWidth; if (im !== son[i]) { son[i] = im; ciz(c, ilk[i]); } });
+      whileSeen(document.querySelector("#yenilik .satirlar"), bak); addEventListener("resize", bak);
+    }
+  }
+
   /* İki sinyal: kasın çabası hemen, ter laktatı dakikalar sonra. Benzetim. */
   {
     const HIZ = 120, SPAN = 36 * 60, DT = 2;   // 1 saniye = 2 dakika, ekranda 36 dakika, 2 saniyede bir örnek

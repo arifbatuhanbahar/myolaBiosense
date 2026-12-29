@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action https://api.web3forms.com https://web3forms.com; base-uri 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./style.css?v=29">
+<link rel="stylesheet" href="./style.css?v=30">
 <script src="./adres.js?v=1"></script>
 <title>Myola BioSense: tracking muscle fatigue with EMG and sweat lactate</title>
 <meta name="description" content="Myola BioSense is developing a wearable that tracks muscle fatigue using the muscle’s electrical signal (EMG) and lactate in sweat. Currently in design.">
@@ -127,13 +127,13 @@
   <p class="intro">EMG and sweat lactate have been measured in one device before. The closest publication to our work is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13526802/" target="_blank" rel="noopener">Wu and colleagues, 2026</a>. That study and earlier ones leave three questions open. Those are the ones we are working on.</p>
   <div class="yan">
   <dl class="satirlar">
-    <div><dt>Comparing the right moments</dt><dd>In the studies we reviewed that combine EMG with sweat lactate, the delay was either ignored or assumed to be the same for everyone. In reality it changes with the person and the moment.</dd></div>
-    <div><dt>Not trusting a bad signal</dt><dd>Movement disturbs EMG, and too little sweat disturbs the lactate reading. The indicator must also know how sound its measurements are.</dd></div>
-    <div><dt>Seeing fatigue coming</dt><dd>Today’s systems assess the present moment. We will study whether fatigue can be predicted before performance drops.</dd></div>
+    <div><dt>Comparing the right moments</dt><dd class="cizim"><canvas data-soru="an" role="img" aria-label="Illustration: after the same effort, sweat lactate rises with three different delays"></canvas></dd><dd>In the studies we reviewed that combine EMG with sweat lactate, the delay was either ignored or assumed to be the same for everyone. In reality it changes with the person and the moment.</dd></div>
+    <div><dt>Not trusting a bad signal</dt><dd class="cizim"><canvas data-soru="bozuk" role="img" aria-label="Illustration: the part of the muscle signal disturbed by movement is shown in grey"></canvas></dd><dd>Movement disturbs EMG, and too little sweat disturbs the lactate reading. The indicator must also know how sound its measurements are.</dd></div>
+    <div><dt>Seeing fatigue coming</dt><dd class="cizim"><canvas data-soru="once" role="img" aria-label="Illustration: the curve is solid up to now and dotted with its uncertainty afterwards"></canvas></dd><dd>Today’s systems assess the present moment. We will study whether fatigue can be predicted before performance drops.</dd></div>
   </dl>
   <div class="vitrin"><canvas id="vDot" role="img" aria-label="3D design of Myola Dot. Drag to turn it."></canvas></div>
   </div>
-  <p class="note">These are goals and are not ready yet. We will publish the details of the method once we have tested it.</p>
+  <p class="note">These are goals and are not ready yet. The drawings are illustrative. We will publish the details of the method once we have tested it.</p>
 </div>
 </section>
 
@@ -205,6 +205,6 @@
 <script src="./akis.js?v=16"></script>
 <script src="./sahne.js?v=18"></script>
 <script src="./vitrin.js?v=9"></script>
-<script src="./myola.js?v=19"></script>
+<script src="./myola.js?v=20"></script>
 </body>
 </html>
