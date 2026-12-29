@@ -230,7 +230,7 @@
       if (birakti >= 0 && !kasili) {   // laktatın geriden gelişini anlat
         const kalan = Math.ceil((wait - (simdi - birakti)) / 60);
         if (own) { birakti = -1; soyle(""); }
-        else soyle(kalan > 0 ? yaz(`Kas dinleniyor. Ter laktatı ${kalan} dk geriden geliyor.`, `The muscle is resting. Sweat lactate is ${kalan} min behind.`) : yaz("Ter laktatı şimdi düşmeye başlıyor. Kas çoktan dinlenmişti.", "Sweat lactate is only now starting to fall. The muscle rested long ago."));
+        else soyle(kalan > 0 ? yaz(`Kas dinleniyor. Ter laktatı bunu ${kalan} dk sonra gösterecek.`, `The muscle is resting. Sweat lactate will show it in ${kalan} min.`) : yaz("Ter laktatı şimdi düşmeye başlıyor. Kas çoktan dinlenmişti.", "Sweat lactate is only now starting to fall. The muscle rested long ago."));
       }
       const hedef = fixed ? 1 : 0, degisti = rest >= DT || shift !== hedef || shown !== wait;
       for (; rest >= DT; rest -= DT) { sample(clamp(now * 0.94, 0, 1)); }

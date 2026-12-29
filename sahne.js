@@ -64,6 +64,7 @@
     M = { w: gor.clientWidth, h: gor.clientHeight, dar, yazi: yazi.offsetTop, ust: bolum.offsetTop, adim: (parseFloat(c.getPropertyValue("--adim")) * sahne.offsetHeight) / 100, boy: sahne.offsetHeight };
     M.kilit = dokunma.matches;
     M.ilkPay = ilk.offsetTop / M.h;
+    M.yer = [0]; for (const e of [yazi, ...beats.map((b) => b.ic)].slice(0, -1)) M.yer.push(M.yer.at(-1) + (dar ? Math.max(0.46 * M.boy, e.offsetHeight + 36) : 0.5 * M.boy));
     S = { w: M.w, h: M.h, dar };
   };
 
@@ -131,12 +132,13 @@
   const ESIK = 0.6;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
   const esigiGecti = (d) => Math.abs(d) >= ESIK - 1e-9;
   const CABUK = 0.6;    // çabuk kaydırışta, bırakılan hızla gidilecek yolun geçiren payı (ESIK'ten bağımsız)
-  const YOL = 0.58;      // bir yazılık yol, ekran boyunun oranı: kısa bir savuruşta geçişin yarısından azı parmaktayken olur, gerisini yay taşır
-  const KARAR = YOL / 0.5;   // ESIK ve CABUK yarım ekranlık yola göre seçildi: gereken parmak yolu (piksel) YOL değişince aynı kalsın
+  // Yazılar dik telefonda alt alta dizili bir sayfadır. İki yazı arasındaki yol (M.yer, piksel) öndekinin boyu kadardır: arada büyük siyah boşluk kalmaz, yazılar üst üste de binmez.
+  const yol = (x) => { const P = M.yer, i = clamp(Math.floor(x), 0, P.length - 2); return P[i] + (P[i + 1] - P[i]) * (x - i); };
+  const yazida = (p) => { const P = M.yer; let i = 0; while (i < P.length - 2 && p >= P[i + 1]) i++; return i + (p - P[i]) / (P[i + 1] - P[i]); };
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   // iPhone yayı: model ve yazı parmağa birebir bağlıdır. Bırakınca aynı hızla sürer, çok az taşıp yerine oturur.
-  const TEPKI = 0.9;   // yayın tepki süresi (sn): küçüldükçe daha çabuk oturur
-  const SONUM = 0.8;   // 1: hiç taşmaz, küçüldükçe yaylanır
+  const TEPKI = 1;   // yayın tepki süresi (sn): küçüldükçe daha çabuk oturur
+  const SONUM = 0.74;   // 1: hiç taşmaz, küçüldükçe yaylanır
   const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, bas: null, gecti: false, ilk: 0, tuttu: false, serbest: true, dokunus: -1e9 };
   const yeri = () => (scrollY - M.ust) / M.adim, iceride = () => { const x = yeri(); return (x > -0.01 || !M.ust) && x < SONK + 0.04; };   // en üstte sayfa esnerken de dokunuş sayılır
   const ilerle = (yon) => { kilit.k = clamp(kilit.k + yon, 0, SONK); };
@@ -165,7 +167,7 @@
     q.ara = kilit.an - q.an; q.an = kilit.an; q.son = d.clientY; q.sayfa = scrollY; sur(q, d.clientY);
   }, { passive: false });
   function sur(q, y) {
-    const x = q.q + (q.y - y) / (YOL * M.boy), alt = Math.max(0, kilit.k - 1), ust = Math.min(SONK, kilit.k + 1);
+    const x = yazida(yol(q.q) + q.y - y), alt = Math.max(0, kilit.k - 1), ust = Math.min(SONK, kilit.k + 1);
     const lastik = (v, uc) => (uc % SONK ? 0.12 * (1 - Math.exp(-v / 0.3)) : 0);   // bir yazıdan öteye çekilince direnir
     q.hedef = x > ust ? ust + lastik(x - ust, ust) : x < alt ? alt - lastik(alt - x, alt) : x; kilit.q.v = 0; uyan();   // sahne buraya karede yaklaşır (aşağıda)
   }
@@ -174,8 +176,9 @@
     if (e.type === "touchcancel" && q && q.eksen !== 2 && !kilit.tuttu) { akin.yeni = akin.kes = true; akin.say = safari; akin.yol = 0; akin.en = 1e-3; akin.adim = -1e9; uyan(); return; }   // tarayıcı kaydırmayı üstlendi: karar sayfanın hareketinden verilir
     if (q?.eksen === 1) {
       const son = e.changedTouches[0]; if (son && Math.abs(son.clientY - q.iz.at(-1)[1]) > 1) q.iz.push([e.timeStamp, son.clientY]);
-      const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / (YOL * M.boy), at = v * SAVRUL * KARAR;   // v: yazı/ms
-      const uzak = (q.hedef - kilit.k) * KARAR + at, boyu = (q.hedef - q.q) * KARAR, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * Math.sign(boyu) > -0.15;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
+      const ileri = q.hedef > kilit.k || (q.hedef === kilit.k && q.iz.at(-1)[1] < q.y), ara = clamp(ileri ? kilit.k : kilit.k - 1, 0, SONK - 1), parca = M.yer[ara + 1] - M.yer[ara], karar = parca / (0.5 * M.boy);   // ESIK ve CABUK yarım ekranlık yola göre seçildi: gereken parmak yolu (piksel) yazının boyuna bağlı değildir
+      const [t0, y0] = q.iz[0], [t1, y1] = q.iz.at(-1), v = e.timeStamp - t1 > 80 || q.iz.length < 2 ? 0 : (y0 - y1) / Math.max(8, t1 - t0) / parca, at = v * SAVRUL * karar;   // v: yazı/ms
+      const uzak = (q.hedef - kilit.k) * karar + at, boyu = (q.hedef - q.q) * karar, kisa = e.timeStamp - q.bas < 500 && Math.abs(boyu) > 0.12 && at * Math.sign(boyu) > -0.15;   // kısa ve çabuk kaydırış, parmak sonda yavaşlasa da geçer
       const yon = kisa ? Math.sign(boyu) : Math.abs(at) >= CABUK ? (at * boyu > 0 ? Math.sign(at) : 0) : esigiGecti(uzak) && uzak * boyu > 0 ? Math.sign(uzak) : 0;   // yazı, parmağın gitmediği yöne değişmez
       ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon);
       // Parmağın hızı bırakınca kesilmez, yaya geçer. Sınır, durağın yüzde birkaçından fazla aşılmasını önler.
@@ -231,7 +234,7 @@
   addEventListener("wheel", (e) => { if (e.ctrlKey || !e.deltaY) return; teker = performance.now(); tekerYon = Math.sign(e.deltaY); }, { passive: true });
   function tamamla() {
     const n = performance.now();
-    if (!M || M.kilit || still.matches || tut || n - kilit.an < 160 || n - teker < 170 || n - teker > 2500) return;
+    if (!M || M.kilit || still.matches || tut || (!Myola.lenis && n - kilit.an < 160) || n - teker < 130 || n - teker > 2500) return;
     const t = ((Myola.lenis?.targetScroll ?? scrollY) - M.ust) / M.adim; if (t <= 0 || t >= duraklar[SONK]) return;
     let i = 0; while (t >= duraklar[i + 1]) i++;
     const ileri = t - duraklar[i], geri = duraklar[i + 1] - t; if (Math.min(ileri, geri) < 0.015) return;
@@ -242,7 +245,7 @@
   Myola.hamle = (fark, yer, n) => {
     if (!M || M.kilit || still.matches || !fark) return fark;
     const yon = Math.sign(fark), t = (yer - M.ust) / M.adim, h = hamle, b = Math.abs(fark),
-      ayni = yon === h.yon && h.sinir !== null && n - h.son < 450 && b > 40 && Math.abs(b - h.boy) < 0.2 * h.boy && Math.abs(yer - scrollY) > 0.12 * M.adim,   // seyrek çevrilen tekerleğin dişleri, sahne yoldayken aynı hamledir
+      ayni = yon === h.yon && h.sinir !== null && n - h.son < 450 && b > 40 && Math.abs(b - h.boy) < 0.2 * h.boy && Math.abs(yer - scrollY) > 0.04 * M.adim,   // seyrek çevrilen tekerleğin dişleri, sahne yoldayken aynı hamledir
       // duraktan sonra: sönen kuyruk sayılmaz; belirgin yeni bir itiş ya da aynı hızla dönmeye devam eden tekerlek sıradakine geçirir
       yeni = yon !== h.yon || (n - h.son > 180 && !ayni) || (h.varis && b > 40 && ((n - h.varis > 700 && b > 0.8 * h.tepe) || (n - h.varis > 200 && b > 2 * h.dip)));
     if (yeni) { const s = t < -0.01 || t > duraklar[SONK] + 0.01 ? undefined : yon > 0 ? duraklar.find((d) => d > t + 0.12) : duraklar.findLast((d) => d < t - 0.12); h.sinir = s === undefined ? null : M.ust + s * M.adim; h.varis = 0; h.tepe = b; h.dip = b; }
@@ -269,8 +272,8 @@
     st(ipucu, "visibility", t < 2.7 && (!M.dar || t > 1.4) ? "visible" : "hidden");
     if (M.kilit) {   // tek yazı: parmakla birlikte gider, sıradaki aynı yoldan gelir
       // Dik telefonda yazılar alt alta dizili bir sayfa gibidir: parmak ne kadar giderse yazı o kadar gider, giden yazı 3B alanın altına kayar. Yan tutulunca yazı modelin yanındadır, kısa yolda sönerek değişir.
-      const aralik = M.dar ? YOL * M.boy : 90;
-      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.36, 1, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * aralik).toFixed(1)}px,0)`); return o; };
+      const simdiki = M.dar ? yol(kilit.q.x) : 0;
+      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.36, 1, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(M.dar ? M.yer[i] - simdiki : -d * 90).toFixed(1)}px,0)`); return o; };
       const y = tek(yazi, 0); yazi.classList.toggle("gitti", y < 0.5); st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3));
       etkin(0, y > 0.5);
       beats.forEach((b, i) => etkin(i + 1, tek(b.ic, i + 1) > 0.5));
@@ -422,7 +425,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=14");
+      const uzay = await import("./uzay.js?v=15");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {

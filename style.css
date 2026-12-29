@@ -255,7 +255,7 @@ footer{padding-block:28px;font-size:15px}
 .ana .limits{border-top:1px solid var(--cizgi);color:var(--soluk)}.ana .limits b{color:#fff}
 .ana .ekip .wrap{max-width:none}.kisiler{margin-top:clamp(40px,5vw,72px)}
 .kisiler div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 32px;align-items:end;padding-block:clamp(20px,2.4vw,36px);border-top:1px solid var(--cizgi)}
-.kisiler dt{font-size:clamp(34px,5.4vw,86px);line-height:.95;letter-spacing:-.045em;font-weight:600}.kisiler dd{font-size:18px;color:var(--soluk)}.kisiler i{display:block;font-style:normal;font-weight:700;color:#fff}
+.kisiler dt{font-size:clamp(30px,3.7vw,58px);line-height:1;letter-spacing:-.045em;font-weight:600}.kisiler dd{font-size:clamp(18px,1.45vw,22px);color:var(--soluk)}.kisiler i{display:block;font-style:normal;font-weight:700;color:#fff}
 .ana .contact h2+p{margin-top:clamp(28px,3vw,44px)}
 .ana .contact p{color:var(--soluk)}
 .ana footer{color:#ffffffb8;max-width:none}.ana form input,.ana textarea{background:none;border:0;border-bottom:1px solid #ffffff70;border-radius:0;color:#fff;padding:12px 0;font-size:20px;margin-bottom:30px;transition:border-color var(--kisa)}.ana form input:focus,.ana textarea:focus{outline:0;border-color:var(--pink);box-shadow:0 1px 0 var(--pink)}.ana form label{font-size:15px;font-weight:600;color:var(--soluk);margin:0}.ana .son h2{font-size:clamp(44px,7.4vw,124px);letter-spacing:-.045em;line-height:.92}.ana .son a[href^=mailto]{font-size:clamp(18px,1.6vw,24px);color:#fff}.ana form button{background:var(--pink);color:#221a24;border-radius:12px}@media(hover:hover){.ana form button:hover{background:#fff}}

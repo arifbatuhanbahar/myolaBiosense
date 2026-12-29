@@ -157,6 +157,10 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
           varying float vSol;
         #endif
         uniform float uTemas, uUzak, uAc, uGun; uniform vec2 uUc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        #ifdef DOLU
+          { vec3 q2 = vYer * 1.5; float yakin = 1. - smoothstep(.3, 1., length(fwidth(q2))), n = gur(vYer * vec3(.05, .028, .05) + 4.) * .9 + gur(vYer * .3) * .035 + gur(q2) * .06 * yakin + gur(vYer * vec3(2.6, .9, 2.6)) * .04 * yakin;   // cilt: kas ve damarın hafif dalgası, yakında gözenek
+            float a = dFdx(n), b = dFdy(n); vec3 X = dFdx(-vViewPosition), Y = dFdy(-vViewPosition), R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1); normal = normalize(abs(d) * normal - sign(d) * (a * R1 + b * R2)); }
+        #endif
         #ifdef PURUZ
           { vec3 q = vYer * 7.5; float ayak = length(fwidth(q)), g = PURUZ * (1. - smoothstep(.35, 1.1, ayak));   // kalıp dokusu, uzaktan kaybolur
             if (g > .001) { float n = gur(q), a = dFdx(n), b = dFdy(n); vec3 X = dFdx(-vViewPosition), Y = dFdy(-vViewPosition), R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
@@ -165,7 +169,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
         roughnessFactor = clamp(roughnessFactor + (gur(vYer * .16) * .6 + gur(vYer * .7) * .4 - .5) * .16, .08, 1.);   // hiçbir yüzey kusursuz düz değil
         #ifdef DOLU
           { float genis = gur(vYer * .035), orta = gur(vYer * .13 + 7.), ince = gur(vYer * 1.1);   // cilt: tonu yer yer değişir, hafif kızarır
-            vec3 cilt = mix(vec3(.60, .335, .225), vec3(.655, .385, .268), smoothstep(.2, .8, genis)); cilt = mix(cilt, vec3(.60, .285, .2), smoothstep(.35, 1., orta) * .22); cilt *= .97 + ince * .06;
+            vec3 cilt = mix(vec3(.60, .335, .225), vec3(.655, .385, .268), smoothstep(.2, .8, genis)); cilt = mix(cilt, vec3(.60, .285, .2), smoothstep(.35, 1., orta) * .3); cilt *= .93 + ince * .08 + gur(vYer * .42 + 2.) * .06; cilt = mix(cilt, cilt * vec3(.86, .93, 1.02), smoothstep(.6, .82, gur(vYer * vec3(.12, .035, .12) + 11.)) * .3);
             diffuseColor.rgb = mix(diffuseColor.rgb, cilt, uGun); roughnessFactor = mix(roughnessFactor, .5 + ince * .1, uGun); }
         #endif`).replace("#include <aomap_fragment>", `
         float ao = clamp(vGolge, 0., 1.);
