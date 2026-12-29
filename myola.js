@@ -28,7 +28,7 @@
           g.strokeStyle = KIRMIZI; g.lineWidth = 1.3 * r; g.beginPath();
           for (let q = 0, i = 0; q < x(now); q += 2.1 * r, i++) {
             const s = (q / W) * TUR, e = s > BAS && s < SON ? Math.min(1, (s - BAS) * 5, (SON - s) * 4) * (0.45 + 0.55 * Math.abs(Math.sin((s - BAS) * 4.1 + 0.5))) : 0, a = Math.abs(gur[i % 900]), b = Math.abs(gur[(i * 7 + 311) % 900]);
-            g.moveTo(q, H / 2 - H * 0.44 * Math.min(1, 0.012 + 0.02 * a + e * (0.16 + 0.84 * a * a))); g.lineTo(q, H / 2 + H * 0.44 * Math.min(1, 0.012 + 0.02 * b + e * (0.16 + 0.8 * b * b)));
+            g.moveTo(q, H * 0.58 - H * 0.37 * Math.min(1, 0.012 + 0.02 * a + e * (0.16 + 0.84 * a * a))); g.lineTo(q, H * 0.58 + H * 0.37 * Math.min(1, 0.012 + 0.02 * b + e * (0.16 + 0.8 * b * b)));
           }
           g.stroke();
         } else if (c.dataset.dert === "kan") {
