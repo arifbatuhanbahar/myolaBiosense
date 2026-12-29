@@ -134,7 +134,6 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       m.normalMap = dokular.kumas ||= yap(kumasResmi(), { wrapS: U.RepeatWrapping, wrapT: U.RepeatWrapping });
       m.normalScale = ad === "kumas" ? new U.Vector2(0.42, 0.42) : new U.Vector2(0.9, 0.9);
     }
-    if (k !== "kol") { m.transparent = true; m.premultipliedAlpha = true; }   // ışığı kısılan parça kararmaz, saydamlaşır: altından cilt görünür
     const u = isik(k), puruz = PURUZ[ad] || 0;
     m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}), ...(dolu ? { DOLU: "" } : {}), ...(temas ? { TEMAS: "" } : {}), ...(puruz ? { PURUZ: puruz.toFixed(3) } : {}) };
     m.onBeforeCompile = (s) => {
@@ -353,7 +352,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       } else if (n === "teker") { mt.makeRotationZ(g.userData.don || 0); g.matrix.makeTranslation(mk[0] + yon[0] * (1 - k), mk[1] + yon[1] * (1 - k), mk[2] + yon[2] * (1 - k)).multiply(mt).multiply(mt.clone().makeTranslation(-mk[0], -mk[1], -mk[2]));
       } else g.matrix.makeTranslation(yon[0] * (1 - k), yon[1] * (1 - k), yon[2] * (1 - k));
       g.matrixWorldNeedsUpdate = true;
-      gor(n, yumusa(0.3, 0.85, h) * s.B, n !== "aski");   // askının silinen ucu kola gölge düşürmez
+      gor(n, yumusa(0.02, 0.55, h) * s.B, n !== "aski");   // askının silinen ucu kola gölge düşürmez
     }
     { const h = clamp((s.b - 0.84) / 0.16, 0, 1); isik("kordon").value = s.B * yumusa(0, 0.2, h); kordon.visible = yuksuk.visible = h > 0 && s.B > 0.004; kordon.geometry.setDrawRange(0, Math.floor(h * (KN - 1)) * KR * 6); yuksuk.visible &&= h > 0.98; }
     // Myola Dot
@@ -371,7 +370,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
       const tek = s.yalniz || null; if (tek) for (const n of [...Object.keys(AYRIK), "yama", "citcit"]) parca[n].visible = n === tek;
       else if (tekti) for (const n in AYRIK) if (!["ayak", "kart", "pil"].includes(n)) parca[n].visible = true;
       tekti = tek;
-      halka.forEach((e, i) => { const kas = i < 6, g = kas ? s.k : s.l, f = (zaman * (kas ? 0.9 : 0.42) + (i % 2) * 0.5 + (kas ? Math.floor(i / 2) * 0.11 : 0)) % 1; e.visible = g > 0.01 && s.y0 < 60; if (!e.visible) return; const o = 1 + f * (kas ? 1.15 : 0.55); e.position.y = 2.08 - y0; e.scale.set(o, o, 1); e.material.opacity = isik("yama").value * g * g * (1 - f) * (1 - f) * 0.95; });
+      halka.forEach((e, i) => { const kas = i < 6, g = kas ? s.k : s.l, f = (zaman * (kas ? 0.9 : 0.42) + (i % 2) * 0.5 + (kas ? Math.floor(i / 2) * 0.11 : 0)) % 1; e.visible = g > 0.01 && s.y0 < 100; if (!e.visible) return; const o = 1 + f * (kas ? 1.15 : 0.55); e.position.y = 2.08 - y0; e.scale.set(o, o, 1); e.material.opacity = g * g * (1 - f) * (1 - f) * 0.95; });
       mat.bolge.emissiveIntensity = s.l * (0.35 + 0.2 * Math.sin(zaman * 2.6)); mat.led.emissiveIntensity = 1.1 + 0.9 * Math.sin(zaman * 2.2);
     }
   }

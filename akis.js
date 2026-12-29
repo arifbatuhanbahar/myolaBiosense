@@ -78,7 +78,7 @@
       for (const e of s) {
         if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
         gor.unobserve(e.target);
-        if (e.isIntersecting && !still.matches && performance.now() > atla && e.boundingClientRect.top > innerHeight * 0.6) e.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "cubic-bezier(.22,1,.36,1)" });
+        if (e.isIntersecting && !still.matches && performance.now() > atla && e.boundingClientRect.top > innerHeight * 0.6) e.target.animate([{ opacity: 0, transform: "translate3d(0,28px,0)" }, { opacity: 1, transform: "none" }], { duration: 680, easing: "cubic-bezier(.22,1,.36,1)" });
       }
     });
     for (const b of bolumler) for (const e of b.el.querySelectorAll("h2,.ikili,.vitrin,.hazirlar,.zaman>div")) gor.observe(e);
