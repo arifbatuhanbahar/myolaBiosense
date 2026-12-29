@@ -14,7 +14,9 @@ const acik = async (yol) => {
   return { b, h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o: 4 + n };
 };
 let veri = null;
-const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/ortez.bin?v=2")]));
+const oku = () => (veri ||= Promise.all([acik("./model/dot.bin?v=3"), acik("./model/kol.bin?v=1")]));
+let ortezVeri = null;   // ortez açılışı bekletmez, ilk görüntüden sonra iner
+const ortezOku = () => (ortezVeri ||= acik("./model/cihaz.bin?v=1"));
 // sütun sütun, komşu farkı olarak yazılmış tablo
 function sutun(Tip, b, o, n, m) {
   const h = new Tip(b, o, n * m), r = new Tip(n * m);
@@ -218,22 +220,31 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
 
   /* Ortez */
   const parca = {};
-  for (const q of O.h.parca) {
-    const g = new U.BufferGeometry(), P = sutun(Int16Array, O.b, O.o + q.o[0], q.n, 3), N = sutun(Int8Array, O.b, O.o + q.o[1], q.n, 4), yer = new Float32Array(q.n * 3), A = new Float32Array(q.n), nor = new Float32Array(q.n * 3);
-    for (let i = 0; i < q.n; i++) { for (let j = 0; j < 3; j++) { yer[i * 3 + j] = P[i * 3 + j] * O.h.olcek; nor[i * 3 + j] = N[i * 4 + j] / 127; } A[i] = N[i * 4 + 3] / 127; }
-    nitelik(g, "position", yer, 3); nitelik(g, "normal", nor, 3); nitelik(g, "aGolge", A, 1);
-    if (q.o[2] >= 0) { const T = sutun(Int16Array, O.b, O.o + q.o[2], q.n, 2), uv = new Float32Array(q.n * 2), k = q.m === "logo" ? 1 / 15000 : q.m === "foam" ? 1 / 20 / 5 : 1 / 20 / 3.2; for (let i = 0; i < q.n * 2; i++) uv[i] = T[i] * k; nitelik(g, "uv", uv, 2); }
-    g.setIndex(new U.BufferAttribute(new Uint16Array(sutun(Int16Array, O.b, O.o + q.o[3], q.i / 3, 3)), 1));
-    const sol = q.p === "aski";
-    if (sol) { const S = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { S[i * 2] = 1 - yumusa(196, 262, yer[i * 3 + 1]); S[i * 2 + 1] = A[i]; } nitelik(g, "aSol", S, 2); }
-    const e = new U.Mesh(g, q.m === "logo" ? logoMalzeme(q.p) : malzeme(q.m, q.p, { sol }));
-    e.receiveShadow = true; e.castShadow = q.m !== "logo";
-    (parca[q.p] ||= new U.Group()).add(e);
-  }
+  for (const n in TAKIM) { parca[n] = new U.Group(); parca[n].userData.orta = new U.Vector3(); }
   for (const n in parca) (ONDE.has(n) ? onkol : kok).add(parca[n]);
   const V = (a) => new U.Vector3(...a), H = O.h, hx = V(H.hx).normalize(), eksen = { ust: V(H.ust).normalize(), on: V(H.bilek).normalize() };
-  // kayışlar kolun ekseni çevresinde gevşer: ortası parçanın merkezinin eksendeki izdüşümü
-  for (const n in TAKIM) if (TAKIM[n][3]) { const g = parca[n], m = new U.Vector3(); let k = 0; for (const e of g.children) { const p = e.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { m.x += p[i]; m.y += p[i + 1]; m.z += p[i + 2]; k++; } } g.userData.orta = m.divideScalar(k); }
+
+  let ortezSoz = null;
+  const soluk = () => new Promise((t) => setTimeout(t, 0));
+  const ortezKur = () => (ortezSoz ||= (async () => {
+    const O = await ortezOku(), yeni = []; let say = 0;
+    for (const q of O.h.parca) {
+      const g = new U.BufferGeometry(), P = sutun(Int16Array, O.b, O.o + q.o[0], q.n, 3), N = sutun(Int8Array, O.b, O.o + q.o[1], q.n, 4), yer = new Float32Array(q.n * 3), A = new Float32Array(q.n), nor = new Float32Array(q.n * 3);
+      for (let i = 0; i < q.n; i++) { for (let j = 0; j < 3; j++) { yer[i * 3 + j] = P[i * 3 + j] * O.h.olcek; nor[i * 3 + j] = N[i * 4 + j] / 127; } A[i] = N[i * 4 + 3] / 127; }
+      nitelik(g, "position", yer, 3); nitelik(g, "normal", nor, 3); nitelik(g, "aGolge", A, 1);
+      if (q.o[2] >= 0) { const T = sutun(Int16Array, O.b, O.o + q.o[2], q.n, 2), uv = new Float32Array(q.n * 2), k = q.m === "logo" ? 1 / 15000 : q.m === "foam" ? 1 / 20 / 5 : 1 / 20 / 3.2; for (let i = 0; i < q.n * 2; i++) uv[i] = T[i] * k; nitelik(g, "uv", uv, 2); }
+      g.setIndex(new U.BufferAttribute(new Uint16Array(sutun(Int16Array, O.b, O.o + q.o[3], q.i / 3, 3)), 1));
+      const sol = q.p === "aski";
+      if (sol) { const S = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { S[i * 2] = 1 - yumusa(196, 262, yer[i * 3 + 1]); S[i * 2 + 1] = A[i]; } nitelik(g, "aSol", S, 2); }
+      const e = new U.Mesh(g, q.m === "logo" ? logoMalzeme(q.p) : malzeme(q.m, q.p, { sol }));
+      e.receiveShadow = true; e.castShadow = q.m !== "logo";
+      yeni.push([q.p, e]); if (++say % 6 === 0) await soluk();
+    }
+    for (const [n, e] of yeni) parca[n].add(e);
+    // kayışlar kolun ekseni çevresinde gevşer: ortası parçanın merkezinin eksendeki izdüşümü
+    for (const n in TAKIM) if (TAKIM[n][3]) { const g = parca[n], m = new U.Vector3(); let k = 0; for (const e of g.children) { const p = e.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { m.x += p[i]; m.y += p[i + 1]; m.z += p[i + 2]; k++; } } g.userData.orta = m.divideScalar(k); }
+    await dunyaNesnesi.derle(); dunyaNesnesi.ortezVar = true; dunyaNesnesi.kirli = true;
+  })());
 
   /* Gösterim kolu: beş açının arası doğrusal, iki ucu yuvarlak ve kapalı, karanlığa yaklaşır */
   const K = H.kol, kolG = new U.BufferGeometry(), kp = K.p.map((o) => sutun(Int16Array, O.b, O.o + o, K.n, 3)), kn = K.nn.map((o) => sutun(Int8Array, O.b, O.o + o, K.n, 3));
@@ -333,6 +344,49 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   for (const [x, z] of [[-2.4, 7.1], [17.6, 7.1], [7.6, -7.7]]) for (let i = 0; i < 2; i++) halkaYap("#ff6f88", 5.3, 6.1, x, z);
   for (let i = 0; i < 2; i++) halkaYap("#4a78ff", 0, 0, -23.2, 0);
 
+  /* Telefon: verinin gideceği yer. Ekranında önce kas sinyali akar, sonra iki sinyal tek göstergeye iner. */
+  const tel = new U.Group(), ekranT = document.createElement("canvas"), ekranR = ekranT.getContext("2d"); ekranT.width = 420; ekranT.height = 880; let ekranAn = -1;
+  const ekranD = yap(ekranT, { colorSpace: U.SRGBColorSpace });
+  {
+    const en = 36, boy = 75.6, kr = 6.2, halkalar = [[1.5, -3.6], [0.55, -3.25], [0.12, -2.6], [0, -1.9], [0, 1.9], [0.12, 2.6], [0.55, 3.25], [1.5, 3.6]], N = 72, P = [], I = [];
+    for (const [ic, z] of halkalar) for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, c = Math.cos(a), q = Math.sin(a), R = kr - Math.min(ic, kr - 0.5); P.push(Math.sign(c) * (en / 2 - kr) + c * R, Math.sign(q) * (boy / 2 - kr) + q * R, z); }
+    for (let k = 0; k < halkalar.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * N + i, b = k * N + ((i + 1) % N); I.push(a, b, b + N, a, b + N, a + N); }
+    for (const [k, on] of [[0, 0], [halkalar.length - 1, 1]]) for (let i = 1; i < N - 1; i++) I.push(k * N, k * N + (on ? i : i + 1), k * N + (on ? i + 1 : i));
+    const g = new U.BufferGeometry(); nitelik(g, "position", new Float32Array(P), 3); nitelik(g, "aGolge", new Float32Array(P.length / 3).fill(1), 1); g.setIndex(I); g.computeVertexNormals();
+    MALZEME.telefon = ["#23232b", 0.34, { metalness: 0.75 }];
+    const e = new U.Mesh(g, malzeme("telefon", "telefon")); e.frustumCulled = false; tel.add(e);
+    const s = cerceve(U.Shape, en - 3, boy - 3, kr - 1.5), cam_ = new U.ShapeGeometry(s, 20), p = cam_.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / (en - 3) + 0.5; uv[i * 2 + 1] = p.getY(i) / (boy - 3) + 0.5; } nitelik(cam_, "uv", uv, 2);
+    const y = new U.Mesh(cam_, new U.MeshBasicMaterial({ map: ekranD, transparent: true, toneMapped: false })); y.position.z = 3.75; y.renderOrder = 2; tel.add(y); tel.userData.yuz = y.material; tel.visible = false; kok.add(tel);
+  }
+  function ekranCiz(z, e) {
+    const g = ekranR, W = 420, H = 880; g.globalAlpha = 1; g.fillStyle = "#f7f7fb"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#221a24"; g.beginPath(); g.roundRect(W / 2 - 52, 22, 104, 26, 13); g.fill();
+    const en = document.documentElement.lang === "en", yaz = (m, x, y, k, r, ag = 600) => { g.font = `${ag} ${k}px "Schibsted Grotesk", system-ui, sans-serif`; g.fillStyle = r; g.fillText(m, x, y); };
+    g.textAlign = "left"; g.textBaseline = "alphabetic";
+    const kart = (y, h, r) => { g.fillStyle = r; g.beginPath(); g.roundRect(24, y, W - 48, h, 30); g.fill(); };
+    const a = 1 - e;
+    if (a > 0.01) {   // iki sinyal
+      g.globalAlpha = a; g.save(); g.translate(0, -60 * e);
+      kart(96, 340, "#fdebee"); yaz(en ? "Muscle" : "Kas", 52, 156, 44, "#a92a4d", 700);
+      g.strokeStyle = "#d0506d"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath();
+      for (let x = 52; x <= W - 52; x += 7) { const n = Math.floor(x / 7) + Math.floor(z * 14), u = (n * 0.0714 + 100) % 4.6, v = u > 0.9 && u < 3 ? 1 : 0.07, h = (0.25 + 0.75 * Math.abs(Math.sin(n * 12.9898) * 43758.5453 % 1)) * v * 100; g.moveTo(x, 300 - h); g.lineTo(x, 300 + h); }
+      g.stroke();
+      kart(460, 340, "#eaefff"); yaz(en ? "Sweat" : "Ter", 52, 520, 44, "#1746d1", 700);
+      g.strokeStyle = "#1746d1"; g.lineWidth = 8; g.beginPath();
+      for (let x = 52; x <= W - 52; x += 6) { const q = x * 0.0102 + z * 1; g.lineTo(x, 680 - 62 * Math.sin(q * 1.37) * (0.8 + 0.2 * Math.sin(q * 0.6))); } g.stroke(); g.restore();
+    }
+    if (e > 0.01) {   // tek gösterge
+      g.globalAlpha = e; const cy = 440 + 50 * a, R = 138, b0 = Math.PI * 0.8, b1 = Math.PI * 2.2, d = 0.62 * e + 0.012 * Math.sin(z * 1.3);
+      yaz(en ? "Fatigue" : "Yorgunluk", W / 2 - (en ? 92 : 122), 190 + 50 * a, 50, "#221a24", 700);
+      g.lineWidth = 34; g.lineCap = "round"; g.strokeStyle = "#e4e4ee"; g.beginPath(); g.arc(W / 2, cy, R, b0, b1); g.stroke();
+      const q = g.createLinearGradient(W / 2 - R, 0, W / 2 + R, 0); q.addColorStop(0, "#1746d1"); q.addColorStop(1, "#f5738a"); g.strokeStyle = q; g.beginPath(); g.arc(W / 2, cy, R, b0, b0 + (b1 - b0) * d); g.stroke();
+      const t = b0 + (b1 - b0) * d; g.fillStyle = "#fff"; g.beginPath(); g.arc(W / 2 + R * Math.cos(t), cy + R * Math.sin(t), 25, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = "#221a24"; g.stroke();
+      g.textAlign = "center"; yaz(en ? "Medium" : "Orta", W / 2, cy + 20, 58, "#221a24", 700); yaz(en ? "Sample screen" : "Örnek ekran", W / 2, 760, 34, "#221a24b0", 600); g.textAlign = "left";
+    }
+    g.globalAlpha = 1; ekranD.needsUpdate = true;
+  }
+
   /* ---------- durum */
   let eskiTh = null, eskiC = null, tekti = null;
   const gor = (n, k, golge = true) => { const g = parca[n]; isik(n).value = k; g.visible = k > 0.004; for (const e of g.children) e.castShadow = golge && k > 0.6 && e.material.map !== logoResmi; };
@@ -407,17 +461,24 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
     if (k.gun) { sahne.environment = gunduz ||= studyo(r, true); gunes.intensity = 3; gunes.shadow.intensity = 0.6; }   // açık bölümde gün ışığı; cilt rengi iki sahnede de aynı
-    kucukte = true; ciz(k); kucukte = false;
+    tel.visible = false; kucukte = true; ciz(k); kucukte = false;
     if (k.gun) { sahne.environment = karanlik; gunes.intensity = 3.4; gunes.shadow.intensity = 0.85; }
     const g = hedef.getContext("2d"); g.clearRect(0, 0, en, boy); g.drawImage(canvas, 0, canvas.height - boy, en, boy, 0, 0, en, boy);
     w = a; h = b; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setViewport(0, 0, canvas.width / pr, canvas.height / pr); r.clear(); dunyaNesnesi.kirli = true;
   }
   const nokta = new U.Vector3();
   const dunyaNesnesi = {
-    ayarla, ciz, kucuk, boyut, r, cam, dot, parca, U,
+    ayarla, ciz, kucuk, boyut, r, cam, dot, parca, U, ortezKur, ortezVar: false,
     azalt(alt = 0.72) { if (kalite > alt) { kalite *= 0.9; boyBekler = true; return true; } return false; },   // boy değişimi tuvali siler: sıradaki çizimin hemen öncesinde yapılır, boş kare görünmez
     dur(v) { if (v === durgun) return false; durgun = v; if (Math.abs(oran(v) / r.getPixelRatio() - 1) < 0.02) return false; boyut(); return true; },
     ekranda(ad, at) { nokta.set(...at); parca[ad].localToWorld(nokta).project(cam); return [(nokta.x * 0.5 + 0.5) * w, (0.5 - nokta.y * 0.5) * h]; },
+    // k: { q, T, d, x, y, boy, o, e, zaman }: yer ve boy görüntü yüksekliğinin payıdır, telefon hep kameraya bakar
+    telefon(k) {
+      tel.visible = !!k && k.o > 0.004; if (!tel.visible) return;
+      const uz = k.d * 0.2, hv = 0.4617 * (k.d + uz), egim = 0.2;
+      tel.position.set(k.x * hv, k.y * hv, -uz).applyQuaternion(k.q).add(k.T); tel.quaternion.copy(k.q).multiply(qe.setFromAxisAngle(nokta.set(0, 1, 0), -egim)); tel.scale.setScalar((k.boy * hv) / 75.6);
+      isik("telefon").value = k.o; tel.userData.yuz.opacity = k.o; const an = Math.floor(k.zaman * 30) + k.e * 1e4; if (an !== ekranAn) { ekranAn = an; ekranCiz(k.zaman, k.e); }
+    },
     acil(v) { acilis.value = v; },   // 0 karanlık, 1 bütün ışıklar açık
     // gölgelendiriciler ve modeller önceden yüklenir: ilk geçişte takılma olmaz
     derle: async () => {

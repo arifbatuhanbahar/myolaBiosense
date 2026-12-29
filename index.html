@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action https://api.web3forms.com https://web3forms.com; base-uri 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./style.css?v=37">
+<link rel="stylesheet" href="./style.css?v=38">
 <script src="./adres.js?v=1"></script>
 <title>Myola BioSense: kas yorgunluğunu EMG ve ter laktatıyla izlemek</title>
 <meta name="description" content="Myola BioSense, kas yorgunluğunu kasın elektrik sinyali (EMG) ve terdeki laktatla izleyen giyilebilir bir sistem geliştiriyor. Tasarım aşamasında.">
@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="./img/simge-180.png">
 <link rel="modulepreload" fetchpriority="low" href="./vendor/uc.js?v=2">
 <link rel="preload" fetchpriority="low" href="./model/dot.bin?v=3" as="fetch" crossorigin>
-<link rel="preload" fetchpriority="low" href="./model/ortez.bin?v=2" as="fetch" crossorigin>
+<link rel="preload" fetchpriority="low" href="./model/kol.bin?v=1" as="fetch" crossorigin>
 <link rel="preload" href="./font/latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="ana">
@@ -67,22 +67,18 @@
       <p class="act"><a class="btn" href="#iletisim">Bize yazın</a><a href="#calisma">Ödüllü ortezimiz</a></p></div>
     </div>
     <div class="g-alt" id="gAlt"><small>3B tasarım görseli ve benzetim sinyali. Laktatın gecikmesi kısaltılmıştır.</small></div>
-    <div class="beat" data-t="0.95"><div><h2>Kas ve ter, tek noktadan</h2><p>Yama kola yapışır, modül üstüne takılır. Hedefimiz iki ölçümü kişiye özel tek bir yorgunluk göstergesinde birleştirmek.</p><p class="durum"><b>Tasarım aşaması.</b> EMG kartının üretim dosyaları hazır. Kart henüz üretilmedi, hiçbir parça insanda denenmedi.</p></div></div>
-    <div class="beat" id="calisma" data-t="2.05"><div><h2>Yola ödüllü ortezimizle çıktık</h2><p>Kas sinyalini okuma fikri bu ilk projeden geliyor. 2026’da iki ödül aldı.</p>
+    <div class="beat" data-t="1"><div><h2>Kas ve ter, tek noktadan</h2><p>Yama kola yapışacak, modül üstüne takılacak. Hedefimiz iki ölçümü kişiye özel tek bir yorgunluk göstergesinde birleştirmek.</p><p class="durum"><b>Tasarım aşaması.</b> EMG kartının üretim dosyaları hazır. Kart henüz üretilmedi, hiçbir parça insanda denenmedi.</p></div></div>
+    <div class="beat" id="calisma" data-t="2"><div><h2>Yola ödüllü ortezimizle çıktık</h2><p>Kas sinyalini okuma fikri bu ilk projeden geliyor. 2026’da iki ödül aldı.</p>
       <ul class="odul">
         <li><b>2.</b><span>KUTSO Ar-Ge Proje Pazarı, Kütahya. <a href="http://www.kutso.org.tr/tr/haberler/1282/gelecegin-is-insanlari-kutso-girisim-hizlandirma-programi-demo-day-finali-gerceklestirildi" target="_blank" rel="noopener">Haber</a></span></li>
         <li><b>3.</b><span>EBAT Proje Şenliği, Ege Üniversitesi, İzmir. <a href="https://www.songelenhaber.com.tr/eude-ebattan-proje-senligi/7996" target="_blank" rel="noopener">Haber</a></span></li>
       </ul></div></div>
-    <div class="beat uzun" data-t="3"><div><h2>Kası dinler</h2><p>İki EMG elektrodu pazı kasının sinyalini saniyede 1000 kez okuyacak biçimde tasarlandı. Pembe kablolar sinyali üniteye taşır.</p></div></div>
-    <div class="beat uzun" data-t="3.95"><div><h2>Eksiği hesaplar</h2><p>Kol hedef açının ne kadar gerisinde, kas ne kadar çabalıyor? İşlemci bu ikisini karşılaştırır.</p></div></div>
-    <div class="beat uzun" data-t="4.95"><div><h2>Kola güç verir</h2><p>Solenoid kordonu çeker, makara kuvveti ön kola taşır. Kas güçlendikçe destek azalır.</p></div></div>
-    <div class="beat" data-t="6.1"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
-    <div class="beat" id="dot" data-t="7.15"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm. Kablosuz çalışacak ve kendi pilini taşıyacak. Kaydırdıkça açılır.</p></div></div>
-    <div class="beat" data-t="8.1"><div><h2>Modül kalır, yama değişir</h2><p>Elektronik her seansta yeniden kullanılır. Cilde değen yama tek kullanımlıktır ve üç çıtçıtla takılır.</p><p class="durum tel">Jelli elektrotlardan gelen kas sinyalini saniyede 2000 kez okuyacak biçimde tasarlandı.</p></div></div>
-    <div class="beat uzun" data-t="9.05"><div><h2>Kas sinyalini okur</h2><p>Yamanın altındaki jelli elektrotlar kasın elektrik sinyalini deriden alır, çıtçıtlar modüle iletir. EMG kartı saniyede 2000 örnek okuyacak biçimde tasarlandı.</p></div></div>
-    <div class="beat" data-t="10"><div><h2>Teri ayrı bölümde toplar</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanır. Orada laktatı tanıyan enzimli bir sensör var. İki bölümün ayrı olması, ölçümlerin birbirini bozmasını önlemek için.</p></div></div>
-    <div class="beat" data-t="11"><div><h2>Telefona gönderir</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde. Bugünkü kart yalnızca EMG için çizildi. Laktat devresi bir sonraki sürümde eklenecek.</p></div></div>
-    <div class="beat" data-t="12"><div><h2>Tek göstergeye iner</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
+    <div class="beat" data-t="3"><div><h2>Oradan Myola Dot doğdu</h2><p>Orteze şimdilik ara verdik. Tasarladığımız sinyal zincirini bugün Myola Dot’a taşıyoruz ve TEKNOFEST Girişim Programı 2026 Ön Kuluçka 3. Dönem’e seçildik.</p><p class="act"><a class="btn" href="./ortez">Ortezi inceleyin</a></p><p class="not">Görseller 3B tasarımdır, prototip fotoğrafı değildir.</p></div></div>
+    <div class="beat" id="dot" data-t="4"><div><h2>Bir modül, bir yama</h2><p>Myola Dot 46 × 30 × 12,6 mm olacak. Kablosuz çalışacak ve kendi pilini taşıyacak.</p></div></div>
+    <div class="beat" data-t="5"><div><h2>Modül kalacak, yama değişecek</h2><p>Elektronik her seansta yeniden kullanılacak. Cilde değen yama tek kullanımlık olacak ve üç çıtçıtla takılacak.</p><p class="durum">Jelli elektrotlardan gelen kas sinyalini saniyede 2000 kez okuyacak biçimde tasarlandı.</p></div></div>
+    <div class="beat" data-t="6"><div><h2>Teri ayrı bölümde toplayacak</h2><p>Ter, kas elektrotlarından ayrı bir bölümde toplanacak. Laktatı orada enzimli bir sensör tanıyacak. İki bölümü, ölçümler birbirini bozmasın diye ayırdık.</p></div></div>
+    <div class="beat" data-t="7"><div><h2>Telefona gönderecek</h2><p>Bluetooth’lu işlemci ve 180 mAh pil gövdenin içinde duracak. Bugünkü kart yalnızca EMG için çizildi, laktat devresi sonraki sürümde eklenecek.</p></div></div>
+    <div class="beat" data-t="8"><div><h2>Tek göstergeye inecek</h2><p>Yazılım iki sinyali tek bir yorgunluk göstergesinde birleştirecek. Ölçüm güvenilir değilse sayı uydurmayacak, sonuç vermeyecek.</p></div></div>
     </div>
   </div>
 </section>
@@ -97,7 +93,7 @@
     <div><dt>Kan laktatı</dt><dd>Enerji yükünü ölçmede referans yöntemdir. İğne gerektirir ve egzersizi böler.</dd><dd class="iz"><canvas data-dert="kan" role="img" aria-label="Kan laktatı: yalnızca iğne vurulan anlarda bilinir"></canvas></dd></div>
     <div><dt>Ter laktatı</dt><dd>İğnesiz ve sürekli ölçülebilir. Geç gelir, terleme hızı ve cilt sıcaklığı sonucu değiştirir.</dd><dd class="iz"><canvas data-dert="ter" role="img" aria-label="Ter laktatı: kesikli çizgideki gerçek değeri geriden izler"></canvas></dd></div>
   </dl>
-  <p class="note">Temsili eğriler. Üçü de aynı egzersizi gösteriyor.</p>
+  <p class="note">Üç eğri de aynı egzersizi temsil ediyor.</p>
 </div>
 </section>
 
@@ -135,7 +131,7 @@
   </dl>
   <div class="vitrin"><canvas id="vDot" role="img" aria-label="Myola Dot’un 3B tasarımı. Sürükleyerek çevirebilirsiniz."></canvas></div>
   </div>
-  <p class="note">Bunlar hedeftir, henüz hazır değil. Çizimler temsilidir. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
+  <p class="note">Bunlar hedeftir, henüz hazır değil. Yöntemin ayrıntısını sınadıktan sonra yayımlayacağız.</p>
 </div>
 </section>
 
@@ -195,6 +191,7 @@
       <label for="message">Mesaj</label><textarea id="message" name="message" rows="5" required></textarea>
       <button type="submit">Gönder</button>
       <p id="formStatus" role="status"></p>
+      <p class="gizlilik">Adınızı ve e-postanızı yalnızca size yanıt vermek için kullanırız. Form, mesajınızı bize Web3Forms üzerinden e-postayla iletir.</p>
     </form>
   </div>
 </section>
@@ -205,8 +202,8 @@
 <script src="./vendor/lenis.js?v=1"></script>
 <script src="./ortak.js?v=7"></script>
 <script src="./akis.js?v=20"></script>
-<script src="./sahne.js?v=29"></script>
-<script src="./vitrin.js?v=17"></script>
+<script src="./sahne.js?v=30"></script>
+<script src="./vitrin.js?v=18"></script>
 <script src="./myola.js?v=25"></script>
 </body>
 </html>

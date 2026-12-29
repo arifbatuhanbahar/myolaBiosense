@@ -65,8 +65,8 @@
   const arka = document.getElementById("dunya");
   if (arka) (async () => {
     try {
-      const u = await import("./uzay.js?v=15"), w = await u.dunya(arka);
-      w.ayarla({ ...TEMEL, b: 1, K: 1 }); await w.derle?.();
+      const u = await import("./uzay.js?v=16"), w = await u.dunya(arka);
+      await w.ortezKur(); w.ayarla({ ...TEMEL, b: 1, K: 1 });
       Myola.dunya = { w, kamera: u.kamera }; dispatchEvent(new Event("myola:dunya"));
       let en = innerWidth; addEventListener("resize", () => { if (innerWidth !== en || !matchMedia("(pointer:coarse)").matches) { en = innerWidth; w.boyut(); } });
     } catch (e) { console.warn("3B görünüm açılamadı:", e.message); document.documentElement.classList.add("uc-yok"); }

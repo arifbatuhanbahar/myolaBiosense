@@ -25,7 +25,7 @@ GitHub Pages `main` dalının kökünü yayınlar. `main`'e giden her değişikl
 
 ## Görseller
 
-Myola Dot, ortez ve gösterim kolu hazır kare değildir, ziyaretçinin ekran kartında canlı çizilir (three.js, `vendor/uc.js`). Modeller `model/dot.bin` ve `model/ortez.bin` içindedir: gzip ile sıkışık, konum, normal, çevresel gölge ve dokuma koordinatı. Duraklar ve kamera `sahne.js` içindeki `DURAK` listesindedir. Ekran kartı yetişemezse çözünürlük kendiliğinden düşer. `img/dot/ilk.webp` ve `ilk-dik.webp`, sahne açılana kadar görünen ilk karedir; ortez sayfasında bu iş `img/ortez.webp`'nindir.
+Myola Dot, ortez ve gösterim kolu hazır kare değildir, ziyaretçinin ekran kartında canlı çizilir (three.js, `vendor/uc.js`). Modeller `model/dot.bin`, `model/kol.bin` ve `model/cihaz.bin` (ortez, açılıştan sonra iner) içindedir: gzip ile sıkışık, konum, normal, çevresel gölge ve dokuma koordinatı. Duraklar ve kamera `sahne.js` içindeki `DURAK` listesindedir. Ekran kartı yetişemezse çözünürlük kendiliğinden düşer. `img/dot/ilk.webp` ve `ilk-dik.webp`, sahne açılana kadar görünen ilk karedir; ortez sayfasında bu iş `img/ortez.webp`'nindir.
 
 Bütün görseller 3B tasarımdır, prototip fotoğrafı değildir. Gösterim kolunun biçimi [MakeHuman](https://github.com/makehumancommunity/makehuman) projesinden, CC0 lisanslıdır. Ortezin model betikleri `kaynak/3b/` klasöründedir.
 
