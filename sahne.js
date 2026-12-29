@@ -39,14 +39,15 @@
     if (t >= s[son].n) return son;
     let i = 0; while (i < son - 1 && t >= s[i + 1].n) i++;
     const f = clamp((t - s[i].n) / (s[i + 1].n - s[i].n), 0, 1);
-    return i + f + (kisaAnlatim ? 0.2 : i ? 0.55 : 0.15) * (f * f * (3 - 2 * f) - f);   // telefonda model parmakla aynı anda kalkar
+    return i + f + (kisaAnlatim ? 0 : i ? 0.55 : 0.15) * (f * f * (3 - 2 * f) - f);   // telefonda model parmakla aynı anda kalkar
   };
   // iki durağın dışına taşmayan, hızı sıçramayan eğri
   let AD = null, TB = null;
   const egri = (p, c) => {
     const son = TB.length - 1, i = clamp(Math.floor(p), 0, son - 1), f = p - i, f2 = f * f, f3 = f2 * f;
     const v = TB, d = v[i + 1][c] - v[i][c], h = (a, b) => (a * b > 0 ? (2 * a * b) / (a + b) : 0), m0 = i ? h(v[i][c] - v[i - 1][c], d) : 0, m1 = i < son - 1 ? h(d, v[i + 2][c] - v[i + 1][c]) : 0;
-    return (2 * f3 - 3 * f2 + 1) * v[i][c] + (f3 - 2 * f2 + f) * m0 + (3 * f2 - 2 * f3) * v[i + 1][c] + (f3 - f2) * m1;
+    const e = (2 * f3 - 3 * f2 + 1) * v[i][c] + (f3 - 2 * f2 + f) * m0 + (3 * f2 - 2 * f3) * v[i + 1][c] + (f3 - f2) * m1;
+    return kisaAnlatim ? e + 0.75 * (v[i][c] + d * f - e) : e;   // telefonda yumuşatmayı yay yapar: eğri durağa yaklaşırken yavaşlasaydı model yazıdan önce dururdu
   };
 
   const kas = new Emg(11);
@@ -133,7 +134,7 @@
   const KARAR = YOL / 0.5;   // ESIK ve CABUK yarım ekranlık yola göre seçildi: gereken parmak yolu (piksel) YOL değişince aynı kalsın
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
   // iPhone yayı: model ve yazı parmağa birebir bağlıdır. Bırakınca aynı hızla sürer, çok az taşıp yerine oturur.
-  const TEPKI = 0.8;   // yayın tepki süresi (sn): küçüldükçe daha çabuk oturur
+  const TEPKI = 0.9;   // yayın tepki süresi (sn): küçüldükçe daha çabuk oturur
   const SONUM = 0.8;   // 1: hiç taşmaz, küçüldükçe yaylanır
   const SONK = duraklar.length - 1, kilit = { k: 0, q: { x: 0, v: 0 }, an: 0, parmak: false, el: null, bas: null, gecti: false, ilk: 0, tuttu: false, serbest: true, dokunus: -1e9 };
   const yeri = () => (scrollY - M.ust) / M.adim, iceride = () => { const x = yeri(); return (x > -0.01 || !M.ust) && x < SONK + 0.04; };   // en üstte sayfa esnerken de dokunuş sayılır
@@ -178,7 +179,7 @@
       ilerle(yon); if (kilit.tuttu && yon) Myola.menuYon?.(yon);
       // Parmağın hızı bırakınca kesilmez, yaya geçer. Sınır, durağın yüzde birkaçından fazla aşılmasını önler.
       const kalan = Math.abs(kilit.k - kilit.q.x);
-      const enHiz = Math.max(0.6, ((2 * Math.PI) / TEPKI) * 0.85 * kalan); kilit.q.v = clamp(v * 1000, -enHiz, enHiz);
+      const enHiz = Math.max(0.6, ((2 * Math.PI) / TEPKI) * 0.7 * kalan); kilit.q.v = clamp(v * 1000, -enHiz, enHiz);
     }
     uyan();
   }, { passive: true });
@@ -261,7 +262,7 @@
     if (M.kilit) {   // tek yazı: parmakla birlikte gider, sıradaki aynı yoldan gelir
       // Dik telefonda yazılar alt alta dizili bir sayfa gibidir: parmak ne kadar giderse yazı o kadar gider, giden yazı 3B alanın altına kayar. Yan tutulunca yazı modelin yanındadır, kısa yolda sönerek değişir.
       const aralik = M.dar ? YOL * M.boy : 90;
-      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.22, 0.8, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * aralik).toFixed(1)}px,0)`); return o; };
+      const tek = (e, i) => { const d = kilit.q.x - i, u = Math.abs(d), o = M.dar && !still.matches ? 1 - yum(0.28, 0.92, u) : 1 - yum(0.32, 0.52, u); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * aralik).toFixed(1)}px,0)`); return o; };
       const y = tek(yazi, 0); yazi.classList.toggle("gitti", y < 0.5); st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3));
       etkin(0, y > 0.5);
       beats.forEach((b, i) => etkin(i + 1, tek(b.ic, i + 1) > 0.5));
@@ -379,9 +380,9 @@
       const bosluk = 0.71 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
       if (M.dar && y > 0) d *= 1 + y * 0.34 * Math.max(0, Math.abs(Math.sin(((28 - don.x) * Math.PI) / 180)) - 0.47) / 0.53;   // uzun kenarı bize dönünce boyu büyür, biraz uzaklaşır
       if (M.kilit) d *= 1 + 0.09 * Math.sin(Math.PI * kilit.q.x) ** 2;   // geçişte cisim biraz geri çekilir, durakta öne gelip oturur
-      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) G.D = yum(kisaAnlatim ? 0.5 : 0.78, kisaAnlatim ? 0.92 : 1, G.D);
-      if (kisaAnlatim) { G.B = yum(0.2, 0.85, G.b); G.b = 1; }   // telefonda ortez parça parça değil, tek cisim olarak gelir ve gider
-      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.3, 1, f); }   // yama inerken modül kadraja erken girer, sahne boş kalmaz
+      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) { G.D = kisaAnlatim ? yum(0.35, 0.85, G.D) : yum(0.78, 1, G.D); if (kisaAnlatim) G.u = 0; }   // telefonda Dot kolun üstündeyken söner, havada durmaz
+      if (kisaAnlatim) { G.B = yum(0, 0.7, G.b); G.b = 1; }   // telefonda ortez parça parça değil, tek cisim olarak gelir ve gider
+      if (G.y0 > 0.01) { const f = G.y0 / 130; G.m = 14 * f + (G.m - 14 * f) * (1 - yum(0, 0.55, f)); G.a = yum(0.36, 1, f); }   // yama inerken modül kadraja erken girer, sahne boş kalmaz
         // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
       W.ayarla(G, still.matches ? 1.4 : zaman);
       const olcek = Math.min(1 - M.ilkPay, en_ / kare.oran);
@@ -412,7 +413,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=11");
+      const uzay = await import("./uzay.js?v=12");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
