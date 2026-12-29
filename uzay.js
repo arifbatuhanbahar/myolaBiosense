@@ -124,7 +124,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   sahne.add(gunes, gunes.target);
 
   /* Malzeme: her kümenin kendi ışığı var. Işık 0 iken küme sayfanın karanlığına karışır, saydam sıralaması gerekmez. */
-  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, ucDolu = { value: new U.Vector2() }, gunu = { value: 0 }, dokular = {};
+  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, ucDolu = { value: new U.Vector2() }, gunu = { value: 1 }, dokular = {};
   const yap = (tuval, o = {}) => Object.assign(new U.CanvasTexture(tuval), { anisotropy: 8, ...o });
   function malzeme(ad, k, { sol = false, map = null, cift = false, temas = false, dolu = false } = {}) {
     const [renk, rough, ek] = MALZEME[ad] || ["#ffffff", 0.55], m = new U.MeshPhysicalMaterial({ color: map ? "#ffffff" : renk, roughness: rough, ...ek });
@@ -401,9 +401,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     if (!en || !boy) return;
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
-    if (k.gun) { sahne.environment = gunduz ||= studyo(r, true); gunu.value = 1; gunes.intensity = 3; gunes.shadow.intensity = 0.6; }   // açık bölümde gün ışığı ve cilt rengi, koyu sahne değişmez
+    if (k.gun) { sahne.environment = gunduz ||= studyo(r, true); gunes.intensity = 3; gunes.shadow.intensity = 0.6; }   // açık bölümde gün ışığı; cilt rengi iki sahnede de aynı
     kucukte = true; ciz(k); kucukte = false;
-    if (k.gun) { sahne.environment = karanlik; gunu.value = 0; gunes.intensity = 3.4; gunes.shadow.intensity = 0.85; }
+    if (k.gun) { sahne.environment = karanlik; gunes.intensity = 3.4; gunes.shadow.intensity = 0.85; }
     const g = hedef.getContext("2d"); g.clearRect(0, 0, en, boy); g.drawImage(canvas, 0, canvas.height - boy, en, boy, 0, 0, en, boy);
     w = a; h = b; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setViewport(0, 0, canvas.width / pr, canvas.height / pr); r.clear(); dunyaNesnesi.kirli = true;
   }

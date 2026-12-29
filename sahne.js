@@ -392,7 +392,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=8");
+      const uzay = await import("./uzay.js?v=9");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
@@ -433,13 +433,14 @@
     const w = zaman % 9; effort += ((w > 1 && w < 5.4 ? 0.5 + 0.16 * Math.sin(zaman * 5) : 0.05) - effort) * (1 - Math.exp(-dt * 7));
     if (!still.matches && p < 0.6) push(Math.round(dt * 1000));
     // telefonda yazı parmağı birebir, model aynı yolu biraz yumuşatarak izler; bilgisayarda ikisi aynı yumuşatılmış zamanı izler
-    const once_ = durak;
+    const once_ = durak, sonuk = solma;
     if (still.matches) {
       const uzak = Math.abs(p - durak) > 0.01; solma = clamp(solma + (uzak ? -dt : dt) / 0.22, 0, 1); if (uzak && !solma) durak = p;
+      if (uzak || solma < 1) surdur(600);   // yavaş bilgisayarda da geçiş yarıda kalmaz, model hep görünür
     } else if (Math.abs(p - durak) > 2.5) durak = p; else { durak += (p - durak) * (1 - Math.exp(-dt * (M.kilit ? MODEL : 9))); if (Math.abs(p - durak) < 0.0004) durak = p; }
     const doner = donus(dt, Math.abs(durak - once_) / Math.max(dt, 0.001));
     // duran görüntü yeniden çizilmez
-    const canli = doner || acilis < 1 || durak !== once_ || solma < 1 || durak < 0.75 || Math.abs(bakis.v) + Math.abs(bakisY.v) > 0.01 || G.k > 0.01 || G.l > 0.01 || G.a > 0.01 || G.m > 0.5;
+    const canli = doner || acilis < 1 || durak !== once_ || solma !== sonuk || durak < 0.75 || Math.abs(bakis.v) + Math.abs(bakisY.v) > 0.01 || G.k > 0.01 || G.l > 0.01 || G.a > 0.01 || G.m > 0.5;
     const imza = `${M.w}|${M.h}`;
     if (canli) { sakin = 0; if (W?.dur(false)) W.kirli = true; } else { sakin += dt; if (W && !M.kilit && sakin > 0.14 && W.dur(true)) W.kirli = true; }   // dokunmatikte çözünürlük değişmez: her kaydırışın başında tuvali yeniden kurmak takılma yapar
     if (canli || imza !== onceki || W?.kirli) { if (W) W.kirli = false; onceki = W ? imza : ""; sahnele(durak, dt); }

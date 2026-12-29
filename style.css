@@ -293,7 +293,7 @@ footer{padding-block:28px;font-size:15px}
 
 /* Sabit menü */
 .ana .top.over{position:fixed;inset:0 0 auto;z-index:6}.ana .top.over::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;background:linear-gradient(var(--ust,#0c0b0d) 40%,transparent);opacity:0;transition:opacity .4s;pointer-events:none}
-.ana .top.yuzen::before{opacity:1}.ana .top.sakli{transform:translateY(-44px);opacity:0;pointer-events:none}.ana .geri~.over.yuzen{top:0}
+.ana .top.yuzen::before{opacity:1}.ana .top.sakli{transform:translateY(-44px);opacity:0;pointer-events:none}.ana .geri~.over.yuzen{top:0}@media(not (pointer:coarse)){.ana.ana .geri~.over:not(.yuzen){top:48px}}
 .ana .top nav a{position:relative}.ana .top nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2px;background:var(--pink);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.ana .top nav a:hover{text-decoration:none;color:#fff}}.ana .top nav a[aria-current]::after{transform:none}@media(hover:hover){.ana .top nav a:hover::after{transform:none}}
 /* Sahnedeki yer */
 .gosterge{--ara:34px;position:absolute;z-index:3;right:max(10px,calc(4vw - 14px));top:50%;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}.gosterge.acik{opacity:1;visibility:visible;transition:opacity .4s}
@@ -351,7 +351,7 @@ footer{padding-block:28px;font-size:15px}
 .aydin.aydin .btn{background:var(--blue);color:#fff}@media(hover:hover){.aydin.aydin .btn:hover{background:var(--ink)}}
 .aydin.aydin :is(.note,.yol figcaption){color:#221a24b3}
 .aydin.aydin :is(.yol h3,.limits b,.kisiler i,.safe b,.hands dd,.hazirlar li,.trl i){color:var(--ink)}
-.aydin.aydin .vitrin canvas{background:var(--pink)}.aydin.aydin .vitrin::before{display:none}.aydin.aydin .sis canvas{-webkit-mask:none;mask:none}
+.aydin.aydin .vitrin canvas{background:radial-gradient(72% 66% at 50% 46%,#fff7f8,#fdeef0 58%,#fce4e7)}.aydin.aydin .vitrin::before{display:none}.aydin.aydin .sis canvas{-webkit-mask:none;mask:none}
 .aydin.aydin .pazi{background:#dfe6ff;overflow:hidden;-webkit-mask:none;mask:none}.aydin.aydin .pazi canvas{inset:0;width:100%;height:100%}
 .aydin.aydin .kumanda button{background:var(--blue);color:#fff}.aydin.aydin .kumanda button.on{background:var(--ink)}@media(hover:hover){.aydin.aydin .kumanda button:hover{background:var(--ink)}}
 .aydin.aydin .kumanda .ikincil{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}@media(hover:hover){.aydin.aydin .kumanda .ikincil:hover{background:#f5b5be66;color:var(--ink)}}.aydin.aydin .kumanda .ikincil[aria-pressed=true]{background:var(--pink);color:var(--ink);box-shadow:none}
