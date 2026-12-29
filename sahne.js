@@ -116,7 +116,7 @@
      3B bölümünün içinde parmak sayfayı değil sahneyi sürer (touchmove'da preventDefault). Sayfa da savrulsaydı, savrulma bitmeden gelen dokunuşu iPhone siteye hiç bildirmez,
      Android seyrek bildirir: kaydırış boşa düşerdi. Son yazıdan aşağı ve ilk yazıdan yukarı çekişte sayfa kendi kaydırmasıyla gider, bölümden çıkış serbesttir.
      Sahne ekranda sabit durduğu için, yazı oturunca sayfanın yeri görünmeden o yazının durağına alınır. */
-  const ESIK = 0.63;    // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
+  const ESIK = 0.6;     // yavaş bırakıldığında sıradaki yazıya geçiren ilerleme (0-1)
   const CABUK = 0.6;    // çabuk kaydırışta, bırakılan hızla gidilecek yolun geçiren payı (ESIK'ten bağımsız)
   const YOL = 0.5;      // bir yazılık parmak yolu, ekran boyunun oranı
   const SAVRUL = 400;   // bırakılan hızın kaç ms daha sürdüğü varsayılır; büyüdükçe küçük savurmalar da geçirir
