@@ -6,8 +6,12 @@
   Myola.yum = yum;
 
   /* Fare tekerleği basamak basamak değil, akarak kaydırır. Dokunmatik ekran kendi kaydırmasını kullanır. */
-  const lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95 }) : null;
-  Myola.lenis = lenis;
+  let lenis;
+  const kaydirma = () => {
+    lenis?.destroy();
+    Myola.lenis = lenis = window.Lenis && !still.matches ? new Lenis({ autoRaf: true, lerp: 0.095, wheelMultiplier: 0.95 }) : null;
+  };
+  kaydirma(); still.addEventListener("change", kaydirma);
   const parmak = matchMedia("(pointer:coarse)");   // dokunmatikte yazılarda durulur (style.css), kaydırmayı tarayıcı yürütür
   const git = (y, hemen) => { if (lenis && parmak.matches && !hemen) scrollTo({ top: y, behavior: "smooth" }); else if (lenis) lenis.scrollTo(y, { immediate: hemen, force: true, lerp: 0.075 }); else scrollTo({ top: y, behavior: "instant" }); };
   Myola.git = git;
@@ -72,7 +76,7 @@
   const ciz = () => { for (const s of sahneler) s.ciz(kay.x); akan(kay.x); };
   function dongu(t) {
     const y = scrollY, dt = Math.min((t - once) / 1000, 0.05); once = t;
-    if (Math.abs(y - kay.x) > 2.5 * vh) { kay.x = y; kay.v = 0; } else glide(kay, y, dt, 10);
+    if (still.matches || Math.abs(y - kay.x) > 2.5 * vh) { kay.x = y; kay.v = 0; } else glide(kay, y, dt, 10);
     if (Math.abs(y - kay.x) < 0.3 && Math.abs(kay.v) < 4) { kay.x = y; kay.v = 0; raf = 0; } else raf = requestAnimationFrame(dongu);
     ciz();
   }
@@ -89,12 +93,15 @@
   perde.className = "perde"; document.body.append(perde);
   const hedefi = (el) => { const s = Myola.sahne(el), d = Myola.durakY?.(el) ?? null; return clamp(d !== null ? d : s ? s.durak(0) : el.id === "ust" ? 0 : ust(el.querySelector("h2") || el) - 0.14 * vh, 0, enson); };
   let gecis = 0;
+  still.addEventListener("change", () => { perde.classList.remove("kapali"); yenile(); });
   Myola.gotur = gotur;
   function gotur(el) {
     olc();
     const y = hedefi(el);
-    if (Math.abs(y - scrollY) < 1.3 * vh && !still.matches) { git(y); return; }
-    clearTimeout(gecis); perde.classList.toggle("ak", !!el.closest(".aydin")); perde.classList.add("kapali");
+    clearTimeout(gecis);
+    if (still.matches) { git(y, true); yenile(); return; }
+    if (Math.abs(y - scrollY) < 1.3 * vh) { perde.classList.remove("kapali"); git(y); return; }
+    perde.classList.toggle("ak", !!el.closest(".aydin")); perde.classList.add("kapali");
     gecis = setTimeout(() => { olc(); git(hedefi(el), true); yenile(); gecis = setTimeout(() => perde.classList.remove("kapali"), 90); }, 340);
   }
   document.addEventListener("click", (e) => {
@@ -153,9 +160,9 @@
       const nav = menu.querySelector("nav"), a = nav.firstElementChild, gorunur = +getComputedStyle(menu).opacity > 0.05, once = a.getBoundingClientRect().top;
       menu.classList.remove("kisa");
       const fark = once - a.getBoundingClientRect().top;
-      if (!gorunur || Math.abs(fark) < 1 || !nav.animate) return;
+      if (still.matches || !gorunur || Math.abs(fark) < 1 || !nav.animate) return;
       const nasil = { duration: 550, easing: "cubic-bezier(.4,0,.15,1)" };
-      if (!still.matches) nav.animate([{ transform: `translateY(${fark}px)` }, { transform: "none" }], nasil);
+      nav.animate([{ transform: `translateY(${fark}px)` }, { transform: "none" }], nasil);
       for (const e of menu.querySelectorAll(".brand,.dil")) e.animate([{ opacity: 0 }, { opacity: 1 }], nasil);
     };
     const bak = () => {
@@ -170,7 +177,7 @@
       if (!sahneli && Myola.durakY) { sahneli = true; yerler(); } // sahne sonradan hazır olur
       if (isikta !== y > isikUst) { isikta = !isikta; document.body.classList.toggle("aydinda", isikta); }   // beyaz bölümlerde menü koyu yazılır
       let kim = null; if (!ustte) for (const q of bag) if (q[2] <= y + vh * 0.45) kim = q[0];
-      if (kim !== eskiKim) { eskiKim = kim; if (kim) { const n = kim.parentElement; n.scrollTo({ left: kim.offsetLeft - (n.clientWidth - kim.offsetWidth) / 2, behavior: "smooth" }); } }
+      if (kim !== eskiKim) { eskiKim = kim; if (kim) { const n = kim.parentElement; n.scrollTo({ left: kim.offsetLeft - (n.clientWidth - kim.offsetWidth) / 2, behavior: still.matches ? "instant" : "smooth" }); } }
       for (const [e] of bag) { if (e === kim) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }
     };
     // 3B bölümünde sayfa kaymadan yazı değişir: menü yönü sahneden öğrenir

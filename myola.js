@@ -6,7 +6,7 @@
 
   /* Üç ölçüm aynı anda, aynı egzersizde: hangisi neyi, ne zaman gösteriyor. Temsili eğriler. */
   {
-    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#221a24", KIRMIZI = "#e0607c", MAVI = "#1746d1";
+    const TUR = 11, BAS = 1.6, SON = 5.4, LAG = 2.3, INK = "#221a24", KIRMIZI = "#c64365", MAVI = "#1746d1";
     const L = (t) => t < BAS ? 0.08 : t < SON ? 0.08 + 0.86 * (1 - Math.exp(-(t - BAS) / 1.7)) : 0.08 + (0.86 * (1 - Math.exp(-(SON - BAS) / 1.7))) * Math.exp(-(t - SON) / 2.6);
     const gur = Array.from({ length: 900 }, (_, i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)) * (0.65 + 0.35 * Math.sin(i * 0.37)); });
     const cs = [...document.querySelectorAll("[data-dert]")];
@@ -50,10 +50,14 @@
 
   /* Kaydırmaya bağlı küçük hareketler */
   // Yol haritasının çizgisi okundukça uzar
-  if (!still.matches) {
+  {
     const ol = document.querySelector(".yol ol");
     const ciz = () => { const b = ol.getBoundingClientRect(); ol.style.setProperty("--iz", clamp((innerHeight * 0.72 - b.top) / b.height, 0, 1).toFixed(4)); };
-    addEventListener("scroll", ciz, { passive: true }); addEventListener("resize", ciz); ciz();
+    const yenile = () => {
+      if (still.matches) { removeEventListener("scroll", ciz); removeEventListener("resize", ciz); ol.style.removeProperty("--iz"); }
+      else { addEventListener("scroll", ciz, { passive: true }); addEventListener("resize", ciz); ciz(); }
+    };
+    still.addEventListener("change", yenile); yenile();
   }
 
   /* Aşağıdaki canlı görünümler */
@@ -72,7 +76,7 @@
     const HIZ = 120, SPAN = 36 * 60, DT = 4;   // 1 saniye = 2 dakika, ekranda 36 dakika, 4 saniyede bir örnek
     const canvas = $("saat"), hold = $("calis"), fix = $("duzelt"), delay = $("gecikme"), durum = $("durum");
     const N = Math.round((SPAN + 22 * 60) / DT), effort = [], load = [];
-    let yuk = 0, down = false, touched = 0, idle = 0, bitis = 0, basildi = 0, simdi = 0, birakti = -1, kos = () => {}, rest = 0, shift = 0, wait = 480, shown = 480, dalga = 0;
+    let yuk = 0, down = false, touched = -1e9, idle = 0, bitis = 0, basildi = 0, simdi = 0, birakti = -1, kos = () => {}, rest = 0, shift = 0, wait = 480, shown = 480, dalga = 0;
     function sample(e) {
       const tau = e > 0.05 ? 170 : 420;
       yuk += ((Math.pow(e, 1.3) - yuk) * DT) / tau;
@@ -95,10 +99,14 @@
       g.strokeStyle = "#221a2424"; g.fillStyle = "#221a24b8"; g.lineWidth = r; g.textAlign = "center";
       for (let m = 10; m < 40; m += 10) { const q = Math.round(x(m * 60)) + 0.5; g.beginPath(); g.moveTo(q, top); g.lineTo(q, low); g.stroke(); g.fillText(`−${m} ${yaz("dk", "min")}`, q, H - fs * 0.5); }
       g.textAlign = "right"; g.fillText(yaz("şimdi", "now"), R, H - fs * 0.5); g.textAlign = "left";
-      // çaba
-      g.fillStyle = PINK; g.beginPath(); g.moveTo(0, mid);
-      for (let q = 0; q <= W; q += 2 * r) g.lineTo(q, mid - at(effort, ((R - q) / R) * SPAN) * h1);
-      g.lineTo(W, mid); g.fill();
+      // Koyu kenar yalnızca çaba eğrisinde görünsün, dinlenirken gri ekseni örtmesin.
+      g.save(); g.beginPath(); g.rect(0, 0, W, mid - r); g.clip();
+      g.beginPath();
+      for (let q = 0; q < R; q += 2 * r) g.lineTo(q, mid - at(effort, ((R - q) / R) * SPAN) * h1);
+      g.lineTo(R, mid - effort.at(-1) * h1);
+      g.strokeStyle = "#a92a4d"; g.lineWidth = 2 * r; g.lineJoin = "round"; g.stroke();
+      g.restore();
+      g.fillStyle = PINK; g.lineTo(R, mid); g.lineTo(0, mid); g.fill();
       // laktat: ölçülen kısım dolu çizgi, düzeltmeden sonra boş kalan son dakikalar kesikli
       const cut = shift * shown, curve = (from, to) => { g.beginPath(); for (let sn = from; sn >= to; sn -= 8) g.lineTo(x(sn), low - at(load, sn + shown - cut) * h2); g.stroke(); };
       g.strokeStyle = BLUE; g.lineWidth = 3.2 * r; g.lineJoin = g.lineCap = "round";
@@ -113,12 +121,14 @@
     }
     // Basılı tutunca kas kasılır, bırakınca gevşer. Kısa bir tıklama da görünür bir kasılma yapar.
     const soyle = (m) => { if (durum.textContent !== m) durum.textContent = m; };
+    // Ayar değişikliği, kas bırakılınca başlayan benzetimi yarıda kesmesin.
+    const ayarla = () => kos(down ? 6e5 : Math.max(2500, touched + 16000 - performance.now()));
     const press = (on) => {
       if (on === down) return;
       down = on; touched = performance.now();
       if (on) { basildi = touched; birakti = -1; soyle(yaz("Kas çalışıyor. Kas sinyali anında yükseldi.", "The muscle is working. Its signal rose at once.")); }
       else { bitis = Math.max(touched, basildi + 1500); birakti = simdi; }
-      kos(on ? 6e5 : 16000);
+      ayarla();
     };
     hold.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); hold.focus({ preventScroll: true }); try { hold.setPointerCapture(e.pointerId); } catch { /* yakalama desteklenmiyorsa pencere olayları yeter */ } press(true); });
     for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => press(false));
@@ -128,8 +138,8 @@
     hold.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(true); } });
     hold.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") press(false); });
     let fixed = false;
-    fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); touched = performance.now(); kos(2500); });
-    delay.addEventListener("input", () => { wait = delay.value * 60; $("gDeger").textContent = `${delay.value} ${yaz("dk", "min")}`; touched = performance.now(); kos(2500); });
+    fix.addEventListener("click", () => { fixed = !fixed; fix.setAttribute("aria-pressed", fixed); ayarla(); });
+    delay.addEventListener("input", () => { wait = delay.value * 60; $("gDeger").textContent = `${delay.value} ${yaz("dk", "min")}`; ayarla(); });
 
     /* Pazı bükme: kas çalışırken gösterim kolu kalkar. Aynı 3B dünya, küçük tuvalde. */
     const joint = { x: 75, v: 0 };
@@ -142,11 +152,12 @@
       const c = $("kivir");
       D.w.acil(1); D.w.ayarla({ ...KOL, th: clamp(joint.x, 45, 117) }, 0); D.w.kucuk({ ...kam, d: 520 * Math.min(1, (1.65 * c.clientHeight) / (c.clientWidth || 1)), x: 0, y: 0, kol: ["#7f9bff", 0.55] }, c);   // kolun iki ucu da kadrajdan taşar
     };
-    addEventListener("resize", () => { eski = -1; });
+    addEventListener("resize", () => { eski = -1; ayarla(); });
+    addEventListener("myola:dunya", ayarla);
 
     kos = whileSeen(canvas, (dt, t, once) => {
       if (once) { draw(); kolCiz(); return; }
-      const kasili = down || t < bitis, bekle = !kasili && (!touched || t - touched > 16000), sim = bekle ? 0 : dt * HIZ, own = false;
+      const kasili = down || t < bitis, bekle = !kasili && t - touched > 16000, sim = bekle ? 0 : dt * HIZ, own = false;
       if (own) idle += sim;
       rest += sim; simdi += sim;
       const want = kasili ? 1 : own ? program(idle) : 0;
@@ -157,13 +168,16 @@
         if (own) { birakti = -1; soyle(""); }
         else soyle(kalan > 0 ? yaz(`Kas dinleniyor. Ter laktatı ${kalan} dk geriden geliyor.`, `The muscle is resting. Sweat lactate is ${kalan} min behind.`) : yaz("Ter laktatı şimdi düşmeye başlıyor. Kas çoktan dinlenmişti.", "Sweat lactate is only now starting to fall. The muscle rested long ago."));
       }
+      const hedef = fixed ? 1 : 0, degisti = rest >= DT || shift !== hedef || shown !== wait;
       for (; rest >= DT; rest -= DT) { dalga++; sample(clamp(now * (0.95 + 0.04 * Math.sin(dalga * 0.31) + 0.03 * Math.sin(dalga * 0.83)), 0, 1)); }
-      shift += ((fixed ? 1 : 0) - shift) * (1 - Math.exp(-dt * 4.5));
+      shift += (hedef - shift) * (1 - Math.exp(-dt * 4.5));
       shown += (wait - shown) * (1 - Math.exp(-dt * 6));
-      if (Math.abs((fixed ? 1 : 0) - shift) < 0.002) shift = fixed ? 1 : 0;
-      draw();
+      if (Math.abs(hedef - shift) < 0.002) shift = hedef;
+      if (Math.abs(wait - shown) < 0.01) shown = wait;
+      if (degisti) draw();
       {
-        if (kasili) glide(joint, 112 + 2.2 * Math.sin(t / 90) * now, dt, 7);   // ziyaretçi kası kasınca kol kalkar ve orada titrer
+        if (still.matches) { joint.x = kasili ? 112 : 60; joint.v = 0; }
+        else if (kasili) glide(joint, 112 + 2.2 * Math.sin(t / 90) * now, dt, 7);   // ziyaretçi kası kasınca kol kalkar ve orada titrer
         else {
           faz += dt * now * 2.5;
           if (now < 0.04) faz = 0;
@@ -171,6 +185,7 @@
         }
         kolCiz();
       }
+      if (bekle && shift === hedef && shown === wait && Math.abs(joint.x - 60) < 0.02 && Math.abs(joint.v) < 0.1) return false;
     });
     addEventListener("resize", draw);
     document.fonts.ready.then(draw);

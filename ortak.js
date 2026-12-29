@@ -84,18 +84,26 @@ const Myola = (() => {
   }
   // Yalnızca ekrandayken çalışan döngü. Hareketi azaltılmış ekranda kendiliğinden değil,
   // yalnızca ziyaretçi bir düğmeye dokununca (dönen işlev çağrılınca) bir süre çalışır.
+  // Kare işlevi false döndürürse yeni bir çağrıya ya da görünür olana kadar durur.
   function whileSeen(el, frame) {
     let id = 0, last = 0, seen = false, until = 0;
     const tick = (t) => {
-      const dt = clamp((t - last) / 1000, 0, 0.05); last = t; frame(dt, t);
-      id = !still.matches || t < until ? requestAnimationFrame(tick) : 0;
+      const dt = clamp((t - last) / 1000, 0, 0.05); last = t;
+      const devam = frame(dt, t) !== false;
+      id = devam && (!still.matches || t < until) ? requestAnimationFrame(tick) : 0;
     };
     const run = () => { if (!id && seen) { last = performance.now(); id = requestAnimationFrame(tick); } };
+    const baslat = () => {
+      if (!seen) return;
+      if (still.matches) frame(0, 0, true);
+      if (!still.matches || performance.now() < until) run();
+    };
+    still.addEventListener("change", () => { cancelAnimationFrame(id); id = 0; baslat(); });
     new IntersectionObserver((s) => {
       const now = s.at(-1).isIntersecting;
       if (now === seen) return;
       seen = now;
-      if (!seen) { cancelAnimationFrame(id); id = 0; } else if (still.matches) frame(0, 0, true); else run();
+      if (!seen) { cancelAnimationFrame(id); id = 0; } else baslat();
     }).observe(el);
     return (ms = 12000) => { until = performance.now() + ms; run(); };
   }
@@ -117,8 +125,8 @@ const Myola = (() => {
         body: JSON.stringify(data),
         signal: AbortSignal.timeout(12000),   // servis yanıt vermezse form asılı kalmasın
       });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok || String(body.success) === "false") throw new Error("gönderilemedi");
+      const body = await res.json();
+      if (!res.ok || (body?.success !== true && body?.success !== "true")) throw new Error("gönderilemedi");
       form.reset();
       status.textContent = yaz("Mesajınız gönderildi, teşekkürler.", "Your message was sent. Thank you.");
     } catch {
