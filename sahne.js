@@ -361,7 +361,7 @@
       // telefonda cihaz, üst menüyle sinyal izlerinin arasına yerleşir: hangi yöne çevrilirse çevrilsin yazıların üstüne gelmez
       const bosluk = 0.71 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
       if (M.dar && y > 0) d *= 1 + y * 0.34 * Math.max(0, Math.abs(Math.sin(((28 - don.x) * Math.PI) / 180)) - 0.47) / 0.53;   // uzun kenarı bize dönünce boyu büyür, biraz uzaklaşır
-      G.b = clamp(G.b, 0, 1);
+      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) G.D = yum(0.5, 0.95, G.D);   // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
       W.ayarla(G, still.matches ? 1.4 : zaman);
       const olcek = Math.min(1 - M.ilkPay, en_ / kare.oran);
       const dy = M.dar ? -y * clamp((98 + bosluk / 2) / M.h - 0.5, 0, 0.12) : 0.01;

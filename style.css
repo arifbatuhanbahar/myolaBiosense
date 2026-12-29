@@ -321,7 +321,7 @@ footer{padding-block:28px;font-size:15px}
 @media(max-width:1000px){.g-alt{display:none}}
 @media(max-width:860px){.zaman>div{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.zaman dd{padding-bottom:12px}.zaman .iz{grid-column:1;grid-row:auto}.zaman canvas{height:130px}.yan{grid-template-columns:minmax(0,1fr)}.yan .vitrin{order:-1;position:relative;top:0;height:42svh}.satirlar{padding-block:0}.satirlar>div{min-height:0;padding-block:28px;justify-content:flex-start}.hazirlar ul{grid-template-columns:repeat(2,minmax(0,1fr))}.yol .vitrin{position:relative;top:0}.yol .vitrin canvas{height:44svh}.kisiler div{grid-template-columns:minmax(0,1fr)}.ana .pazi{min-height:300px}}
 @media(min-width:861px){.ana .monitor canvas,.ana .pazi{height:clamp(260px,44svh,520px)}.ana .pazi{height:auto;min-height:clamp(260px,44svh,520px)}.ana .ikili{margin-top:clamp(20px,4svh,44px)}}
-@media(max-width:600px){.ana .top nav a:nth-child(n+4){display:none}.ana .top nav{justify-content:flex-start;gap:0 22px}}
+@media(max-width:600px){.ana .top nav a:nth-child(n+4):not(:last-child){display:none}.ana .top nav{justify-content:flex-start;gap:0 22px}}
 @media(max-aspect-ratio:9/10){
   /* Telefon: sahne ekranda durur. Üstte model, altta tek yazı. Kaydırma modeli ilerletir, sonra yazı sıradakiyle yer değiştirir (sahne.js). Sayfa hiçbir yerde zorla durdurulmaz. */
   .sahne{cursor:auto;touch-action:auto}
@@ -402,7 +402,7 @@ footer{padding-block:28px;font-size:15px}
 .perde.ak{background:#fff}
 .ana::after{transition:opacity .5s}.aydinda::after,body.aydin::after{opacity:.12}
 .ana .o-giris+.aydin{margin-top:0}
-@media(max-aspect-ratio:9/10){.ana .giris+.aydin{--safak:70svh;margin-top:0}}
+@media(max-aspect-ratio:9/10){.ana .giris+.aydin{--safak:48svh;margin-top:0}}
 @media(max-width:860px){.ana .aydin .pazi{height:clamp(170px,30svh,260px);min-height:0}.ana .aydin .monitor canvas{height:clamp(220px,37svh,320px)}.ana .aydin .ikili{gap:14px;margin-top:28px}.ana .aydin .kumanda{margin-top:14px;gap:12px}}
 @media(scripting:none){.gor,.metin{position:static;height:auto}}
 /* Telefon: ekranın en üstü (saat, dinamik ada) ve geri gelen menü */

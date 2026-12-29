@@ -109,7 +109,7 @@
   still.addEventListener("change", () => { perde.classList.remove("kapali"); yenile(); });
   Myola.gotur = gotur;
   function gotur(el) {
-    atla = performance.now() + 1600;   // menüyle gidilen yer hazır görünür
+    atla = performance.now() + 4000;   // menüyle gidilen yer hazır görünür
     olc();
     const y = hedefi(el);
     clearTimeout(gecis);
