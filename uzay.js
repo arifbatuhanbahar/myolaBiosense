@@ -298,7 +298,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     } else if (q.m === "kart") {
       const uv = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { uv[i * 2] = (yer[i * 3] + 21) / 42; uv[i * 2 + 1] = (13 - yer[i * 3 + 2]) / 26; }
       nitelik(g, "uv", uv, 2); m = mat.kart = malzeme("kart", "dot", { map: kartDoku });
-    } else m = mat[q.m] ||= malzeme(q.m, "dot", { temas: q.p === "yama" });
+    } else { const yk = q.p === "yama" || q.p === "citcit"; m = mat[yk && q.m !== "bolge" ? "y_" + q.m : q.m] ||= malzeme(q.m, yk ? "yama" : "dot", { temas: q.p === "yama" }); }
     if (q.m === "kumas") { const uv = new Float32Array(q.n * 2); for (let i = 0; i < q.n; i++) { uv[i * 2] = yer[i * 3] / 2.4; uv[i * 2 + 1] = (yer[i * 3 + 2] + yer[i * 3 + 1]) / 2.4; } nitelik(g, "uv", uv, 2); }
     const e = new U.Mesh(g, m); e.receiveShadow = true; e.castShadow = q.m !== "logo";
     if (q.p === "yama" || q.p === "citcit" || q.p === "taban") {
@@ -356,7 +356,8 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     }
     { const h = clamp((s.b - 0.84) / 0.16, 0, 1); isik("kordon").value = s.B * yumusa(0, 0.2, h); kordon.visible = yuksuk.visible = h > 0 && s.B > 0.004; kordon.geometry.setDrawRange(0, Math.floor(h * (KN - 1)) * KR * 6); yuksuk.visible &&= h > 0.98; }
     // Myola Dot
-    dot.visible = s.D > 0.004; isik("dot").value = s.D;
+    dot.visible = s.D > 0.004; isik("dot").value = s.D; isik("yama").value = s.D * (1 - yumusa(10, 66, s.y0));   // aşağı inen yama kadrajın kenarına varmadan söner
+   
     if (dot.visible) {
       dot.position.copy(dot.userData.yer).addScaledVector(dot.userData.n, s.u * 130); dot.position.x += s.u * 60; dot.position.y -= s.u * 40;
       if (eskiC === null || Math.abs(s.c - eskiC) > 0.0005) { eskiC = s.c; for (const [g, A, B, M, N] of egri) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.array.length; i++) { p.array[i] = A[i] + (B[i] - A[i]) * s.c; n.array[i] = M[i] + (N[i] - M[i]) * s.c; } p.needsUpdate = n.needsUpdate = true; } }

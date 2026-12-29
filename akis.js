@@ -146,7 +146,7 @@
   const GECE = [12, 11, 13], BEYAZ = [255, 255, 255];
   const onalti = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const SAFAK = [[0, "#0c0b0d"], [0.1, "#150f15"], [0.22, "#2b1a27"], [0.35, "#5a3549"], [0.48, "#9c6279"], [0.6, "#d892a1"], [0.71, "#f5b5be"], [0.82, "#fad3d8"], [0.92, "#fdecee"], [1, "#ffffff"]].map(([k, h]) => [k, onalti(h)]);
-  const KAPANIS = [[0, "#ffffff"], [0.14, "#fef5f6"], [0.34, "#fbdde1"], [0.5, "#f7c3ca"], [0.64, "#f5b5be"], [1, "#f5b5be"]].map(([k, h]) => [k, onalti(h)]);
+  const KAPANIS = [[0, "#ffffff"], [0.14, "#fffafb"], [0.34, "#fef3f4"], [0.5, "#fdeef0"], [0.64, "#fdecee"], [1, "#fdecee"]].map(([k, h]) => [k, onalti(h)]);
   const MAVI = [[0, "#ffffff"], [0.16, "#eaefff"], [0.84, "#eaefff"], [1, "#ffffff"]].map(([k, h]) => [k, onalti(h)]);
   const arada = (d, k) => { let i = 0; while (i < d.length - 2 && k >= d[i + 1][0]) i++; const f = clamp((k - d[i][0]) / (d[i + 1][0] - d[i][0]), 0, 1); return d[i][1].map((v, j) => Math.round(v + (d[i + 1][1][j] - v) * f)); };
   const serit = document.querySelector(".serit"), aydin = document.querySelector("main .aydin"), kapanis = document.querySelector(".kapanis"), mavi = document.querySelector(".aydin>#sinyal"), not = document.querySelector(".geri"), tema = document.querySelector('meta[name="theme-color"]'), ustMenu = document.querySelector(".ana .top.over");

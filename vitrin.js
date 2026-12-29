@@ -65,7 +65,7 @@
   const arka = document.getElementById("dunya");
   if (arka) (async () => {
     try {
-      const u = await import("./uzay.js?v=7"), w = await u.dunya(arka);
+      const u = await import("./uzay.js?v=8"), w = await u.dunya(arka);
       w.ayarla({ ...TEMEL, b: 1, K: 1 }); await w.derle?.();
       Myola.dunya = { w, kamera: u.kamera }; dispatchEvent(new Event("myola:dunya"));
       let en = innerWidth; addEventListener("resize", () => { if (innerWidth !== en || !matchMedia("(pointer:coarse)").matches) { en = innerWidth; w.boyut(); } });

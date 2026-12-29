@@ -253,7 +253,7 @@
   function yazilar(t) {
     st(ipucu, "visibility", t < 2.7 && (!M.dar || t > 1.4) ? "visible" : "hidden");
     if (M.kilit) {   // tek yazı: parmakla birlikte gider, sıradaki aynı yoldan gelir
-      const tek = (e, i) => { const d = kilit.q.x - i, o = 1 - yum(0.1, 0.46, Math.abs(d)); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * 90).toFixed(1)}px,0)`); return o; };
+      const tek = (e, i) => { const d = kilit.q.x - i, o = 1 - yum(0.32, 0.52, Math.abs(d)); st(e, "opacity", o.toFixed(3)); st(e, "transform", still.matches || !o ? "" : `translate3d(0,${(-d * 90).toFixed(1)}px,0)`); return o; };
       const y = tek(yazi, 0); yazi.classList.toggle("gitti", y < 0.5); st(yazi, "visibility", y > 0.01 ? "visible" : "hidden"); st(alt, "opacity", y.toFixed(3));
       etkin(0, y > 0.5);
       beats.forEach((b, i) => etkin(i + 1, tek(b.ic, i + 1) > 0.5));
@@ -363,7 +363,7 @@
       // telefonda cihaz, üst menüyle sinyal izlerinin arasına yerleşir: hangi yöne çevrilirse çevrilsin yazıların üstüne gelmez
       const bosluk = 0.71 * M.h - 98; if (M.dar) d /= 1 - y * (1 - clamp(bosluk / (0.48 * M.h), 0.6, 1));
       if (M.dar && y > 0) d *= 1 + y * 0.34 * Math.max(0, Math.abs(Math.sin(((28 - don.x) * Math.PI) / 180)) - 0.47) / 0.53;   // uzun kenarı bize dönünce boyu büyür, biraz uzaklaşır
-      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) G.D = yum(0.5, 0.95, G.D);   // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
+      G.b = clamp((G.b - 0.42) / 0.58, 0, 1); if (G.u > 0.001) G.D = yum(0.78, 1, G.D);   // önce biri söner, sonra diğeri gelir: ortezin kayışı Dot'un içinden geçmez
       W.ayarla(G, still.matches ? 1.4 : zaman);
       const olcek = Math.min(1 - M.ilkPay, en_ / kare.oran);
       const dy = M.dar ? -y * clamp((98 + bosluk / 2) / M.h - 0.5, 0, 0.12) : 0.01;
@@ -392,7 +392,7 @@
   function uyan() { if (still.matches) surdur(900); }
   const kur = async () => {
     try {
-      const uzay = await import("./uzay.js?v=7");
+      const uzay = await import("./uzay.js?v=8");
       const w = await uzay.dunya(tuval), { U } = w;
       AD = null; TB = []; let onceQ = null;
       for (const s of DURAK) {
