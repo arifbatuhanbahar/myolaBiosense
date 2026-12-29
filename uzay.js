@@ -42,9 +42,16 @@ const kumasResmi = () => doku(128, (x, y) => {   // iki üst iki alt dokuma, 4 �
 });
 
 /* Stüdyo: yansıyan yumuşak kutular. Işık kameraya bağlıdır; cisim dönünce yansımalar üstünde gezinir. */
-function studyo(r) {
+function studyo(r, gun) {
   const s = new U.Scene(), kutu = new U.BoxGeometry(1, 1, 1);
   const koy = (c, g, x, y, z, w, h, d, ic) => { const m = new U.Mesh(kutu, new U.MeshBasicMaterial({ color: new U.Color(c).multiplyScalar(g), side: ic ? U.BackSide : U.FrontSide })); m.position.set(x, y, z); m.scale.set(w, h, d); if (!ic) m.lookAt(0, 0, 0); s.add(m); };
+  if (gun) {   // açık bölümler: bulutlu gün ışığı, renkli kenar şeridi yok
+    koy("#eef1f7", 0.42, 0, 0, 0, 40, 40, 40, true);
+    koy("#fff6ee", 9, -9, 9, 7, 8, 7, 0.1);
+    koy("#ffffff", 1.6, 10, 3, 6, 4, 14, 0.1);
+    koy("#ffffff", 3.2, 2, 12, -6, 13, 4, 0.1);
+    koy("#c9b8ae", 0.5, 0, -12, 0, 18, 18, 0.1);
+  } else {
   koy("#8a93a3", 0.045, 0, 0, 0, 40, 40, 40, true);
   koy("#fff4ec", 11, -8, 8, 5, 5, 4, 0.1);         // ana: sol üst ön
   koy("#fff4ec", 0.62, -9, 1, 9, 7, 12, 0.1);       // sol önde geniş, sönük perde: metale ve koyu kumaşa biçim verir
@@ -53,6 +60,7 @@ function studyo(r) {
   koy("#ffffff", 9, 2, 12, -7, 12, 1.5, 0.1);      // tepe: üst yüzeyde gezinen ince parıltı
   koy("#dfe6ff", 0.9, 8, 9, -9, 9, 9, 0.1);        // sağ arkada sönük geniş perde: parıltının yumuşak kuyruğu
   koy("#fff0ea", 2.6, 9, 2, 9, 1.2, 12, 0.1);      // sağ önden ince şerit
+  }
   const p = new U.PMREMGenerator(r), t = p.fromScene(s, 0.02).texture;
   p.dispose();
   return t;
@@ -111,12 +119,12 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
   r.toneMapping = U.NoToneMapping; r.setClearColor(0, 0);
   r.shadowMap.enabled = true; r.shadowMap.type = U.PCFShadowMap;
   const sahne = new U.Scene(), kok = new U.Group(), dot = new U.Group(), modul = new U.Group(), onkol = new U.Group(), cam = new U.PerspectiveCamera(26, 1, 10, 4000);
-  sahne.environment = studyo(r); sahne.environmentIntensity = 1; sahne.add(kok); kok.add(dot, onkol); dot.add(modul);
+  const karanlik = studyo(r); let gunduz = null; sahne.environment = karanlik; sahne.environmentIntensity = 1; sahne.add(kok); kok.add(dot, onkol); dot.add(modul);
   const gunes = new U.DirectionalLight("#fff2e8", 3.4); gunes.castShadow = true; gunes.shadow.mapSize.set(golge, golge); gunes.shadow.radius = 5; gunes.shadow.bias = -0.0008; gunes.shadow.intensity = 0.85;
   sahne.add(gunes, gunes.target);
 
   /* Malzeme: her kümenin kendi ışığı var. Işık 0 iken küme sayfanın karanlığına karışır, saydam sıralaması gerekmez. */
-  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, ucDolu = { value: new U.Vector2() }, dokular = {};
+  const kume = {}, isik = (ad) => (kume[ad] ||= { value: 1 }), golgeli = { value: 0 }, temasi = { value: 1 }, uzaklik = { value: 200 }, acilis = { value: 1 }, ucDolu = { value: new U.Vector2() }, gunu = { value: 0 }, dokular = {};
   const yap = (tuval, o = {}) => Object.assign(new U.CanvasTexture(tuval), { anisotropy: 8, ...o });
   function malzeme(ad, k, { sol = false, map = null, cift = false, temas = false, dolu = false } = {}) {
     const [renk, rough, ek] = MALZEME[ad] || ["#ffffff", 0.55], m = new U.MeshPhysicalMaterial({ color: map ? "#ffffff" : renk, roughness: rough, ...ek });
@@ -129,7 +137,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     const u = isik(k), puruz = PURUZ[ad] || 0;
     m.defines = { ...m.defines, ...(sol ? { SOLMA: "" } : {}), ...(dolu ? { DOLU: "" } : {}), ...(temas ? { TEMAS: "" } : {}), ...(puruz ? { PURUZ: puruz.toFixed(3) } : {}) };
     m.onBeforeCompile = (s) => {
-      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli; s.uniforms.uTemas = temasi; s.uniforms.uUzak = uzaklik; s.uniforms.uAc = acilis; s.uniforms.uUc = ucDolu;
+      s.uniforms.uIsik = u; s.uniforms.uGolge = golgeli; s.uniforms.uTemas = temasi; s.uniforms.uUzak = uzaklik; s.uniforms.uAc = acilis; s.uniforms.uUc = ucDolu; s.uniforms.uGun = gunu;
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
         attribute float aGolge; varying float vGolge; varying vec3 vYer;
         #ifdef SOLMA
@@ -147,13 +155,18 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
         #ifdef SOLMA
           varying float vSol;
         #endif
-        uniform float uTemas, uUzak, uAc; uniform vec2 uUc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+        uniform float uTemas, uUzak, uAc, uGun; uniform vec2 uUc;`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         #ifdef PURUZ
           { vec3 q = vYer * 7.5; float ayak = length(fwidth(q)), g = PURUZ * (1. - smoothstep(.35, 1.1, ayak));   // kalıp dokusu, uzaktan kaybolur
             if (g > .001) { float n = gur(q), a = dFdx(n), b = dFdy(n); vec3 X = dFdx(-vViewPosition), Y = dFdy(-vViewPosition), R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
               normal = normalize(abs(d) * normal - g * sign(d) * (a * R1 + b * R2)); } }
         #endif`).replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(roughnessFactor + (gur(vYer * .16) * .6 + gur(vYer * .7) * .4 - .5) * .16, .08, 1.);   // hiçbir yüzey kusursuz düz değil`).replace("#include <aomap_fragment>", `
+        roughnessFactor = clamp(roughnessFactor + (gur(vYer * .16) * .6 + gur(vYer * .7) * .4 - .5) * .16, .08, 1.);   // hiçbir yüzey kusursuz düz değil
+        #ifdef DOLU
+          { float genis = gur(vYer * .035), orta = gur(vYer * .13 + 7.), ince = gur(vYer * 1.1);   // cilt: tonu yer yer değişir, hafif kızarır
+            vec3 cilt = mix(vec3(.60, .335, .225), vec3(.655, .385, .268), smoothstep(.2, .8, genis)); cilt = mix(cilt, vec3(.60, .285, .2), smoothstep(.35, 1., orta) * .22); cilt *= .97 + ince * .06;
+            diffuseColor.rgb = mix(diffuseColor.rgb, cilt, uGun); roughnessFactor = mix(roughnessFactor, .5 + ince * .1, uGun); }
+        #endif`).replace("#include <aomap_fragment>", `
         float ao = clamp(vGolge, 0., 1.);
         #ifdef TEMAS
           { vec2 q = abs(vYer.xz) - vec2(23., 15.) + 9.; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - 9.; ao *= mix(1., mix(.32, 1., smoothstep(-1.5, 6.5, d)), uTemas); }
@@ -161,6 +174,13 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
         // ışık sol üstten düşer, sağ alta doğru söner; açılışta soldan sağa yayılır
         vec2 kadr = (-vViewPosition.xy) / uUzak; float egik = dot(kadr, vec2(.83, -.56));
         float dusus = mix(1.12, .4, smoothstep(-.12, .24, egik)) * (1. - smoothstep(uAc * 1.1 - .72, uAc * 1.1 - .42, egik));
+        dusus = mix(dusus, 1., uGun * .8); ao = mix(ao, sqrt(ao), uGun);
+        #ifdef DOLU
+          #if NUM_DIR_LIGHTS > 0
+            { float nl = dot(normal, directionalLights[0].direction), kenar = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);   // ışık cildin içinde dağılır: gölge sınırı kızıl ve yumuşak
+              reflectedLight.directDiffuse += uGun * diffuseColor.rgb * (vec3(.34, .1, .05) * smoothstep(-.5, .05, nl) * (1. - smoothstep(.05, .7, nl)) + vec3(.3, .2, .16) * kenar); }
+          #endif
+        #endif
         reflectedLight.directDiffuse *= dusus; reflectedLight.directSpecular *= dusus; reflectedLight.indirectDiffuse *= mix(.45, 1., dusus);
         reflectedLight.indirectDiffuse *= ao;
         reflectedLight.directDiffuse *= mix(1., ao, .45);
@@ -371,7 +391,7 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     yon.set(-0.62, 0.86, 0.62).applyQuaternion(k.q).normalize(); gunes.target.position.copy(k.T); gunes.position.copy(k.T).addScaledVector(yon, R * 3.5);
     ters.setFromQuaternion(qe.copy(k.q).invert()); sahne.environmentRotation.set(-ters.x, -ters.y, -ters.z);   // three açıları eksiyle okur: sonuç kameranın dönüşü
     yon.set(0, 0, 1).applyQuaternion(k.q); ucOn.copy(eksen.on).applyQuaternion(onkol.quaternion);
-    ucDolu.value.set(yumusa(0.3, 0.55, yon.dot(eksen.ust)), yumusa(0.6, 0.85, yon.dot(ucOn))); if (k.kol) ucDolu.value.set(1, 1);   // açık zeminde kolun ucu silinmez, kadrajdan taşar
+    ucDolu.value.set(yumusa(0.3, 0.55, yon.dot(eksen.ust)), yumusa(0.6, 0.85, yon.dot(ucOn))); if (k.gun) ucDolu.value.set(1, 1);   // açık zeminde kolun ucu silinmez, kadrajdan taşar
     r.render(sahne, cam);
   }
   // aynı dünyayı başka bir küçük tuvale çizer: ikinci bir ekran kartı bağlamı ve derleme gerekmez
@@ -380,9 +400,9 @@ export async function dunya(canvas, { golge = 2048, enCok = 4.4e6 } = {}) {
     if (!en || !boy) return;
     if (hedef.width !== en || hedef.height !== boy) { hedef.width = en; hedef.height = boy; }
     const [a, b] = [w, h]; w = en; h = boy; cam.aspect = en / boy; cam.updateProjectionMatrix(); r.setViewport(0, 0, en / pr, boy / pr);
-    const km = kol.material, eskiRenk = km.color.getHex(), eskiMat = km.roughness;
-    if (k.kol) { km.color.set(k.kol[0]); km.roughness = k.kol[1]; }   // koyu sahnedeki kol değişmez
-    kucukte = true; ciz(k); kucukte = false; km.color.setHex(eskiRenk); km.roughness = eskiMat;
+    if (k.gun) { sahne.environment = gunduz ||= studyo(r, true); gunu.value = 1; gunes.intensity = 3; gunes.shadow.intensity = 0.6; }   // açık bölümde gün ışığı ve cilt rengi, koyu sahne değişmez
+    kucukte = true; ciz(k); kucukte = false;
+    if (k.gun) { sahne.environment = karanlik; gunu.value = 0; gunes.intensity = 3.4; gunes.shadow.intensity = 0.85; }
     const g = hedef.getContext("2d"); g.clearRect(0, 0, en, boy); g.drawImage(canvas, 0, canvas.height - boy, en, boy, 0, 0, en, boy);
     w = a; h = b; cam.aspect = w / h; cam.updateProjectionMatrix(); r.setViewport(0, 0, canvas.width / pr, canvas.height / pr); r.clear(); dunyaNesnesi.kirli = true;
   }

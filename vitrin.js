@@ -8,11 +8,11 @@
   const ACI = 0.4617;   // görüş yüksekliği / uzaklık
 
   Myola.vitrin = (c, poz, ayar = {}) => {
-    const { serbest = true, dikey = 40, dongu = false } = ayar;
+    const { serbest = true, dikey = 40, dongu = false, yol = null } = ayar;   // yol: tuvalin ortası ekranın bu iki yüksekliği arasında kayarken p 0'dan 1'e gider, kaydırmayla birebir
     const yer = { x: 0, v: 0 }, don = { x: 0, v: 0 }, egim = { x: 0, v: 0 };
     let tut = null, ilk = true, kirli = true, zaman = 0, son = "";
     // telefonda kaydırırken yeniden çizilmez, kaydırma akıcı kalır
-    const ilerleme = () => { if (parmak.matches) return 0.5; const b = c.getBoundingClientRect(); return clamp((innerHeight - b.top) / (innerHeight + b.height), 0, 1); };
+    const ilerleme = () => { if (yol) { const b = c.getBoundingClientRect(); return clamp((yol[0] - (b.top + b.height / 2) / innerHeight) / (yol[0] - yol[1]), 0, 1); } if (parmak.matches) return 0.5; const b = c.getBoundingClientRect(); return clamp((innerHeight - b.top) / (innerHeight + b.height), 0, 1); };
     const uyan = () => { kirli = true; if (still.matches) kos(700); };
     if (serbest) {
       c.classList.add("cevrilir"); c.tabIndex = 0;
@@ -30,7 +30,7 @@
       const D = Myola.dunya; if (!D) return false;
       const s = { ...TEMEL, x: 0, y: 0, z: 0, az: 0, el: 20, en: 90, boy: 60, f: "D", ...poz(yer.x, zaman) };
       const oran = (c.clientWidth || 1) / (c.clientHeight || 1), k = D.kamera({ ...s, az: s.az - don.x, el: clamp(s.el + egim.x, -80, 86) }, D.w);
-      D.w.acil(1); D.w.ayarla(s, zaman); D.w.kucuk({ ...k, d: Math.max(s.en / (ACI * oran), s.boy / ACI), x: 0, y: 0 }, c);
+      D.w.acil(1); D.w.ayarla(s, zaman); D.w.kucuk({ ...k, d: Math.max(s.en / (ACI * oran), s.boy / ACI), x: 0, y: 0, gun: s.gun }, c);
       c.classList.add("hazir"); return true;
     };
     const kos = whileSeen(c, (dt, t, once) => {
@@ -38,7 +38,7 @@
       if (once || still.matches) { yer.x = p; ciz(); return; }
       zaman += dt;
       if (ilk) { yer.x = p; ilk = false; }
-      glide(yer, p, dt, 7);
+      glide(yer, p, dt, yol ? 15 : 7);
       if (!tut) { const f = Math.exp(-dt * 2.4); don.x += don.v * dt; egim.x = clamp(egim.x + egim.v * dt, -dikey, dikey); don.v *= f; egim.v *= f; }
       const imza = `${yer.x.toFixed(4)}|${don.x.toFixed(2)}|${egim.x.toFixed(2)}|${c.clientWidth}|${c.clientHeight}`;
       if (((typeof dongu === "function" ? dongu() : dongu) || kirli || imza !== son) && ciz()) { son = imza; kirli = false; }
@@ -49,10 +49,10 @@
   };
 
   /* Yanında yazı satırları olan vitrin: ekranın ortasındaki satır görünümü belirler, görünümler birbirine akar */
-  Myola.anlati = (c, satirlar, pozlar, { yol = false } = {}) => {   // yol: görünüm satırlara değil, tuvalin ekrandaki yerine bağlı
+  Myola.anlati = (c, satirlar, pozlar) => {
     const satir = [...satirlar], son = pozlar.length - 1, yer = { x: 0, v: 0 };
-    let kac = 0, once = 0, isaret = -1;
-    const oku = () => { if (yol) { const b = c.getBoundingClientRect(), u = clamp((0.62 - (b.top + b.height / 2) / innerHeight) / 0.3, 0, 1) * son; kac = parmak.matches || still.matches ? Math.round(u) : u; const n = Math.round(kac); if (n !== isaret) { isaret = n; satir.forEach((e, i) => e.classList.toggle("simdi", i === n)); } return; } const o = innerHeight * 0.52; let en = 1e9; satir.forEach((e, i) => { const b = e.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - o); if (d < en) { en = d; kac = i; } }); };
+    let kac = 0, once = 0;
+    const oku = () => { const o = innerHeight * 0.52; let en = 1e9; satir.forEach((e, i) => { const b = e.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - o); if (d < en) { en = d; kac = i; } }); };
     return Myola.vitrin(c, (p, z) => {
       oku(); if (still.matches) yer.x = kac; else glide(yer, kac, clamp(z - once, 0, 0.05), 4); once = z;
       const u = clamp(yer.x, 0, son), i = Math.min(son - 1, Math.floor(u)), k = u - i, a = pozlar[i], b = pozlar[i + 1], o = {};
@@ -65,7 +65,7 @@
   const arka = document.getElementById("dunya");
   if (arka) (async () => {
     try {
-      const u = await import("./uzay.js?v=6"), w = await u.dunya(arka);
+      const u = await import("./uzay.js?v=7"), w = await u.dunya(arka);
       w.ayarla({ ...TEMEL, b: 1, K: 1 }); await w.derle?.();
       Myola.dunya = { w, kamera: u.kamera }; dispatchEvent(new Event("myola:dunya"));
       let en = innerWidth; addEventListener("resize", () => { if (innerWidth !== en || !matchMedia("(pointer:coarse)").matches) { en = innerWidth; w.boyut(); } });

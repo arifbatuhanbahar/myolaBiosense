@@ -60,7 +60,7 @@
     for (const b of bolumler) { b.ust = ust(b.el); b.boy = b.el.offsetHeight; b.yer = b.parca.map((e) => ust(e)); }
   }
   function akan(y) {
-    if (parmak.matches) return;   // telefonda içerik hazır bekler, parmağın gerisinde kalan hareket olmaz
+    if (parmak.matches) return;   // telefonda kaydırmaya bağlı hareket yok, aşağıdaki tek seferlik yerleşme var
     for (const b of bolumler) {
       if (b.ust - y > vh * 1.1 || b.ust + b.boy < y - 0.1 * vh) continue;
       b.parca.forEach((e, j) => {
@@ -69,6 +69,19 @@
         yaz(e, "transform", o === 1 || still.matches ? "" : `translate3d(0,${((1 - o) * 24).toFixed(1)}px,0)`);
       });
     }
+  }
+
+  /* Telefon: başlık ve görseller ekrana girince bir kez yerine oturur. Ekrandakine ve üstte kalana dokunulmaz, metin hep hazırdır. */
+  let atla = 0;
+  if (parmak.matches && !still.matches && Element.prototype.animate) {
+    const gor = new IntersectionObserver((s) => {
+      for (const e of s) {
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) continue;
+        gor.unobserve(e.target);
+        if (e.isIntersecting && !still.matches && performance.now() > atla && e.boundingClientRect.top > innerHeight * 0.6) e.target.animate([{ opacity: 0, transform: "translate3d(0,28px,0)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)" });
+      }
+    });
+    for (const b of bolumler) for (const e of b.el.querySelectorAll("h2,.ikili,.vitrin,.hazirlar,.zaman>div")) gor.observe(e);
   }
 
   const kay = { x: scrollY, v: 0 };
@@ -96,6 +109,7 @@
   still.addEventListener("change", () => { perde.classList.remove("kapali"); yenile(); });
   Myola.gotur = gotur;
   function gotur(el) {
+    atla = performance.now() + 1600;   // menüyle gidilen yer hazır görünür
     olc();
     const y = hedefi(el);
     clearTimeout(gecis);
